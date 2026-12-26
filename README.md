@@ -4,11 +4,11 @@
   <p>
     <strong>Repositório Oficial:</strong> <a href="https://github.com/Lucas-715/GAMEHunter">https://github.com/Lucas-715/GAMEHunter</a> •
     <strong>Acesse Online:</strong> <a href="https://gamehunter.lucas-s-almeida715.workers.dev/">https://gamehunter.lucas-s-almeida715.workers.dev/</a> •
-    <a href="docs/qa/execucoes/2026-12-26/README.md"><strong>Relatório do Cypress</strong></a>
+    <a href="#qa"><strong>Testes e evidências de QA</strong></a>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Status-Em%20Desenvolvimento-eab308?style=for-the-badge" alt="Status: Em Desenvolvimento" />
-    <img src="https://img.shields.io/badge/Fluxos%20e%20Rotas-100%25%20Funcionais-22c55e?style=for-the-badge" alt="100% Funcional" />
+    <a href="docs/qa/README.md"><img src="https://img.shields.io/badge/QA-Cypress%20%2B%20TypeScript-167D65?style=for-the-badge" alt="QA com Cypress e TypeScript" /></a>
   </p>
 </div>
 
@@ -16,13 +16,32 @@
 
 ## 🚧 Status do Projeto: Sistema em Desenvolvimento
 
-> **Atenção:** O **GameHunter** é um **sistema em desenvolvimento (protótipo avançado / MVP acadêmico e experimental)**. Apesar de todos os fluxos, telas, banco de dados, carrinho, geração de chaves e rotas da aplicação estarem **100% funcionais e navegáveis de ponta a ponta para testes e demonstração**, o projeto **ainda não está pronto para uso comercial em produção final** (operações financeiras reais de gateway bancário e contratos comerciais de distribuição de chaves encontram-se simulados para fins de desenvolvimento e validação da plataforma).
+> O **GameHunter** é um protótipo acadêmico em desenvolvimento. Pagamentos e entrega de chaves são simulados. A persistência de contas no Cloudflare Worker segue em avaliação. Consulte o [escopo dos testes](#qa) antes de interpretar os resultados.
 
 ---
 
 O **GameHunter** é uma plataforma para comercialização de chaves digitais (*Keys*), comparação de preços em tempo real entre lojas oficiais, gamificação de caçadores de ofertas e monitoramento inteligente de descontos para jogos de PC.
 
 A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`public/logo.png`), acompanhada de **efeitos interativos de Universo no fundo** (nebulosas cósmicas, campo estelar 3D com paralaxe ao mover o mouse, constelações dinâmicas, poeira estelar e estrelas cadentes).
+
+---
+
+<a id="qa"></a>
+
+## Qualidade de software e testes automatizados
+
+[Guia de execução](docs/qa/README.md) · [Casos Cypress](cypress/e2e/) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
+
+O [PR #1](https://github.com/Lucas-715/GAMEHunter/pull/1) introduziu os testes de interface e de API. Comparamos as respostas do servidor local com as da prévia do Cloudflare e repetimos a suíte após a correção.
+
+| Etapa | Resultado observado |
+| --- | --- |
+| Primeira execução local | [10 de 10 cenários aprovados](docs/qa/execucoes/2026-12-26/resultado.json) no Chrome, incluindo busca, tela móvel, carrinho e contingência diante de HTTP 503 |
+| Implantação da prévia | O [build falhou](https://github.com/Lucas-715/GAMEHunter/runs/160790560557) por falta de configuração de prévias no Wrangler. A correção incluiu o OpenNext e as rotas dinâmicas |
+| Regressão na prévia | 8 de 10 passaram. Alertas e wishlist retornaram HTTP 500 sem sessão. A reprodução local identificou uma dependência nativa incompatível com o Worker |
+| Validação de `c325755` | [Build aprovado](https://github.com/Lucas-715/GAMEHunter/runs/160816611242) e 10 de 10 testes aprovados na prévia. As duas rotas voltaram a responder HTTP 401. O [merge](https://github.com/Lucas-715/GAMEHunter/commit/28dd70c) integrou as alterações à `master` |
+
+O Cypress foi executado separadamente das verificações de implantação. As consultas sem sessão não validam o login com credenciais. Um resultado de busca pode vir do catálogo local quando uma loja está indisponível.
 
 ---
 
@@ -46,6 +65,7 @@ Este projeto foi idealizado, estruturado e desenvolvido pelo desenvolvedor respo
 1. **Escopo de Uso da IA:**
    - **Auxílio na Conexão com as APIs Externas:** Suporte na implementação dos adaptadores de comunicação e rotinas de tratamento de *timeout*/contingência para as APIs públicas das lojas de jogos (Steam, GOG, CheapShark, Nuuvem e RAWG).
    - **Melhoramento Pontual do Design:** Apoio no refinamento visual de componentes da interface e nos efeitos visuais interativos de fundo.
+   - **Qualidade de software:** Apoio na criação e execução dos testes, no diagnóstico de falhas de implantação e na documentação das evidências.
 2. **Desenvolvimento e Validação Integral pelo Desenvolvedor:**
    - **Todo o restante do sistema** — incluindo concepção, regras de negócio, fluxo de e-commerce, estrutura de rotas, modelagem de dados e integração entre módulos — **foi feito pelo próprio desenvolvedor com o auxílio da IA**.
    - **Tudo o que a IA produziu ou sugeriu foi rigorosamente revisado, testado e validado pelo desenvolvedor**, garantindo total controle técnico e conformidade com os objetivos do projeto.
@@ -54,7 +74,7 @@ Este projeto foi idealizado, estruturado e desenvolvido pelo desenvolvedor respo
 
 ## ⚠️ Nota Técnica: Funcionamento do Sistema vs. Instabilidade das APIs Externas
 
-> **O sistema GameHunter é totalmente funcional em todas as suas telas e fluxos.** No entanto, por depender de fontes externas públicas para consulta de preços ao vivo, algumas APIs de terceiros apresentam restrições externas.
+> As consultas de preços dependem da disponibilidade, das cotas e do tempo de resposta de cada fornecedor.
 
 ### Por que algumas cotações ou links de APIs externas de jogos apresentam limitações?
 O projeto implementa o consumo real de múltiplas APIs públicas do mercado de jogos (`lib/prices/adapters/` e `lib/search-engine/`), porém **essas APIs externas possuem bloqueios e limites que não dependem do nosso código**:
@@ -64,7 +84,7 @@ O projeto implementa o consumo real de múltiplas APIs públicas do mercado de j
 2. **Nuuvem (`nuuvem.com/br-pt/catalog/search`):**
    - Não disponibiliza API pública aberta. O coletor (`lib/scrapers/nuuvem.ts`) utiliza *web scraping* com `cheerio`, porém o firewall da **Cloudflare** na Nuuvem bloqueia requisições automatizadas com erro `HTTP 403 Forbidden`.
 3. **CheapShark API (`cheapshark.com/api/1.0/games`):**
-   - Utilizada nos adaptadores da *Green Man Gaming* e *GamersGate*, fornece preços originalmente em **USD (Dólar)** sem suporte nativo à precificação regional brasileira (BRL), exigindo conversão cambial via `ExchangeRate-API` (`lib/currency.ts`).
+   - Os adaptadores da *Green Man Gaming* e da *GamersGate* convertem preços em USD para BRL com a cotação da AwesomeAPI em [lib/currency.ts](lib/currency.ts).
 4. **GOG Catalog API (`catalog.gog.com/v1/catalog`) & RAWG API (`api.rawg.io`):**
    - Sofrem oscilações de latência e exigem chaves de API com limite restrito de requisições mensais.
 
@@ -110,12 +130,6 @@ Para garantir que o sistema funcione perfeitamente mesmo quando uma API externa 
 
 ---
 
-## Testes com Cypress
-
-Na [execução de 26/12/2026](docs/qa/execucoes/2026-12-26/README.md), os **10 testes passaram** no Chrome. O relatório reúne as capturas do Cypress, as respostas HTTP esperadas e os resultados por cenário.
-
-[Como executar os testes](docs/qa/README.md) · [Resultados em JSON](docs/qa/execucoes/2026-12-26/resultado.json)
-
 ## 🚀 Como Executar o Projeto Localmente
 
 ```bash
@@ -133,4 +147,4 @@ npx prisma generate
 npm run dev
 ```
 
-Acesse no navegador: **[https://gamehunter.lucas-s-almeida715.workers.dev/](https://gamehunter.lucas-s-almeida715.workers.dev/)**
+Abra [localhost:3000](http://localhost:3000) para desenvolvimento. O [servidor de testes](docs/qa/README.md) usa a porta 3100 e um banco SQLite separado.
