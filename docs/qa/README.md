@@ -1,0 +1,60 @@
+# Testes do GameHunter com Cypress
+
+## Primeira execução
+
+Na [execução documentada de 26/12/2026](execucoes/2026-12-26/README.md), cada caso está associado ao código, ao resultado e à respectiva captura.
+
+Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Na raiz do repositório, execute em um terminal os dois comandos abaixo.
+
+```sh
+npm run build
+npm run cy:server
+```
+
+O build usa o Google Fonts e pode precisar de internet. O servidor de teste usa o build local em [127.0.0.1:3100](http://127.0.0.1:3100). O servidor de desenvolvimento pode continuar aberto na porta 3000.
+
+Em outro terminal, execute `npm run cy:open`. Escolha o Chrome e abra **smoke/sobre.cy.ts** na aba **Specs**. Se a janela do Cypress já estiver aberta, selecione o teste diretamente. Cada comando no painel à esquerda mostra uma etapa do teste.
+
+Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a aplicação, pare o servidor de teste, refaça o build e inicie-o novamente. Alterações em testes dispensam um novo build.
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run cy:server` | Prepara o SQLite de testes e inicia o build local na porta 3100 |
+| `npm run cy:open` | Abre o Cypress no modo interativo |
+| `npm run cy:smoke` | Executa as verificações rápidas de Sobre e painel |
+| `npm run cy:api` | Executa os testes HTTP do catálogo e de acesso sem sessão |
+| `npm run cy:run -- --browser chrome` | Executa todos os testes no Chrome sem abrir a interface |
+| `npm run cy:evidencias` | Executa a suíte no Chrome, salva as capturas e grava o resumo em JSON |
+| `npm run cy:types` | Verifica o TypeScript do Cypress sem precisar de servidor |
+
+## Como registrar outra execução
+
+1. Com o servidor de testes ativo, rode `npm run cy:evidencias`. O comando exige Chrome instalado. O Cypress executa os mesmos testes com o painel de comandos visível nas imagens.
+2. Confira `cypress/screenshots/resultado.json`, os estados finais de cada caso e as imagens nas subpastas. Os nomes começam pelo identificador do caso. A captura registra uma etapa do teste e o JSON registra o desfecho.
+3. Revise os arquivos antes de publicá-los. Confira se as imagens não mostram credenciais, cookies ou dados pessoais. O Cypress pode limpar a pasta de capturas no início da próxima execução.
+4. Para manter o histórico, copie os arquivos revisados para uma pasta nova em `docs/qa/execucoes/`, registre o ambiente e os limites da validação e atualize os links. Use um sufixo para execuções adicionais no mesmo dia. O comando não altera relatórios anteriores.
+
+## Casos cobertos
+
+| Caso | Ação | Resultado esperado |
+| --- | --- | --- |
+| CT-001 | Abrir Sobre | Título e seções de score, lojas, alertas e Steam visíveis |
+| CT-002 | Voltar pelo rodapé em 390 × 844 | Página inicial com oferta em destaque |
+| CT-003 | Abrir o painel e seguir o link do score | Jogos e scores conferem com a API, em ordem decrescente. O link abre Sobre |
+| CT-004 | Buscar `q=popular` | Lista com jogos identificados, lojas e preços não negativos |
+| CT-005 | Buscar sem `q` | HTTP 200 e lista vazia |
+| CT-006 | Consultar alertas sem sessão | HTTP 401 |
+| CT-007 | Consultar wishlist sem sessão | HTTP 401 |
+| CT-008 | Pesquisar Elden Ring e limpar o campo | Jogo visível e retorno ao painel |
+| CT-009 | Simular HTTP 503 nos detalhes | A oferta disponível no painel continua acessível no comparador |
+| CT-010 | Adicionar jogo, validar cupons, recarregar e remover | Cupom inválido mantém R$ 80,00. HUNTER10 reduz para R$ 72,00. O jogo persiste até a remoção |
+
+## Como interpretar os resultados
+
+- O servidor prepara `prisma/cypress.db` com o schema do projeto, sem copiar usuários do banco de desenvolvimento. O arquivo persiste entre execuções. O envio via Resend fica desativado nesse processo.
+- CT-003 observa a resposta do painel. CT-004 usa a busca genérica, que consulta o catálogo e o banco sem pesquisar títulos nas lojas.
+- CT-008 passa pelo servidor real e pode consumir consultas à Steam, CheapShark e ao serviço de câmbio. O catálogo local também contém Elden Ring. Um resultado positivo confirma a busca na aplicação, sem garantir que cada fornecedor respondeu ou que o preço é ao vivo.
+- CT-009 e CT-010 usam [uma oferta de teste](../../cypress/fixtures/painel.json) somente no navegador. O erro 503 é simulado na rota de detalhes do GameHunter. Esses casos validam a interface e não medem a disponibilidade das lojas.
+- Em caso de falha, consulte o comando destacado no Cypress e a captura em `cypress/screenshots/` nas execuções automáticas. Registre o caso, o resultado esperado, o observado e os logs relevantes, sem credenciais.

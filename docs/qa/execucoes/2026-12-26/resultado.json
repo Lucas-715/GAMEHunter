@@ -1,0 +1,74 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-26T20:24:00.953Z",
+  "endedAt": "2026-12-26T20:24:16.918Z",
+  "durationMs": 12659,
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-004 retorna jogos populares com lojas e preços válidos",
+      "state": "passed",
+      "durationMs": 1216
+    },
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-005 retorna uma lista vazia quando a busca não recebe q",
+      "state": "passed",
+      "durationMs": 305
+    },
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-006 exige sessão para consultar /api/alerts",
+      "state": "passed",
+      "durationMs": 241
+    },
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-007 exige sessão para consultar /api/wishlist",
+      "state": "passed",
+      "durationMs": 228
+    },
+    {
+      "spec": "cypress/e2e/jogos/busca.cy.ts",
+      "title": "Busca integrada / CT-008 encontra um jogo do catálogo e volta ao painel ao limpar a busca",
+      "state": "passed",
+      "durationMs": 2613
+    },
+    {
+      "spec": "cypress/e2e/jogos/ofertas.cy.ts",
+      "title": "Oferta com preço controlado / CT-009 mantém a oferta do painel quando a atualização dos detalhes falha",
+      "state": "passed",
+      "durationMs": 1706
+    },
+    {
+      "spec": "cypress/e2e/jogos/ofertas.cy.ts",
+      "title": "Oferta com preço controlado / CT-010 valida cupons, mantém o jogo após recarregar e permite removê-lo",
+      "state": "passed",
+      "durationMs": 2362
+    },
+    {
+      "spec": "cypress/e2e/smoke/dashboard.cy.ts",
+      "title": "Painel de ofertas / CT-003 mostra na tabela os jogos recebidos da API, ordenados por score",
+      "state": "passed",
+      "durationMs": 1707
+    },
+    {
+      "spec": "cypress/e2e/smoke/sobre.cy.ts",
+      "title": "Sobre o GameHunter / CT-001 explica o score, as lojas e os alertas",
+      "state": "passed",
+      "durationMs": 1128
+    },
+    {
+      "spec": "cypress/e2e/smoke/sobre.cy.ts",
+      "title": "Sobre o GameHunter / CT-002 permite voltar ao painel pelo rodapé no celular",
+      "state": "passed",
+      "durationMs": 1059
+    }
+  ]
+}
