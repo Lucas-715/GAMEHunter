@@ -38,6 +38,14 @@ O [wrangler.jsonc](../../wrangler.jsonc) declara a prévia e chama `npm run buil
 
 Para reproduzir em um clone limpo, rode `npm ci` e `npm run check:worker` com Node.js 24, de preferência no Linux ou WSL. Use um ambiente sem arquivos de segredos locais. A simulação verifica o pacote. Para confirmar a implantação, confira o resultado de **Workers Builds** no commit do PR e teste a URL de prévia, quando disponível. A execução do Cypress local cobre os fluxos do GameHunter separadamente.
 
+## BUG-002 · Rotas de sessão no Worker
+
+Na prévia de `13e0313`, CT-006 e CT-007 receberam HTTP 500 em vez de 401. As mesmas consultas sem sessão também retornaram 500 na produção de `e117e66`. A consulta a `/api/auth/session` apresentou o mesmo erro nos dois ambientes.
+
+Durante a compilação iniciada pelo Wrangler, o [Next.js](../../next.config.ts) usa a implementação JavaScript de bcrypt já instalada no projeto. O build comum para Node.js continua usando o pacote nativo. Os testes mantêm a exigência de HTTP 401 para alertas e wishlist sem sessão.
+
+Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no PR e substitua `URL_DA_PREVIA` em `npm run cy:run -- --browser chrome --config baseUrl=URL_DA_PREVIA`. Use a URL da revisão em análise. Este teste não valida login com credenciais nem persistência de contas.
+
 ## Como registrar outra execução
 
 1. Com o servidor de testes ativo, rode `npm run cy:evidencias`. O comando exige Chrome instalado. O Cypress executa os mesmos testes com o painel de comandos visível nas imagens.
