@@ -9,6 +9,7 @@
     "check:worker": "wrangler deploy --dry-run",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
     "cy:server": "node scripts/cypress-server.mjs",
     "cy:open": "cypress open --e2e",
     "cy:run": "cypress run --e2e",
