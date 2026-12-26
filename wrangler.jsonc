@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gamehunter",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-04",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "build": {
+    "command": "npm run build:worker"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "images": { "binding": "IMAGES" },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "gamehunter" }
+  ],
+  // A prévia não deve encaminhar requisições ao Worker de produção.
+  "previews": {
+    "images": { "binding": "IMAGES" }
+  }
+}

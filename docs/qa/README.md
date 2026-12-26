@@ -28,6 +28,15 @@ Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a a
 | `npm run cy:run -- --browser chrome` | Executa todos os testes no Chrome sem abrir a interface |
 | `npm run cy:evidencias` | Executa a suíte no Chrome, salva as capturas e grava o resumo em JSON |
 | `npm run cy:types` | Verifica o TypeScript do Cypress sem precisar de servidor |
+| `npm run check:worker` | Empacota o Worker com o Wrangler em modo de simulação, sem publicar |
+
+## BUG-001 · Falha na prévia do Cloudflare
+
+No [PR #1](https://github.com/Lucas-715/GAMEHunter/pull/1), o Next.js concluiu a compilação do commit `a1c0ac5`. A [verificação do Cloudflare](https://github.com/Lucas-715/GAMEHunter/runs/160790560557) falhou ao executar `npx wrangler preview` porque faltava o bloco `previews`.
+
+O [wrangler.jsonc](../../wrangler.jsonc) declara a prévia e chama `npm run build:worker` para o OpenNext gerar o código do Worker e os arquivos estáticos. A prévia tem seu próprio vínculo de imagens e não recebe o vínculo de serviço para o Worker de produção. As rotas dinâmicas continuam no pacote.
+
+Para reproduzir em um clone limpo, rode `npm ci` e `npm run check:worker` com Node.js 24, de preferência no Linux ou WSL. Use um ambiente sem arquivos de segredos locais. A simulação verifica o pacote. Para confirmar a implantação, confira o resultado de **Workers Builds** no commit do PR e teste a URL de prévia, quando disponível. A execução do Cypress local cobre os fluxos do GameHunter separadamente.
 
 ## Como registrar outra execução
 
