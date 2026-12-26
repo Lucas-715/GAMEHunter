@@ -42,7 +42,9 @@ Para reproduzir em um clone limpo, rode `npm ci` e `npm run check:worker` com No
 
 Na prévia de `13e0313`, CT-006 e CT-007 receberam HTTP 500 em vez de 401. As mesmas consultas sem sessão também retornaram 500 na produção de `e117e66`. A consulta a `/api/auth/session` apresentou o mesmo erro nos dois ambientes.
 
-Durante a compilação iniciada pelo Wrangler, o [Next.js](../../next.config.ts) usa a implementação JavaScript de bcrypt já instalada no projeto. O build comum para Node.js continua usando o pacote nativo. Os testes mantêm a exigência de HTTP 401 para alertas e wishlist sem sessão.
+Na reprodução local com o Wrangler, o erro foi `Failed to load external module bcrypt`. O alias sozinho, testado em `7bf97f3`, ainda deixou uma chamada ao módulo nativo no pacote. O [Next.js](../../next.config.ts) agora inclui `bcrypt` em `transpilePackages` durante a compilação iniciada pelo Wrangler para aplicar o alias para `bcryptjs`. O build comum para Node.js continua usando o pacote nativo.
+
+Na simulação local do Worker com esse ajuste, alertas e wishlist retornaram HTTP 401 sem sessão e `/api/auth/session` retornou HTTP 200 com `{}`. O Prisma ainda registrou `EvalError` ao iniciar o mecanismo nativo do SQLite nesse ambiente. A persistência de dados no Worker permanece uma limitação a avaliar separadamente.
 
 Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no PR e substitua `URL_DA_PREVIA` em `npm run cy:run -- --browser chrome --config baseUrl=URL_DA_PREVIA`. Use a URL da revisão em análise. Este teste não valida login com credenciais nem persistência de contas.
 

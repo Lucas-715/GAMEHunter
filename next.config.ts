@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
+const workerBuild = Boolean(process.env.WRANGLER_COMMAND);
+
 const nextConfig: NextConfig = {
-  // O Worker não carrega o módulo nativo do bcrypt. O Next.js em Node mantém o original.
-  turbopack: process.env.WRANGLER_COMMAND
+  // O Next externaliza bcrypt por padrão. Inclua-o no bundle para o alias valer no Worker.
+  transpilePackages: workerBuild ? ["bcrypt"] : undefined,
+  turbopack: workerBuild
     ? { resolveAlias: { bcrypt: "bcryptjs" } }
     : undefined,
   images: {
