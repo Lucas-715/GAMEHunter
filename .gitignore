@@ -12,10 +12,19 @@
 
 # testing
 /coverage
+/cypress/screenshots/
+/cypress/videos/
+/cypress/downloads/
+/cypress.env.json
+/prisma/cypress.db
+/prisma/cypress.db-*
 
 # next.js
 /.next/
 /out/
+/.open-next/
+/.wrangler/
+.dev.vars*
 
 # production
 /build

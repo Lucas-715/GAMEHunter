@@ -1,0 +1,79 @@
+# Testes do GameHunter com Cypress
+
+## Primeira execução
+
+Na [execução documentada de 26/12/2026](execucoes/2026-12-26/README.md), cada caso está associado ao código, ao resultado e à respectiva captura.
+
+Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Na raiz do repositório, execute em um terminal os dois comandos abaixo.
+
+```sh
+npm run build
+npm run cy:server
+```
+
+O build usa o Google Fonts e pode precisar de internet. O servidor de teste usa o build local em [127.0.0.1:3100](http://127.0.0.1:3100). O servidor de desenvolvimento pode continuar aberto na porta 3000.
+
+Em outro terminal, execute `npm run cy:open`. Escolha o Chrome e abra **smoke/sobre.cy.ts** na aba **Specs**. Se a janela do Cypress já estiver aberta, selecione o teste diretamente. Cada comando no painel à esquerda mostra uma etapa do teste.
+
+Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a aplicação, pare o servidor de teste, refaça o build e inicie-o novamente. Alterações em testes dispensam um novo build.
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run cy:server` | Prepara o SQLite de testes e inicia o build local na porta 3100 |
+| `npm run cy:open` | Abre o Cypress no modo interativo |
+| `npm run cy:smoke` | Executa as verificações rápidas de Sobre e painel |
+| `npm run cy:api` | Executa os testes HTTP do catálogo e de acesso sem sessão |
+| `npm run cy:run -- --browser chrome` | Executa todos os testes no Chrome sem abrir a interface |
+| `npm run cy:evidencias` | Executa a suíte no Chrome, salva as capturas e grava o resumo em JSON |
+| `npm run cy:types` | Verifica o TypeScript do Cypress sem precisar de servidor |
+| `npm run check:worker` | Empacota o Worker com o Wrangler em modo de simulação, sem publicar |
+
+## BUG-001 · Falha na prévia do Cloudflare
+
+No [PR #1](https://github.com/Lucas-715/GAMEHunter/pull/1), o Next.js concluiu a compilação do commit `a1c0ac5`. A [verificação do Cloudflare](https://github.com/Lucas-715/GAMEHunter/runs/160790560557) falhou ao executar `npx wrangler preview` porque faltava o bloco `previews`.
+
+O [wrangler.jsonc](../../wrangler.jsonc) declara a prévia e chama `npm run build:worker` para o OpenNext gerar o código do Worker e os arquivos estáticos. A prévia tem seu próprio vínculo de imagens e não recebe o vínculo de serviço para o Worker de produção. As rotas dinâmicas continuam no pacote.
+
+Para reproduzir em um clone limpo, rode `npm ci` e `npm run check:worker` com Node.js 24, de preferência no Linux ou WSL. Use um ambiente sem arquivos de segredos locais. A simulação verifica o pacote. Para confirmar a implantação, confira o resultado de **Workers Builds** no commit do PR e teste a URL de prévia, quando disponível. A execução do Cypress local cobre os fluxos do GameHunter separadamente.
+
+## BUG-002 · Rotas de sessão no Worker
+
+Na prévia de `13e0313`, CT-006 e CT-007 receberam HTTP 500 em vez de 401. As mesmas consultas sem sessão também retornaram 500 na produção de `e117e66`. A consulta a `/api/auth/session` apresentou o mesmo erro nos dois ambientes.
+
+Na reprodução local com o Wrangler, o erro foi `Failed to load external module bcrypt`. O alias sozinho, testado em `7bf97f3`, ainda deixou uma chamada ao módulo nativo no pacote. O [Next.js](../../next.config.ts) agora inclui `bcrypt` em `transpilePackages` durante a compilação iniciada pelo Wrangler para aplicar o alias para `bcryptjs`. O build comum para Node.js continua usando o pacote nativo.
+
+Na simulação local do Worker com esse ajuste, alertas e wishlist retornaram HTTP 401 sem sessão e `/api/auth/session` retornou HTTP 200 com `{}`. O Prisma ainda registrou `EvalError` ao iniciar o mecanismo nativo do SQLite nesse ambiente. A persistência de dados no Worker permanece uma limitação a avaliar separadamente.
+
+Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no PR e substitua `URL_DA_PREVIA` em `npm run cy:run -- --browser chrome --config baseUrl=URL_DA_PREVIA`. Use a URL da revisão em análise. Este teste não valida login com credenciais nem persistência de contas.
+
+## Como registrar outra execução
+
+1. Com o servidor de testes ativo, rode `npm run cy:evidencias`. O comando exige Chrome instalado. O Cypress executa os mesmos testes com o painel de comandos visível nas imagens.
+2. Confira `cypress/screenshots/resultado.json`, os estados finais de cada caso e as imagens nas subpastas. Os nomes começam pelo identificador do caso. A captura registra uma etapa do teste e o JSON registra o desfecho.
+3. Revise os arquivos antes de publicá-los. Confira se as imagens não mostram credenciais, cookies ou dados pessoais. O Cypress pode limpar a pasta de capturas no início da próxima execução.
+4. Para manter o histórico, copie os arquivos revisados para uma pasta nova em `docs/qa/execucoes/`, registre o ambiente e os limites da validação e atualize os links. Use um sufixo para execuções adicionais no mesmo dia. O comando não altera relatórios anteriores.
+
+## Casos cobertos
+
+| Caso | Ação | Resultado esperado |
+| --- | --- | --- |
+| CT-001 | Abrir Sobre | Título e seções de score, lojas, alertas e Steam visíveis |
+| CT-002 | Voltar pelo rodapé em 390 × 844 | Página inicial com oferta em destaque |
+| CT-003 | Abrir o painel e seguir o link do score | Jogos e scores conferem com a API, em ordem decrescente. O link abre Sobre |
+| CT-004 | Buscar `q=popular` | Lista com jogos identificados, lojas e preços não negativos |
+| CT-005 | Buscar sem `q` | HTTP 200 e lista vazia |
+| CT-006 | Consultar alertas sem sessão | HTTP 401 |
+| CT-007 | Consultar wishlist sem sessão | HTTP 401 |
+| CT-008 | Pesquisar Elden Ring e limpar o campo | Jogo visível e retorno ao painel |
+| CT-009 | Simular HTTP 503 nos detalhes | A oferta disponível no painel continua acessível no comparador |
+| CT-010 | Adicionar jogo, validar cupons, recarregar e remover | Cupom inválido mantém R$ 80,00. HUNTER10 reduz para R$ 72,00. O jogo persiste até a remoção |
+
+## Como interpretar os resultados
+
+- O servidor prepara `prisma/cypress.db` com o schema do projeto, sem copiar usuários do banco de desenvolvimento. O arquivo persiste entre execuções. O envio via Resend fica desativado nesse processo.
+- CT-003 observa a resposta do painel. CT-004 usa a busca genérica, que consulta o catálogo e o banco sem pesquisar títulos nas lojas.
+- CT-008 passa pelo servidor real e pode consumir consultas à Steam, CheapShark e ao serviço de câmbio. O catálogo local também contém Elden Ring. Um resultado positivo confirma a busca na aplicação, sem garantir que cada fornecedor respondeu ou que o preço é ao vivo.
+- CT-009 e CT-010 usam [uma oferta de teste](../../cypress/fixtures/painel.json) somente no navegador. O erro 503 é simulado na rota de detalhes do GameHunter. Esses casos validam a interface e não medem a disponibilidade das lojas.
+- Em caso de falha, consulte o comando destacado no Cypress e a captura em `cypress/screenshots/` nas execuções automáticas. Registre o caso, o resultado esperado, o observado e os logs relevantes, sem credenciais.

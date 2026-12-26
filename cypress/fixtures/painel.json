@@ -1,0 +1,24 @@
+{
+  "games": [
+    {
+      "id": "jogo-qa",
+      "name": "Aventura de Teste",
+      "coverImageUrl": "/fantasy.jpg",
+      "opportunityScore": 90,
+      "tags": ["Aventura"],
+      "priceHistory": [],
+      "allTimeLow": { "date": "2026-01-01", "price": 80 },
+      "stores": [
+        {
+          "id": "steam",
+          "name": "Steam",
+          "price": 80,
+          "url": "https://example.org/oferta",
+          "isOfficial": true
+        }
+      ]
+    }
+  ],
+  "featured": [],
+  "opportunities": []
+}

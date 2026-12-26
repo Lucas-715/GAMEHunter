@@ -3,7 +3,8 @@
   <h1>GameHunter — Plataforma de Venda de Keys, Comparação de Preços & Alertas</h1>
   <p>
     <strong>Repositório Oficial:</strong> <a href="https://github.com/Lucas-715/GAMEHunter">https://github.com/Lucas-715/GAMEHunter</a> •
-    <strong>Acesse Online:</strong> <a href="https://gamehunter.lucas-s-almeida715.workers.dev/">https://gamehunter.lucas-s-almeida715.workers.dev/</a>
+    <strong>Acesse Online:</strong> <a href="https://gamehunter.lucas-s-almeida715.workers.dev/">https://gamehunter.lucas-s-almeida715.workers.dev/</a> •
+    <a href="docs/qa/execucoes/2026-12-26/README.md"><strong>Relatório do Cypress</strong></a>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Status-Em%20Desenvolvimento-eab308?style=for-the-badge" alt="Status: Em Desenvolvimento" />
@@ -108,6 +109,12 @@ Para garantir que o sistema funcione perfeitamente mesmo quando uma API externa 
 - **Banco de Dados:** Prisma ORM + SQLite (`prisma/dev.db` já pré-populado para execução local).
 
 ---
+
+## Testes com Cypress
+
+Na [execução de 26/12/2026](docs/qa/execucoes/2026-12-26/README.md), os **10 testes passaram** no Chrome. O relatório reúne as capturas do Cypress, as respostas HTTP esperadas e os resultados por cenário.
+
+[Como executar os testes](docs/qa/README.md) · [Resultados em JSON](docs/qa/execucoes/2026-12-26/resultado.json)
 
 ## 🚀 Como Executar o Projeto Localmente
 
