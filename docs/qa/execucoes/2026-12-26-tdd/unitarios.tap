@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: o PIX incide sobre o saldo após o cupom, com cada desconto em centavos
+ok 1 - o PIX incide sobre o saldo após o cupom, com cada desconto em centavos
+  ---
+  duration_ms: 12.1932
+  type: 'test'
+  ...
+# Subtest: meio centavo de desconto arredonda para cima antes do PIX
+ok 2 - meio centavo de desconto arredonda para cima antes do PIX
+  ---
+  duration_ms: 1.3419
+  type: 'test'
+  ...
+# Subtest: o cartão mantém só o cupom sobre o subtotal de vários jogos
+ok 3 - o cartão mantém só o cupom sobre o subtotal de vários jogos
+  ---
+  duration_ms: 0.9027
+  type: 'test'
+  ...
+# Subtest: itens grátis e carrinho vazio mantêm o total zerado
+ok 4 - itens grátis e carrinho vazio mantêm o total zerado
+  ---
+  duration_ms: 2.5662
+  type: 'test'
+  ...
+# Subtest: cotação zero usa a contingência sem contaminar o cache
+ok 5 - cotação zero usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 282.3797
+  type: 'test'
+  ...
+# Subtest: cotação negativa usa a contingência sem contaminar o cache
+ok 6 - cotação negativa usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 6.0257
+  type: 'test'
+  ...
+# Subtest: cotação infinita usa a contingência sem contaminar o cache
+ok 7 - cotação infinita usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 6.0373
+  type: 'test'
+  ...
+# Subtest: cotação com texto após o número usa a contingência sem contaminar o cache
+ok 8 - cotação com texto após o número usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 16.4337
+  type: 'test'
+  ...
+# Subtest: cotação com vírgula inesperada usa a contingência sem contaminar o cache
+ok 9 - cotação com vírgula inesperada usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 4.8665
+  type: 'test'
+  ...
+# Subtest: cotação em formato de lista usa a contingência sem contaminar o cache
+ok 10 - cotação em formato de lista usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 4.867
+  type: 'test'
+  ...
+# Subtest: uma cotação válida dura seis horas e expira no limite
+ok 11 - uma cotação válida dura seis horas e expira no limite
+  ---
+  duration_ms: 10.422
+  type: 'test'
+  ...
+# Subtest: HTTP 503 usa a cotação de contingência e permite nova consulta
+ok 12 - HTTP 503 usa a cotação de contingência e permite nova consulta
+  ---
+  duration_ms: 12.1669
+  type: 'test'
+  ...
+# Subtest: conversão para reais arredonda ao centavo e preserva ofertas grátis
+ok 13 - conversão para reais arredonda ao centavo e preserva ofertas grátis
+  ---
+  duration_ms: 2.7031
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1980.5959

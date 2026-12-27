@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="12.066" tests="1" failures="0">
+  <testsuite name="Root Suite" timestamp="2026-12-27T16:52:26" tests="0" file="cypress\e2e\smoke\dashboard.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="Painel de ofertas" timestamp="2026-12-27T16:52:26" tests="1" time="12.015" failures="0">
+    <testcase name="Painel de ofertas CT-003 mostra na tabela os jogos recebidos da API, ordenados por score" time="11.853" classname="CT-003 mostra na tabela os jogos recebidos da API, ordenados por score">
+    </testcase>
+  </testsuite>
+</testsuites>

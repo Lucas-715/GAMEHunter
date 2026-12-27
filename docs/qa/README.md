@@ -2,9 +2,9 @@
 
 ## Primeira execução
 
-Na [execução documentada de 26/12/2026](execucoes/2026-12-26/README.md), cada caso está associado ao código, ao resultado e à respectiva captura.
+O [relatório inicial](execucoes/2026-12-26/README.md) associa os dez primeiros casos às capturas e ao código da época. O [ciclo de TDD](execucoes/2026-12-26-tdd/README.md) registra as falhas reproduzidas, as correções e as novas evidências.
 
-Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Na raiz do repositório, execute em um terminal os dois comandos abaixo.
+Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Execute `npm test` para testar o câmbio e os totais do carrinho sem iniciar o servidor. Para o Cypress, execute na raiz do projeto os dois comandos abaixo.
 
 ```sh
 npm run build
@@ -21,6 +21,7 @@ Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a a
 
 | Comando | O que faz |
 | --- | --- |
+| `npm test` | Executa os testes unitários com Node.js e tsx, com relógio e respostas HTTP simulados |
 | `npm run cy:server` | Prepara o SQLite de testes e inicia o build local na porta 3100 |
 | `npm run cy:open` | Abre o Cypress no modo interativo |
 | `npm run cy:smoke` | Executa as verificações rápidas de Sobre e painel |
@@ -69,11 +70,24 @@ Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no P
 | CT-008 | Pesquisar Elden Ring e limpar o campo | Jogo visível e retorno ao painel |
 | CT-009 | Simular HTTP 503 nos detalhes | A oferta disponível no painel continua acessível no comparador |
 | CT-010 | Adicionar jogo, validar cupons, recarregar e remover | Cupom inválido mantém R$ 80,00. HUNTER10 reduz para R$ 72,00. O jogo persiste até a remoção |
+| CT-011 | Buscar apenas espaços | HTTP 200 e lista vazia, como na consulta sem `q` |
+| CT-012 | Consultar a sessão de um visitante | HTTP 200 e objeto vazio |
+| CT-013 | Normalizar PRIMEIRACOMPRA, substituir por HUNTER25 e remover | O total passa por R$ 68,00, R$ 60,00 e R$ 80,00 |
+| CT-014 | Alternar entre PIX e cartão após HUNTER20 | O PIX reduz R$ 64,00 para R$ 60,80. A troca remove e reaplica apenas o desconto de PIX |
+| CT-015 | Limpar o carrinho e recarregar a página | O carrinho permanece vazio |
+| CT-016 | Simular uma compra com HUNTER10 e PIX | O valor salvo é o mesmo da tela. Após recarregar, há um pedido, com a chave oculta |
+| CT-017 | Tentar finalizar sem e-mail e com endereço inválido | O navegador bloqueia o envio e a biblioteca permanece vazia |
+
+## Regras de negócio
+
+[Os testes de checkout](../../tests/checkout.test.ts) verificam o cálculo em centavos. O desconto do cupom é arredondado primeiro. O PIX desconta 5% sobre o saldo e arredonda novamente. Uma fração de meio centavo arredonda para cima. Os testes também cobrem cartão, vários itens, carrinho vazio e jogos gratuitos.
+
+[Os testes de câmbio](../../tests/currency.test.ts) substituem `fetch` e o relógio apenas durante cada teste. Uma cotação válida permanece em memória por seis horas. A primeira consulta após esse prazo deve buscar uma nova taxa. Respostas inválidas e HTTP 503 usam R$ 5,50 por dólar como estimativa e permitem outra consulta. O teste de conversão verifica o arredondamento e uma oferta gratuita. Nenhum desses testes consome a cota da AwesomeAPI.
 
 ## Como interpretar os resultados
 
 - O servidor prepara `prisma/cypress.db` com o schema do projeto, sem copiar usuários do banco de desenvolvimento. O arquivo persiste entre execuções. O envio via Resend fica desativado nesse processo.
 - CT-003 observa a resposta do painel. CT-004 usa a busca genérica, que consulta o catálogo e o banco sem pesquisar títulos nas lojas.
 - CT-008 passa pelo servidor real e pode consumir consultas à Steam, CheapShark e ao serviço de câmbio. O catálogo local também contém Elden Ring. Um resultado positivo confirma a busca na aplicação, sem garantir que cada fornecedor respondeu ou que o preço é ao vivo.
-- CT-009 e CT-010 usam [uma oferta de teste](../../cypress/fixtures/painel.json) somente no navegador. O erro 503 é simulado na rota de detalhes do GameHunter. Esses casos validam a interface e não medem a disponibilidade das lojas.
+- CT-009, CT-010 e CT-013 em diante usam [uma oferta de teste](../../cypress/fixtures/painel.json) no navegador. O erro 503 de CT-009 é simulado na rota de detalhes. O checkout grava o pedido apenas no armazenamento local do navegador. O teste usa um endereço fictício e não realiza pagamento, envio de e-mail ou ativação na loja.
 - Em caso de falha, consulte o comando destacado no Cypress e a captura em `cypress/screenshots/` nas execuções automáticas. Registre o caso, o resultado esperado, o observado e os logs relevantes, sem credenciais.

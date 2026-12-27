@@ -1,0 +1,32 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-27T16:54:22.067Z",
+  "endedAt": "2026-12-27T16:55:53.638Z",
+  "durationMs": 69652,
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/e2e/smoke/dashboard.cy.ts",
+      "title": "Painel de ofertas / CT-003 mostra na tabela os jogos recebidos da API, ordenados por score",
+      "state": "passed",
+      "durationMs": 18953
+    },
+    {
+      "spec": "cypress/e2e/jogos/checkout.cy.ts",
+      "title": "Checkout simulado do visitante / CT-016 salva em centavos o total exibido e mantém o pedido após recarregar",
+      "state": "passed",
+      "durationMs": 24155
+    },
+    {
+      "spec": "cypress/e2e/jogos/checkout.cy.ts",
+      "title": "Checkout simulado do visitante / CT-017 exige e-mail válido antes de liberar o pedido",
+      "state": "passed",
+      "durationMs": 26369
+    }
+  ]
+}

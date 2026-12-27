@@ -42,7 +42,7 @@ describe("Checkout simulado do visitante", () => {
     cy.contains("button", "Confirmar e Liberar Keys").should("be.enabled");
     cy.contains("button", "Minhas Keys (0)").should("be.visible");
     cy.window().then(({ localStorage }) => {
-      expect(localStorage.getItem("gamehunter_orders")).to.be.null;
+      expect(localStorage.getItem("gamehunter_orders")).to.equal(null);
     });
     cy.evidencia("ct-017-email");
   });

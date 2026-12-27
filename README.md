@@ -30,7 +30,21 @@ A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`pub
 
 ## Qualidade de software e testes automatizados
 
-[Guia de execução](docs/qa/README.md) · [Casos Cypress](cypress/e2e/) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
+[Guia de execução](docs/qa/README.md) · [Relatório de TDD e regressão](docs/qa/execucoes/2026-12-26-tdd/README.md) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
+
+### O que os testes verificam
+
+| Camada | Casos | Fluxos e regras |
+| --- | ---: | --- |
+| [Unitários](tests/) | 13 | Cotação USD/BRL, validade do cache, contingência, arredondamento de cupom e PIX |
+| [API com Cypress](cypress/e2e/api/) | 6 | Catálogo, busca vazia, sessão de visitante e acesso a alertas e wishlist |
+| [Navegação](cypress/e2e/smoke/) e [compras simuladas](cypress/e2e/jogos/) | 11 | Painel, celular, busca, comparador, cupons, carrinho, checkout e biblioteca |
+
+No ciclo de **desenvolvimento orientado por testes (TDD)**, reproduzimos três problemas antes de alterar a aplicação. Uma busca só com espaços retornava dez jogos, o conversor aceitava taxas inválidas e o checkout gravava frações de centavo. O [relatório](docs/qa/execucoes/2026-12-26-tdd/README.md) reúne os commits das falhas e correções, as capturas e os resultados de cada execução.
+
+Com Node.js 24 e as dependências instaladas, rode `npm test` para as regras de negócio. Para os testes no Chrome, rode `npm run build` e depois `npm run cy:server`. Em outro terminal, execute `npm run cy:evidencias`. As capturas e o resumo em JSON ficam em `cypress/screenshots/`.
+
+### Histórico de integração do Cypress
 
 O [PR #1](https://github.com/Lucas-715/GAMEHunter/pull/1) introduziu os testes de interface e de API. Comparamos as respostas do servidor local com as da prévia do Cloudflare e repetimos a suíte após a correção.
 
