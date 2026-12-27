@@ -12,8 +12,9 @@ export async function getUSDtoBRL(): Promise<number> {
     const res = await fetch('https://economia.awesomeapi.com.br/last/USD-BRL', { next: { revalidate: 3600 } });
     if (res.ok) {
       const data = await res.json();
-      const rate = parseFloat(data.USDBRL.ask);
-      if (!isNaN(rate)) {
+      const ask = data?.USDBRL?.ask;
+      const rate = typeof ask === 'string' ? Number(ask) : ask;
+      if (Number.isFinite(rate) && rate > 0) {
         cachedRate = rate;
         lastFetched = now;
         return rate;
