@@ -16,6 +16,7 @@
     "cy:evidencias": "cypress run --e2e --browser chrome --runner-ui --expose evidencias=true",
     "cy:smoke": "cypress run --spec \"cypress/e2e/smoke/**/*.cy.ts\"",
     "cy:api": "cypress run --spec \"cypress/e2e/api/**/*.cy.ts\"",
+    "cy:lojas": "cypress run --e2e --browser chrome --spec \"cypress/e2e/integracao/lojas.cy.ts\" --expose evidencias=true",
     "cy:types": "tsc --project cypress/tsconfig.json",
     "postinstall": "prisma generate"
   },
