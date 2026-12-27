@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { X, ShoppingCart, Trash2, Tag, CheckCircle2, Copy, Check, CreditCard, QrCode, Key, ExternalLink, ShieldCheck, Sparkles, ArrowRight, PackageCheck } from 'lucide-react';
 import { GameItem } from '../lib/types';
 import { useSession } from 'next-auth/react';
+import { calculateCartTotals } from '../lib/checkout';
 
 export interface CartItem {
   gameId: string;
@@ -103,10 +104,11 @@ export const CartModal: React.FC<CartModalProps> = ({
 
   if (!isOpen) return null;
 
-  const subtotal = cart.reduce((acc, item) => acc + item.price, 0);
-  const couponDiscount = appliedCoupon ? subtotal * (appliedCoupon.percent / 100) : 0;
-  const pixDiscount = paymentMethod === 'PIX' && activeTab === 'checkout' ? (subtotal - couponDiscount) * 0.05 : 0;
-  const finalTotal = Math.max(0, subtotal - couponDiscount - pixDiscount);
+  const { subtotal, couponDiscount, pixDiscount, finalTotal } = calculateCartTotals(
+    cart,
+    appliedCoupon?.percent ?? 0,
+    paymentMethod === 'PIX' && activeTab === 'checkout',
+  );
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -319,7 +321,7 @@ export const CartModal: React.FC<CartModalProps> = ({
                     )}
                     <div className="flex justify-between text-base font-black text-foreground pt-2 border-t border-border">
                       <span>Total</span>
-                      <span className="font-mono text-primary">R$ {(subtotal - couponDiscount).toFixed(2).replace('.', ',')}</span>
+                      <span className="font-mono text-primary">R$ {finalTotal.toFixed(2).replace('.', ',')}</span>
                     </div>
                   </div>
 
