@@ -8,7 +8,7 @@ export default defineConfig({
   e2e: {
     baseUrl: "http://127.0.0.1:3100",
     setupNodeEvents(on, config) {
-      if (!config.expose.evidencias) return;
+      if (!config.expose.evidencias && !config.expose.relatorio) return;
 
       on("before:browser:launch", (browser, options) => {
         if (browser.name === "chrome" && browser.isHeadless) {
