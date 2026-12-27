@@ -30,19 +30,22 @@ A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`pub
 
 ## Qualidade de software e testes automatizados
 
-[Guia de execução](docs/qa/README.md) · [Relatório de TDD e regressão](docs/qa/execucoes/2026-12-26-tdd/README.md) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
+[Guia de execução](docs/qa/README.md) · [TDD das lojas](docs/qa/execucoes/2026-12-27-lojas/README.md) · [TDD de busca, câmbio e checkout](docs/qa/execucoes/2026-12-26-tdd/README.md) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
 
 ### O que os testes verificam
+
+Na regressão local de 27/12/2026, **97 de 97 casos passaram**. O [Cypress executou 84 cenários](docs/qa/execucoes/2026-12-27-lojas/regressao.json) e o [Node.js executou 13 testes unitários](docs/qa/execucoes/2026-12-27-lojas/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
 
 | Camada | Casos | Fluxos e regras |
 | --- | ---: | --- |
 | [Unitários](tests/) | 13 | Cotação USD/BRL, validade do cache, contingência, arredondamento de cupom e PIX |
+| [Integração de lojas com Cypress](cypress/e2e/integracao/lojas.cy.ts) | 67 | Adaptadores reais de Steam, GOG, Green Man Gaming e GamersGate com respostas HTTP simuladas |
 | [API com Cypress](cypress/e2e/api/) | 6 | Catálogo, busca vazia, sessão de visitante e acesso a alertas e wishlist |
 | [Navegação](cypress/e2e/smoke/) e [compras simuladas](cypress/e2e/jogos/) | 11 | Painel, celular, busca, comparador, cupons, carrinho, checkout e biblioteca |
 
 No ciclo de **desenvolvimento orientado por testes (TDD)**, reproduzimos três problemas antes de alterar a aplicação. Uma busca só com espaços retornava dez jogos, o conversor aceitava taxas inválidas e o checkout gravava frações de centavo. O [relatório](docs/qa/execucoes/2026-12-26-tdd/README.md) reúne os commits das falhas e correções, as capturas e os resultados de cada execução.
 
-Com Node.js 24 e as dependências instaladas, rode `npm test` para as regras de negócio. Para os testes no Chrome, rode `npm run build` e depois `npm run cy:server`. Em outro terminal, execute `npm run cy:evidencias`. As capturas e o resumo em JSON ficam em `cypress/screenshots/`.
+Com Node.js 24 e as dependências instaladas, rode `npm test` para as regras de negócio. Para os testes no Chrome, rode `npm run build` e depois `npm run cy:server`. Em outro terminal, execute `npm run cy:lojas` para as integrações ou `npm run cy:regressao` para todos os casos Cypress. O resumo fica em `cypress/screenshots/resultado.json`. Use `npm run cy:evidencias` quando também precisar das capturas de interface.
 
 ### Histórico de integração do Cypress
 

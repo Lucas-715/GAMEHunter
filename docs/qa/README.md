@@ -2,7 +2,7 @@
 
 ## Primeira execução
 
-O [relatório inicial](execucoes/2026-12-26/README.md) associa os dez primeiros casos às capturas e ao código da época. O [ciclo de TDD](execucoes/2026-12-26-tdd/README.md) registra as falhas reproduzidas, as correções e as novas evidências.
+O [relatório inicial](execucoes/2026-12-26/README.md) associa os dez primeiros casos às capturas e ao código da época. O [primeiro ciclo de TDD](execucoes/2026-12-26-tdd/README.md) cobre busca, câmbio e checkout. O [ciclo das lojas](execucoes/2026-12-27-lojas/README.md) acrescenta 67 cenários de integração.
 
 Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Execute `npm test` para testar o câmbio e os totais do carrinho sem iniciar o servidor. Para o Cypress, execute na raiz do projeto os dois comandos abaixo.
 
@@ -26,6 +26,8 @@ Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a a
 | `npm run cy:open` | Abre o Cypress no modo interativo |
 | `npm run cy:smoke` | Executa as verificações rápidas de Sobre e painel |
 | `npm run cy:api` | Executa os testes HTTP do catálogo e de acesso sem sessão |
+| `npm run cy:lojas` | Executa CT-018 a CT-084 no Chrome e grava o resumo em JSON |
+| `npm run cy:regressao` | Executa todos os 84 cenários Cypress e grava o resumo em JSON |
 | `npm run cy:run -- --browser chrome` | Executa todos os testes no Chrome sem abrir a interface |
 | `npm run cy:evidencias` | Executa a suíte no Chrome, salva as capturas e grava o resumo em JSON |
 | `npm run cy:types` | Verifica o TypeScript do Cypress sem precisar de servidor |
@@ -78,6 +80,17 @@ Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no P
 | CT-016 | Simular uma compra com HUNTER10 e PIX | O valor salvo é o mesmo da tela. Após recarregar, há um pedido, com a chave oculta |
 | CT-017 | Tentar finalizar sem e-mail e com endereço inválido | O navegador bloqueia o envio e a biblioteca permanece vazia |
 
+### CT-018 a CT-084 · Integração com as lojas
+
+| Casos | Alvo | Cobertura |
+| --- | --- | --- |
+| CT-018 a CT-032 | Steam | Itens malformados, AppID, região, moeda, centavos e gratuidade |
+| CT-033 a CT-048 | GOG | Produto correto por ID, lista parcial, preço decimal e URL alternativa |
+| CT-049 a CT-068 | CheapShark | Respostas HTTP, seleção de jogo e loja, conversão e redirecionamento |
+| CT-069 a CT-084 | Correspondência de títulos | Sequências, conteúdo extra, edições, acentos e outros alfabetos |
+
+Veja o [resultado de cada cenário](execucoes/2026-12-27-lojas/matriz.md). Esses testes carregam os adaptadores na janela da especificação do Cypress e substituem `fetch` durante o caso. O navegador não faz pedidos às lojas nessa bateria. A busca integrada CT-008 permanece separada.
+
 ## Regras de negócio
 
 [Os testes de checkout](../../tests/checkout.test.ts) verificam o cálculo em centavos. O desconto do cupom é arredondado primeiro. O PIX desconta 5% sobre o saldo e arredonda novamente. Uma fração de meio centavo arredonda para cima. Os testes também cobrem cartão, vários itens, carrinho vazio e jogos gratuitos.
@@ -89,5 +102,5 @@ Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no P
 - O servidor prepara `prisma/cypress.db` com o schema do projeto, sem copiar usuários do banco de desenvolvimento. O arquivo persiste entre execuções. O envio via Resend fica desativado nesse processo.
 - CT-003 observa a resposta do painel. CT-004 usa a busca genérica, que consulta o catálogo e o banco sem pesquisar títulos nas lojas.
 - CT-008 passa pelo servidor real e pode consumir consultas à Steam, CheapShark e ao serviço de câmbio. O catálogo local também contém Elden Ring. Um resultado positivo confirma a busca na aplicação, sem garantir que cada fornecedor respondeu ou que o preço é ao vivo.
-- CT-009, CT-010 e CT-013 em diante usam [uma oferta de teste](../../cypress/fixtures/painel.json) no navegador. O erro 503 de CT-009 é simulado na rota de detalhes. O checkout grava o pedido apenas no armazenamento local do navegador. O teste usa um endereço fictício e não realiza pagamento, envio de e-mail ou ativação na loja.
+- CT-009, CT-010 e CT-013 a CT-017 usam [uma oferta de teste](../../cypress/fixtures/painel.json) no navegador. O erro 503 de CT-009 é simulado na rota de detalhes. O checkout grava o pedido apenas no armazenamento local do navegador. O teste usa um endereço fictício e não realiza pagamento, envio de e-mail ou ativação na loja.
 - Em caso de falha, consulte o comando destacado no Cypress e a captura em `cypress/screenshots/` nas execuções automáticas. Registre o caso, o resultado esperado, o observado e os logs relevantes, sem credenciais.

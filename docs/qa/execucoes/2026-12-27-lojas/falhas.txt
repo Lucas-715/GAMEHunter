@@ -1,0 +1,191 @@
+CT-018 — preserva a oferta vizinha quando recebe linha nula
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+CT-019 — preserva a oferta vizinha quando recebe AppID ausente
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+CT-020 — preserva a oferta vizinha quando recebe AppID não numérico
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-021 — preserva a oferta vizinha quando recebe nome em branco
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-022 — preserva a oferta vizinha quando recebe nome fora do tipo texto
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-023 — preserva a oferta vizinha quando recebe centavos negativos
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-024 — preserva a oferta vizinha quando recebe valor final fracionário em centavos
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-025 — preserva a oferta vizinha quando recebe preço explícito em outra moeda
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-026 — recusa detalhes com valor final negativo
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-027 — recusa detalhes com meio centavo no total
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-028 — recusa detalhes com moeda diferente de BRL
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-029 — recusa detalhes com total acima da precisão inteira
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-030 — não consulta o catálogo para uma busca em branco
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+CT-033 — isola produto nulo sem perder o produto válido
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+CT-034 — isola produto sem ID sem perder o produto válido
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+CT-035 — isola identificador em branco sem perder o produto válido
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-036 — isola título ausente sem perder o produto válido
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-037 — isola nome vazio sem perder o produto válido
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-038 — isola preço com texto residual sem perder o produto válido
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-039 — isola separador decimal ambíguo sem perder o produto válido
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-040 — isola cotação de outra moeda sem perder o produto válido
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(1) ]
+
+CT-041 — rejeita texto sem valor na consulta por identificador
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-042 — rejeita preço infinito na consulta por identificador
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-043 — rejeita lista no lugar do preço na consulta por identificador
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-044 — rejeita preço truncável na consulta por identificador
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-045 — rejeita moeda estrangeira na consulta por identificador
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-046 — localiza o ID solicitado mesmo que outro jogo venha antes
+AssertionError: expected 70 to equal 19.99
+
+CT-047 — não atribui o preço de outro ID ao jogo solicitado
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-048 — remove espaços do ID e constrói um link quando a loja o omite
+AssertionError: expected ' 42 ' to equal '42'
+
+CT-049 — interrompe a busca ao receber HTTP 429 mesmo com JSON preenchido
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-050 — descarta uma página de detalhes com HTTP 503
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-051 — evita chamadas para identificador vazio
+AssertionError: expected [ Array(2) ] to have a length of 0 but got 2
+
+CT-052 — normaliza espaços antes de pesquisar um jogo
+AssertionError: expected ' Luz do Norte  ' to equal 'Luz do Norte'
+
+CT-053 — não requisita detalhes sem gameID
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-054 — descarta ID malformado sem criar parâmetros adicionais
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-055 — pula uma linha nula e aceita o ID da próxima correspondência
+AssertionError: expected undefined to equal 50
+
+CT-056 — prefere a correspondência exata sobre o primeiro resultado
+AssertionError: expected '11' to equal '42'
+
+CT-057 — não consulta detalhes de título sem correspondência
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-058 — não publica preço negativo na Green Man Gaming
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-059 — não publica valor com sufixo na Green Man Gaming
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-060 — não publica preço não finito na Green Man Gaming
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-061 — não publica preço em lista na Green Man Gaming
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-062 — não publica oferta sem código de redirecionamento na Green Man Gaming
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-063 — não publica código de oferta em branco na Green Man Gaming
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-064 — recupera a oferta GamersGate depois de uma linha nula
+AssertionError: Target cannot be null or undefined.
+
+CT-065 — pula o primeiro preço inválido da própria loja
+AssertionError: expected undefined to equal 50
+
+CT-066 — seleciona a oferta mais barata sem misturar lojas
+AssertionError: expected { Object (storeId, storeName, ...) } to have deep property 'price' of 40, but got 50
+
+CT-067 — mantém o código com sinais reservados em um único parâmetro
+AssertionError: expected 'a b' to equal 'a+b&c=d'
+
+CT-069 — impede cotar “Caminhos do Sul” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-070 — impede cotar “Aventura Espacial 3” no lugar de “Aventura Espacial 2”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-071 — impede cotar “Aventura Espacial 2” no lugar de “Aventura Espacial”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-072 — impede cotar “Aventura Espacial” no lugar de “Aventura Espacial 2”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-073 — impede cotar “Aventura Espacial III” no lugar de “Aventura Espacial II”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-074 — impede cotar “Luz do Norte Demo” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-075 — impede cotar “Luz do Norte Soundtrack” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-076 — impede cotar “Luz do Norte DLC” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-077 — impede cotar “Luz do Norte Season Pass” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-078 — impede cotar “Luz do Norte Playtest” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-079 — impede cotar “Luz do Norte Artbook” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-080 — impede cotar “Luz do Norte Bundle” no lugar de “Luz do Norte”
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-081 — não troca a edição exata pela primeira edição encontrada
+AssertionError: expected 70 to equal 19.99
+
+CT-082 — preserva acentos na identificação do jogo e no link escolhido
+AssertionError: expected 'https://store.steampowered.com/app/999' to equal 'https://store.steampowered.com/app/42'
+
+CT-083 — recusa um título GOG incompatível mesmo com preço válido
+AssertionError: expected { Object (storeId, storeName, ...) } to equal null
+
+CT-084 — prioriza o título correto entre nomes em alfabetos não latinos
+AssertionError: expected 'https://store.steampowered.com/app/999' to equal 'https://store.steampowered.com/app/42'
