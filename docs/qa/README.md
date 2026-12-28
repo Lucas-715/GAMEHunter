@@ -1,14 +1,16 @@
 # Testes do GameHunter com Cypress
 
+A [regressão com conta de QA](execucoes/2026-12-27-conta/README.md) validou 115 cenários no Chrome e 26 testes no Node.js, incluindo o avanço da fila de preços. Confira a [auditoria das seis páginas com Impeccable](execucoes/2026-12-27-conta/auditoria.md).
+
 O [experimento com Impeccable](execucoes/2026-12-27-impeccable/README.md) reúne os casos EXP-01 a EXP-07 da vitrine 3D e dos pedidos em telas pequenas, com capturas e resultados da regressão.
 
-O [relatório de preços e navegação móvel](execucoes/2026-12-27-precos/README.md) inclui os casos EXP-08 a EXP-11, dez testes da integração de preços e a comparação direta de dez títulos com a Steam. A última execução da branch experimental passou nos 95 cenários Cypress e nos 23 testes do Node.js.
+O [relatório de preços e navegação móvel](execucoes/2026-12-27-precos/README.md) inclui os casos EXP-08 a EXP-11, dez testes da integração de preços e a comparação direta de dez títulos com a Steam. Naquele ciclo, a branch experimental passou nos 95 cenários Cypress e nos 23 testes do Node.js.
 
 ## Primeira execução
 
 O [relatório inicial](execucoes/2026-12-26/README.md) associa os dez primeiros casos às capturas e ao código da época. O [primeiro ciclo de TDD](execucoes/2026-12-26-tdd/README.md) cobre busca, câmbio e checkout. O [ciclo das lojas](execucoes/2026-12-27-lojas/README.md) acrescenta 67 cenários de integração.
 
-Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Execute `npm test` para testar preços, cache, câmbio e totais do carrinho sem iniciar o servidor. Para o Cypress, execute na raiz do projeto os dois comandos abaixo.
+Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Execute `npm test` para testar preços, cache, câmbio, totais do carrinho e rotinas do servidor. Os testes de rotinas usam um SQLite temporário exclusivo e respostas simuladas. Para o Cypress, execute na raiz do projeto os dois comandos abaixo.
 
 ```sh
 npm run build
@@ -32,7 +34,7 @@ Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a a
 | `npm run cy:smoke` | Executa as verificações rápidas de Sobre e painel |
 | `npm run cy:api` | Executa os testes HTTP do catálogo e de acesso sem sessão |
 | `npm run cy:lojas` | Executa CT-018 a CT-084 no Chrome e grava o resumo em JSON |
-| `npm run cy:regressao` | Executa os 95 cenários Cypress desta branch e grava o resumo em JSON |
+| `npm run cy:regressao` | Executa os 115 cenários Cypress desta branch e grava o resumo em JSON |
 | `npm run cy:run -- --browser chrome` | Executa todos os testes no Chrome sem abrir a interface |
 | `npm run cy:evidencias` | Executa a suíte no Chrome, salva as capturas e grava o resumo em JSON |
 | `npm run cy:types` | Verifica o TypeScript do Cypress sem precisar de servidor |
@@ -54,7 +56,7 @@ Na reprodução local com o Wrangler, o erro foi `Failed to load external module
 
 Na simulação local do Worker com esse ajuste, alertas e wishlist retornaram HTTP 401 sem sessão e `/api/auth/session` retornou HTTP 200 com `{}`. O Prisma ainda registrou `EvalError` ao iniciar o mecanismo nativo do SQLite nesse ambiente. A persistência de dados no Worker permanece uma limitação a avaliar separadamente.
 
-Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no PR e substitua `URL_DA_PREVIA` em `npm run cy:run -- --browser chrome --config baseUrl=URL_DA_PREVIA`. Use a URL da revisão em análise. Este teste não valida login com credenciais nem persistência de contas.
+Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no PR e substitua `URL_DA_PREVIA` em `npm run cy:run -- --browser chrome --spec "cypress/e2e/api/**/*.cy.ts,cypress/e2e/smoke/sobre.cy.ts" --config baseUrl=URL_DA_PREVIA`. Use a URL da revisão em análise. Este teste não valida login com credenciais nem persistência de contas.
 
 ## Como registrar outra execução
 
@@ -104,6 +106,7 @@ Veja o [resultado de cada cenário](execucoes/2026-12-27-lojas/matriz.md). Esses
 
 ## Como interpretar os resultados
 
+- Os testes CON-01 a CON-11 exigem o servidor local na porta 3100. Eles criam uma conta fictícia com senha aleatória, exercitam a conta demo e não devem ser apontados para ambientes públicos. Use `npm run cy:regressao -- --spec cypress/e2e/conta/conta.cy.ts` para repetir apenas essa suíte. As tentativas de autenticação continuam sujeitas aos limites da aplicação.
 - O servidor prepara `prisma/cypress.db` com o schema do projeto, sem copiar usuários do banco de desenvolvimento. O arquivo persiste entre execuções. O envio via Resend fica desativado nesse processo.
 - CT-003 observa a resposta do painel. CT-004 usa a busca genérica, que consulta o catálogo e o banco sem pesquisar títulos nas lojas.
 - CT-008 passa pelo servidor real e pode consumir consultas à Steam, CheapShark e ao serviço de câmbio. O catálogo local também contém Elden Ring. Um resultado positivo confirma a busca na aplicação, sem garantir que cada fornecedor respondeu ou que o preço é ao vivo.

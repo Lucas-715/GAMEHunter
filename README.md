@@ -30,16 +30,21 @@ A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`pub
 
 ## Qualidade de software e testes automatizados
 
+A [regressão com conta fictícia](docs/qa/execucoes/2026-12-27-conta/README.md) inclui as capturas do carrossel, a abertura com a logo e a correção da fila de preços. Veja também a [auditoria das seis páginas](docs/qa/execucoes/2026-12-27-conta/auditoria.md).
+
 Veja a [validação dos preços e do carrossel automático](docs/qa/execucoes/2026-12-27-precos/README.md), com a comparação dos dez jogos da Steam, e a [primeira versão da vitrine](docs/qa/execucoes/2026-12-27-impeccable/README.md).
 
 [Guia de execução](docs/qa/README.md) · [TDD das lojas](docs/qa/execucoes/2026-12-27-lojas/README.md) · [TDD de busca, câmbio e checkout](docs/qa/execucoes/2026-12-26-tdd/README.md) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
 
 ### O que os testes verificam
 
-Na regressão local da branch experimental em 27/12/2026, **118 de 118 casos passaram**. O [Cypress executou 95 cenários](docs/qa/execucoes/2026-12-27-precos/regressao.json) e o [Node.js executou 23 testes](docs/qa/execucoes/2026-12-27-precos/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
+Na regressão local da branch experimental em 27/12/2026, **141 de 141 casos passaram**. O [Cypress executou 115 cenários](docs/qa/execucoes/2026-12-27-conta/regressao.json) e o [Node.js executou 26 testes](docs/qa/execucoes/2026-12-27-conta/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
 
 | Camada | Casos | Fluxos e regras |
 | --- | ---: | --- |
+| [Conta local e alertas](cypress/e2e/conta/conta.cy.ts) | 11 | Cadastro, sessão, perfil, lista, alertas, checkout, importação simulada e conta demo |
+| [Páginas e ferramentas](cypress/e2e/smoke/rotas.cy.ts) | 9 | Abertura, privacidade, contato, detalhes, votos, favoritos, avisos, economia, rank e alerta de visitante |
+| [Rotinas do servidor](tests/rotinas.test.ts) | 3 | Lote vazio, catálogo sem duplicação e avanço da coleta até o 11º jogo em SQLite temporário |
 | [Preços e cache com Node.js](tests/prices.test.ts) | 10 | Validação em BRL, dados de referência, correspondência, lote, expiração, HTTP 429 e concorrência |
 | [Câmbio e carrinho](tests/) | 13 | Cotação USD/BRL, validade do cache, contingência, arredondamento de cupom e PIX |
 | [Integração de lojas com Cypress](cypress/e2e/integracao/lojas.cy.ts) | 67 | Adaptadores reais de Steam, GOG, Green Man Gaming e GamersGate com respostas HTTP simuladas |
@@ -69,13 +74,13 @@ O Cypress foi executado separadamente das verificações de implantação. As co
 ## 📸 Imagens do Sistema Atualizado em Execução
 
 ### 1. Vitrine com preços da Steam e comparação por loja
-![Vitrine com preço atual, preço cheio e data da consulta](docs/qa/execucoes/2026-12-27-precos/desktop.png)
+![Vitrine com preço atual, preço cheio e data da consulta](docs/qa/execucoes/2026-12-27-conta/desktop.png)
 
 ### 2. Comparador de Preços entre Lojas, Histórico e Compra de Key
 ![Comparador de Lojas e Detalhes do Jogo](public/screenshots/comparador-lojas.png)
 
 ### 3. Gerenciador de Alertas de Preço & Wishlist
-![Gerenciador de Alertas e Wishlist](public/screenshots/alertas-precos.png)
+![Alerta de preço criado pela conta fictícia com oferta simulada](docs/qa/execucoes/2026-12-27-conta/alertas.png)
 
 ---
 
@@ -131,7 +136,7 @@ Quando uma fonte falha, o sistema pode exibir a última cotação com data ou um
 
 ### 4. 📊 Comparador de Preços, Score Hunter & Alertas
 - **Score Hunter (0 a 100)** compara o preço atual com o menor valor registrado pelo GameHunter. O índice aparece a partir da segunda observação.
-- **Gerenciador de Alertas & Importador da Steam:** Crie alertas personalizados por preço alvo, filtre por *Todos*, *Ativos* ou *Atingidos*, edite valores inline e importe sua Wishlist da Steam.
+- **Gerenciador de Alertas & Importador da Steam:** Crie alertas personalizados por preço alvo, filtre por *Todos*, *Ativos* ou *Atingidos*, edite valores inline e simule uma importação com até oito jogos do catálogo. A demonstração não acessa a conta Steam.
 
 ---
 

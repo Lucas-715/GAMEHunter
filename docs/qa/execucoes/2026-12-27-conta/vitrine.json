@@ -1,0 +1,80 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-28T02:42:52.809Z",
+  "endedAt": "2026-12-28T02:43:32.819Z",
+  "durationMs": 40010,
+  "passed": 11,
+  "failed": 0,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Vitrine interativa e pedidos / EXP-01 separa o mínimo histórico do preço cobrado",
+      "state": "passed",
+      "durationMs": 1203
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Vitrine interativa e pedidos / EXP-02 organiza as capas, atravessa a última página e seleciona pela grade",
+      "state": "passed",
+      "durationMs": 802
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Vitrine interativa e pedidos / EXP-03 navega pelo teclado, vira a capa e volta com Escape",
+      "state": "passed",
+      "durationMs": 530
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Vitrine interativa e pedidos / EXP-04 arrasta na horizontal e preserva a rolagem vertical",
+      "state": "passed",
+      "durationMs": 661
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Vitrine interativa e pedidos / EXP-05 consulta e copia uma chave fictícia em 320 px e volta a ocultá-la",
+      "state": "passed",
+      "durationMs": 1691
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Vitrine interativa e pedidos / EXP-06 mantém carrinho e pagamento acessíveis em 360 px",
+      "state": "passed",
+      "durationMs": 746
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Reprodução e navegação móvel / EXP-08 avança sozinho, pausa por comando e conserva a seleção na grade",
+      "state": "passed",
+      "durationMs": 27701
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Reprodução e navegação móvel / EXP-09 respeita movimento reduzido e permite usar os controles",
+      "state": "passed",
+      "durationMs": 323
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Reprodução e navegação móvel / EXP-11 compara, volta e usa no carrinho o novo preço em 360 px",
+      "state": "passed",
+      "durationMs": 858
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Reprodução e navegação móvel / EXP-10 mantém busca, menu, pedidos e ícones de layout acessíveis em 320 px",
+      "state": "passed",
+      "durationMs": 393
+    },
+    {
+      "spec": "cypress/e2e/jogos/vitrine.cy.ts",
+      "title": "Vitrine com o catálogo integrado / EXP-07 mostra jogos do painel em três formatos sem ultrapassar a tela",
+      "state": "passed",
+      "durationMs": 4995
+    }
+  ]
+}
