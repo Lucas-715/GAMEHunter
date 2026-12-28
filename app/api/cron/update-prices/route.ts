@@ -114,10 +114,11 @@ export async function GET(request: Request) {
           }
         }
 
-        // Update the game to reflect new info and touch updatedAt
+        // Uma atualização vazia não avança @updatedAt. Mova o jogo para
+        // o fim da fila mesmo quando a consulta não devolver ofertas.
         await prisma.game.update({
           where: { id: game.id },
-          data: {} // Prisma will automatically update the `updatedAt` field
+          data: { updatedAt: new Date() }
         });
 
         updatedCount++;
