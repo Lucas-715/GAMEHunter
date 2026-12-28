@@ -1,6 +1,6 @@
 <div align="center">
   <img src="public/logo.png" alt="GameHunter Logo" width="120" height="120" />
-  <h1>GameHunter — Plataforma de Venda de Keys, Comparação de Preços & Alertas</h1>
+  <h1>GameHunter — Comparação de preços, alertas e compras simuladas</h1>
   <p>
     <strong>Repositório Oficial:</strong> <a href="https://github.com/Lucas-715/GAMEHunter">https://github.com/Lucas-715/GAMEHunter</a> •
     <strong>Acesse Online:</strong> <a href="https://gamehunter.lucas-s-almeida715.workers.dev/">https://gamehunter.lucas-s-almeida715.workers.dev/</a> •
@@ -16,11 +16,11 @@
 
 ## 🚧 Status do Projeto: Sistema em Desenvolvimento
 
-> O **GameHunter** é um protótipo acadêmico em desenvolvimento. Pagamentos e entrega de chaves são simulados. A persistência de contas no Cloudflare Worker segue em avaliação. Consulte o [escopo dos testes](#qa) antes de interpretar os resultados.
+> O **GameHunter** é um protótipo acadêmico em desenvolvimento. **O GameHunter não realiza transações bancárias reais.** Pagamentos e entrega de chaves são simulações. Nunca transfira dinheiro para um código exibido em versões anteriores. A persistência de contas no Cloudflare Worker segue em avaliação. Consulte o [escopo dos testes](#qa) antes de interpretar os resultados.
 
 ---
 
-O **GameHunter** é uma plataforma para comercialização de chaves digitais (*Keys*), comparação de preços entre lojas, gamificação de caçadores de ofertas e monitoramento inteligente de descontos para jogos de PC.
+O **GameHunter** é uma plataforma para simulação de compras de jogos, comparação de preços entre lojas, gamificação de caçadores de ofertas e monitoramento inteligente de descontos para jogos de PC.
 
 A abertura revela a marca **Green Skull Headset** (`public/logo.png`) uma vez por aba. A vitrine permite arrastar e virar as capas. No celular, a barra inferior reúne Ofertas, Alertas, Rank, Pedidos e Conta. O troféu abre o progresso sem tirar espaço da lista de jogos.
 
@@ -29,6 +29,8 @@ A abertura revela a marca **Green Skull Headset** (`public/logo.png`) uma vez po
 <a id="qa"></a>
 
 ## Qualidade de software e testes automatizados
+
+A [avaliação de qualidade, pagamentos e alertas](docs/qa/execucoes/2026-12-28-sonar/README.md) reúne os testes com Resend simulado e as capturas das três etapas do SonarJS local. A análise no SonarCloud aguarda importação.
 
 A [revisão de interface e rank](docs/qa/execucoes/2026-12-28-design/README.md) reúne a nova navegação, os testes de XP e os avisos da conta, com seis capturas de tela.
 
@@ -40,20 +42,20 @@ Veja a [validação dos preços e do carrossel automático](docs/qa/execucoes/20
 
 ### O que os testes verificam
 
-Na regressão local da branch experimental em 28/12/2026, **154 de 154 casos passaram**. O [Cypress executou 123 cenários](docs/qa/execucoes/2026-12-28-design/regressao.json) e o [Node.js executou 31 testes](docs/qa/execucoes/2026-12-28-design/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
+Na regressão local da branch experimental em 28/12/2026, **160 de 160 casos passaram**. O [Cypress executou 126 cenários](docs/qa/execucoes/2026-12-28-sonar/regressao.json) e o [Node.js executou 34 testes](docs/qa/execucoes/2026-12-28-sonar/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
 
 | Camada | Casos | Fluxos e regras |
 | --- | ---: | --- |
 | [Navegação e rank](cypress/e2e/jogos/hunter.cy.ts) | 8 | Convite, cadastro, check-in, XP, sino, filtros, troca de perfil e alerta em 320 px |
 | [Progressão no Node.js](tests/hunter.test.ts) | 5 | Limite diário, bônus, nível e deduplicação de avisos |
-| [Conta local e alertas](cypress/e2e/conta/conta.cy.ts) | 11 | Cadastro, sessão, perfil, lista, alertas, checkout, importação simulada e conta demo |
-| [Páginas e ferramentas](cypress/e2e/smoke/rotas.cy.ts) | 9 | Abertura, privacidade, contato, detalhes, votos, favoritos, avisos, economia, rank e alerta de visitante |
-| [Rotinas do servidor](tests/rotinas.test.ts) | 3 | Lote vazio, catálogo sem duplicação e avanço da coleta até o 11º jogo em SQLite temporário |
+| [Conta local e alertas](cypress/e2e/conta/conta.cy.ts) | 13 | Cadastro, sessão, perfil, lista, alertas, checkout, importação simulada e conta demo |
+| [Páginas e ferramentas](cypress/e2e/smoke/rotas.cy.ts) | 9 | Abertura, privacidade, contato, detalhes, votos, favoritos, avisos, economia, rank e login obrigatório para alertas |
+| [Rotinas do servidor](tests/rotinas.test.ts) | 6 | Lote vazio, catálogo sem duplicação e avanço da coleta até o 11º jogo em SQLite temporário, aceite e falha de e-mail |
 | [Preços e cache com Node.js](tests/prices.test.ts) | 10 | Validação em BRL, dados de referência, correspondência, lote, expiração, HTTP 429 e concorrência |
 | [Câmbio e carrinho](tests/) | 13 | Cotação USD/BRL, validade do cache, contingência, arredondamento de cupom e PIX |
 | [Integração de lojas com Cypress](cypress/e2e/integracao/lojas.cy.ts) | 67 | Adaptadores reais de Steam, GOG, Green Man Gaming e GamersGate com respostas HTTP simuladas |
 | [API com Cypress](cypress/e2e/api/) | 6 | Catálogo, busca vazia, sessão de visitante e acesso a alertas e wishlist |
-| [Navegação](cypress/e2e/smoke/) e [compras simuladas](cypress/e2e/jogos/) | 11 | Painel, celular, busca, comparador, cupons, carrinho, checkout e biblioteca |
+| [Navegação](cypress/e2e/smoke/) e [compras simuladas](cypress/e2e/jogos/) | 12 | Painel, celular, busca, comparador, cupons, carrinho, checkout e biblioteca |
 | [Vitrine e pedidos](cypress/e2e/jogos/vitrine.cy.ts) | 11 | Preço, grade, teclado, arraste, chaves, pagamento, catálogo, reprodução automática, movimento reduzido e navegação no celular |
 
 No ciclo de **desenvolvimento orientado por testes (TDD)**, reproduzimos três problemas antes de alterar a aplicação. Uma busca só com espaços retornava dez jogos, o conversor aceitava taxas inválidas e o checkout gravava frações de centavo. O [relatório](docs/qa/execucoes/2026-12-26-tdd/README.md) reúne os commits das falhas e correções, as capturas e os resultados de cada execução.
@@ -127,10 +129,8 @@ Quando uma fonte falha, o sistema pode exibir a última cotação com data ou um
 ### 1. 🛒 Sistema de Venda de Jogos (Carrinho, Checkout & Entrega de Keys)
 - **Carrinho de Compras Persistente:** Adicione uma oferta elegível diretamente na lista ou na busca. Os preços de referência ficam fora do checkout.
 - **Cupons de Desconto Funcionais:** Aplique cupons promocionais diretamente no carrinho (`HUNTER10`, `PRIMEIRACOMPRA`, `HUNTER20` e `HUNTER25`).
-- **Checkout Transparente (Simulado para Desenvolvimento):**
-  - **PIX Instantâneo:** Concede +5% de desconto extra, gera QR Code e código *PIX Copia e Cola*.
-  - **Cartão de Crédito:** Simulação completa com validação de campos e parcelamento em até 3x sem juros.
-- **Biblioteca / Minhas Keys (`Orders`):** Após confirmar a compra, o sistema gera automaticamente a **Chave de Ativação Digital (`XXXX-YYYY-ZZZZ-WWWW`)**, permitindo revelar a key, copiá-la para a área de transferência e abrir a página de ativação da Steam.
+- **Checkout de demonstração** permite comparar o desconto de 5% no PIX com o valor no cartão. Nenhum código PIX ou QR é gerado. A tela não pede dados bancários.
+- **Biblioteca de demonstração** guarda os pedidos no navegador e exibe chaves fictícias sem ativação.
 
 ### 2. 🏆 Rank de Caçador e Sistema de Gamificação (`GamificationWidget`)
 Abra o troféu para consultar missões, resgatar bônus de conquistas e ver os cupons do carrinho simulado. Cada 200 XP concedem um nível.
@@ -150,12 +150,17 @@ O progresso fica neste navegador e é separado por conta e visitante. A mesma a�
 O sino dá boas-vindas ao visitante e permite abrir o cadastro. A caixa guarda confirmações de alertas, mudanças de nível e metas atingidas informadas pela API. Os avisos lidos ou descartados mantêm esse estado no navegador.
 
 ### 3. 🔐 Sistema de Login Flexível (Com ou Sem Login Obrigatório)
-- **Modo Visitante Completo:** Visitantes podem pesquisar jogos, comparar preços, subir de nível no Rank de Caçador, adicionar itens ao carrinho, finalizar compras, criar alertas e favoritar jogos sem obrigatoriedade de login.
+- **Modo visitante** — Visitantes podem pesquisar jogos, comparar preços, subir de nível no Rank de Caçador, adicionar itens ao carrinho, simular pedidos e favoritar jogos. Criar um alerta exige uma sessão com e-mail.
 - **Autenticação Completa (`NextAuth` + `bcrypt` + `Prisma`):**
   - Cadastro de novos usuários (`/api/auth/register`) e login seguro (`/api/auth/[...nextauth]`).
   - **Botão "Entrar com Conta Demo (1 Clique)"** no modal de perfil (`demo@gamehunter.com` / `123456`) para testes imediatos.
 
 ### 4. 📊 Comparador de Preços, Score Hunter & Alertas
+
+Com a conta conectada, o preço alvo fica associado ao e-mail da sessão. Quando uma coleta encontra uma oferta no valor da meta ou abaixo, o servidor solicita o envio ao Resend. O aceite pelo provedor é necessário para marcar o alerta como atingido. A conta demo e o ambiente de QA não enviam mensagens.
+
+Para rodar localmente, configure `CRON_SECRET`, `RESEND_API_KEY` e `RESEND_FROM` no ambiente privado, com remetente verificado, e reinicie o servidor na porta 3000. Em outro terminal, `npm run alerts:check` processa um lote de até dez jogos. Use `npm run alerts:check -- --watch` para repetir a cada duas horas enquanto o terminal estiver aberto. **Esses comandos podem enviar mensagens reais** quando configurados. Confira o [procedimento de validação](docs/qa/execucoes/2026-12-28-sonar/README.md#alertas).
+
 - **Score Hunter (0 a 100)** compara o preço atual com o menor valor registrado pelo GameHunter. O índice aparece a partir da segunda observação.
 - **Gerenciador de Alertas & Importador da Steam:** Crie alertas personalizados por preço alvo, filtre por *Todos*, *Ativos* ou *Atingidos*, edite valores inline e simule uma importação com até oito jogos do catálogo. A demonstração não acessa a conta Steam.
 

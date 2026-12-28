@@ -1,0 +1,563 @@
+{
+  "tool": "eslint-plugin-sonarjs",
+  "version": "4.2.3",
+  "phase": "antes",
+  "commit": "2e28a07",
+  "dirty": false,
+  "files": 96,
+  "total": 69,
+  "issues": [
+    {
+      "file": "app/api/alerts/route.ts",
+      "line": 14,
+      "column": 21,
+      "rule": "sonarjs/no-hardcoded-passwords",
+      "message": "Review this potentially hard-coded password.",
+      "severity": 2
+    },
+    {
+      "file": "app/api/cron/update-prices/route.ts",
+      "line": 9,
+      "column": 23,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "app/api/wishlist/route.ts",
+      "line": 14,
+      "column": 21,
+      "rule": "sonarjs/no-hardcoded-passwords",
+      "message": "Review this potentially hard-coded password.",
+      "severity": 2
+    },
+    {
+      "file": "app/page.tsx",
+      "line": 179,
+      "column": 24,
+      "rule": "sonarjs/link-with-target-blank",
+      "message": "Make sure not using \"noopener\" is safe here.",
+      "severity": 2
+    },
+    {
+      "file": "components/AuthModal.tsx",
+      "line": 127,
+      "column": 76,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/CartModal.tsx",
+      "line": 56,
+      "column": 30,
+      "rule": "sonarjs/pseudo-random",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "severity": 2
+    },
+    {
+      "file": "components/CartModal.tsx",
+      "line": 151,
+      "column": 46,
+      "rule": "sonarjs/pseudo-random",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "severity": 2
+    },
+    {
+      "file": "components/DashboardView.tsx",
+      "line": 36,
+      "column": 5,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/DashboardView.tsx",
+      "line": 73,
+      "column": 15,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 28,
+      "column": 163,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 167,
+      "column": 17,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 234,
+      "column": 81,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 368,
+      "column": 21,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 368,
+      "column": 68,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameList.tsx",
+      "line": 30,
+      "column": 73,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameList.tsx",
+      "line": 45,
+      "column": 40,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameShelf.tsx",
+      "line": 152,
+      "column": 15,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameShelf.tsx",
+      "line": 202,
+      "column": 48,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameShelf.tsx",
+      "line": 206,
+      "column": 46,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GamificationWidget.tsx",
+      "line": 50,
+      "column": 15,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/Header.tsx",
+      "line": 6,
+      "column": 18,
+      "rule": "sonarjs/unused-import",
+      "message": "Remove this unused import of 'Star'.",
+      "severity": 2
+    },
+    {
+      "file": "components/HunterProvider.tsx",
+      "line": 68,
+      "column": 43,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/HunterProvider.tsx",
+      "line": 111,
+      "column": 59,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/InteractiveBackground.tsx",
+      "line": 162,
+      "column": 23,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 46 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/NewAlertModal.tsx",
+      "line": 19,
+      "column": 10,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/NewAlertModal.tsx",
+      "line": 151,
+      "column": 52,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/NewAlertModal.tsx",
+      "line": 175,
+      "column": 15,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/NewAlertModal.tsx",
+      "line": 191,
+      "column": 65,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/NotificationModal.tsx",
+      "line": 20,
+      "column": 35,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/NotificationModal.tsx",
+      "line": 28,
+      "column": 13,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/ProfileModal.tsx",
+      "line": 13,
+      "column": 98,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/ProfileModal.tsx",
+      "line": 177,
+      "column": 76,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/SearchResultsView.tsx",
+      "line": 17,
+      "column": 17,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/SearchResultsView.tsx",
+      "line": 40,
+      "column": 61,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 191,
+      "column": 40,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 213,
+      "column": 156,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 214,
+      "column": 58,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 281,
+      "column": 91,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 62,
+      "column": 7,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await steam.getPriceByIdentifier(\"42\")).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 80,
+      "column": 72,
+      "rule": "sonarjs/no-floating-point-equality",
+      "message": "Do not check floating point equality or inequality with exact values, use a range instead.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 114,
+      "column": 7,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gog.getPriceByIdentifier(\"42\")).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 121,
+      "column": 62,
+      "rule": "sonarjs/no-floating-point-equality",
+      "message": "Do not check floating point equality or inequality with exact values, use a range instead.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 126,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gog.getPriceByIdentifier(\"7\")).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 163,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gmg.getPriceByIdentifier(title)).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 169,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gmg.getPriceByIdentifier(title)).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 175,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gate.getPriceByIdentifier(\" \")).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 187,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gmg.getPriceByIdentifier(title)).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 193,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gmg.getPriceByIdentifier(title)).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 211,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gmg.getPriceByIdentifier(title)).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 225,
+      "column": 7,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gmg.getPriceByIdentifier(title)).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 277,
+      "column": 7,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await steam.getPriceByIdentifier(query)).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 286,
+      "column": 63,
+      "rule": "sonarjs/no-floating-point-equality",
+      "message": "Do not check floating point equality or inequality with exact values, use a range instead.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/integracao/lojas.cy.ts",
+      "line": 298,
+      "column": 5,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(await gog.getPriceByIdentifier(\"Ventos\")).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/jogos/checkout.cy.ts",
+      "line": 30,
+      "column": 39,
+      "rule": "sonarjs/no-floating-point-equality",
+      "message": "Do not check floating point equality or inequality with exact values, use a range instead.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/jogos/checkout.cy.ts",
+      "line": 45,
+      "column": 7,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(localStorage.getItem(\"gamehunter_orders\")).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/jogos/vitrine.cy.ts",
+      "line": 130,
+      "column": 8,
+      "rule": "sonarjs/no-fixed-wait-in-tests",
+      "message": "Replace this fixed wait with a synchronization on an observable condition.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/jogos/vitrine.cy.ts",
+      "line": 137,
+      "column": 8,
+      "rule": "sonarjs/no-fixed-wait-in-tests",
+      "message": "Replace this fixed wait with a synchronization on an observable condition.",
+      "severity": 2
+    },
+    {
+      "file": "cypress/e2e/smoke/rotas.cy.ts",
+      "line": 30,
+      "column": 29,
+      "rule": "sonarjs/prefer-specific-assertions",
+      "message": "Prefer \"expect(win.sessionStorage.getItem(\"gh_splash_shown\")).to.be.null\" over this generic assertion; dedicated matchers read better and report clearer failures.",
+      "severity": 2
+    },
+    {
+      "file": "lib/auth.ts",
+      "line": 24,
+      "column": 13,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "lib/hunter.ts",
+      "line": 33,
+      "column": 74,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "lib/hunter.ts",
+      "line": 34,
+      "column": 5,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "lib/hunter.ts",
+      "line": 34,
+      "column": 40,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "lib/prices/panel.ts",
+      "line": 52,
+      "column": 16,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 39 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "lib/search-engine/index.ts",
+      "line": 65,
+      "column": 9,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 32 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "prisma/seed.ts",
+      "line": 9,
+      "column": 9,
+      "rule": "sonarjs/no-unused-vars",
+      "message": "Remove the declaration of the unused 'user' variable.",
+      "severity": 2
+    },
+    {
+      "file": "prisma/seed.ts",
+      "line": 9,
+      "column": 9,
+      "rule": "sonarjs/no-dead-store",
+      "message": "The value assigned to \"user\" is never read. Use it or remove this assignment.",
+      "severity": 2
+    },
+    {
+      "file": "prisma/seed.ts",
+      "line": 119,
+      "column": 28,
+      "rule": "sonarjs/pseudo-random",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "severity": 2
+    },
+    {
+      "file": "prisma/seed.ts",
+      "line": 138,
+      "column": 60,
+      "rule": "sonarjs/pseudo-random",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "severity": 2
+    },
+    {
+      "file": "scripts/import-pg.js",
+      "line": 5,
+      "column": 16,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 31 to the 15 allowed.",
+      "severity": 2
+    }
+  ]
+}

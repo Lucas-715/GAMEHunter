@@ -1,5 +1,7 @@
 # Testes do GameHunter com Cypress
 
+A [avaliação de pagamentos, alertas e qualidade](execucoes/2026-12-28-sonar/README.md) de 28/12 registra 126 cenários no Chrome e 34 testes no Node.js, todos aprovados. Inclui 17 capturas do SonarJS local e quatro imagens dos fluxos antes e depois. O SonarCloud aguarda importação.
+
 A [revisão de interface de 28/12](execucoes/2026-12-28-design/README.md) inclui seis capturas do catálogo, do rank, do convite de cadastro e dos alertas. A execução local passou em 123 cenários no Chrome e 31 testes no Node.js. Os casos UX-01 a UX-08 cobrem a nova navegação e as atividades que rendem XP.
 
 A [regressão com conta de QA](execucoes/2026-12-27-conta/README.md) validou 115 cenários no Chrome e 26 testes no Node.js, incluindo o avanço da fila de preços. Confira a [auditoria das seis páginas com Impeccable](execucoes/2026-12-27-conta/auditoria.md).
@@ -86,8 +88,11 @@ Para testar a prévia, copie a URL **Preview** do comentário do Cloudflare no P
 | CT-013 | Normalizar PRIMEIRACOMPRA, substituir por HUNTER25 e remover | O total passa por R$ 68,00, R$ 60,00 e R$ 80,00 |
 | CT-014 | Alternar entre PIX e cartão após HUNTER20 | O PIX reduz R$ 64,00 para R$ 60,80. A troca remove e reaplica apenas o desconto de PIX |
 | CT-015 | Limpar o carrinho e recarregar a página | O carrinho permanece vazio |
-| CT-016 | Simular uma compra com HUNTER10 e PIX | O valor salvo é o mesmo da tela. Após recarregar, há um pedido, com a chave oculta |
+| CT-016 | Simular uma compra com HUNTER10 e PIX | O valor salvo é o mesmo da tela. Após recarregar, há um pedido, com a chave fictícia oculta |
 | CT-017 | Tentar finalizar sem e-mail e com endereço inválido | O navegador bloqueia o envio e a biblioteca permanece vazia |
+| SIM-01 | Abrir a simulação de PIX e cartão | Aviso permanente de desenvolvimento, sem QR, código de cobrança ou campos bancários |
+| MAIL-01 | Solicitar alerta com outra identidade e tentar marcá-lo como atingido | A sessão define o destinatário e a API rejeita a alteração manual |
+| MAIL-02 | Iniciar um alerta sem sessão e entrar na conta | O formulário retoma o jogo selecionado |
 
 ### CT-018 a CT-084 · Integração com as lojas
 
