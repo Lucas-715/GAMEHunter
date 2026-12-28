@@ -18,4 +18,7 @@ async function run() {
   }
 }
 
-run();
+run().catch(error => {
+  console.error('Não foi possível consultar o painel.', error);
+  process.exitCode = 1;
+});

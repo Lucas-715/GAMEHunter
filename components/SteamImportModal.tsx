@@ -68,7 +68,7 @@ function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               gameId: game.id,
-              conditionValue: parseFloat(targetPrice.toFixed(2)),
+              conditionValue: Number.parseFloat(targetPrice.toFixed(2)),
               notificationChannel: 'EMAIL',
             }),
           });
@@ -104,7 +104,7 @@ function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
+      <button type="button" tabIndex={-1} aria-label="Fechar janela" className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
       
       <div className="relative w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[90vh]">
         
@@ -146,19 +146,19 @@ function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
                   value={steamInput}
                   onChange={(e) => setSteamInput(e.target.value)}
                   className="w-full bg-secondary/60 border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all text-foreground"
-                  autoFocus
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
+              <fieldset>
+                <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
                   Regra Padrão de Alerta
-                </label>
+                </legend>
                 <div className="grid grid-cols-3 gap-2">
                   {[20, 30, 50].map(disc => (
                     <button
                       key={disc}
                       type="button"
+                      aria-pressed={discountTarget === disc}
                       onClick={() => setDiscountTarget(disc)}
                       className={`py-2 px-3 rounded-lg border text-xs font-bold transition-all ${discountTarget === disc ? 'bg-primary/10 border-primary text-primary' : 'bg-secondary/40 border-border text-muted-foreground hover:bg-secondary'}`}
                     >
@@ -166,7 +166,7 @@ function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div className="pt-2">
                 <button 
@@ -212,25 +212,24 @@ function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
                   const target = price * (1 - discountTarget / 100);
 
                   return (
-                    <div 
+                    <label htmlFor={'steam-game-' + game.id}
                       key={game.id}
-                      onClick={() => toggleSelect(game.id)}
                       className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-primary/5 border-primary/40' : 'bg-secondary/20 border-border opacity-60'}`}
                     >
-                      <input 
+                      <input id={'steam-game-' + game.id}
                         type="checkbox" 
                         checked={isChecked} 
-                        onChange={() => {}} 
+                        onChange={() => toggleSelect(game.id)}
                         className="rounded accent-primary w-4 h-4" 
                       />
-                      <img src={game.coverImageUrl || '/placeholder.jpg'} alt={game.name} className="w-12 h-12 rounded object-cover" />
-                      <div className="flex-1 min-w-0">
-                        <div className="font-bold text-xs truncate text-foreground">{game.name}</div>
-                        <div className="text-[11px] text-muted-foreground">
+                      <img src={game.coverImageUrl || '/placeholder.jpg'} alt="" className="w-12 h-12 rounded object-cover" />
+                      <span className="block flex-1 min-w-0">
+                        <span className="block font-bold text-xs truncate text-foreground">{game.name}</span>
+                        <span className="block text-[11px] text-muted-foreground">
                           Atual: R$ {price.toFixed(2).replace('.', ',')} → <span className="text-primary font-semibold">Alerta em R$ {target.toFixed(2).replace('.', ',')}</span>
-                        </div>
-                      </div>
-                    </div>
+                        </span>
+                      </span>
+                    </label>
                   );
                 })}
               </div>

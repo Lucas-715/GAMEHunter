@@ -39,5 +39,5 @@ export async function getUSDtoBRL(): Promise<number> {
 export async function convertUSDToBRL(usdPrice: number): Promise<number> {
   const rate = await getUSDtoBRL();
   const converted = usdPrice * rate;
-  return parseFloat(converted.toFixed(2));
+  return Number.parseFloat(converted.toFixed(2));
 }

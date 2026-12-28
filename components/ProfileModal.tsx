@@ -13,6 +13,7 @@ interface ProfileModalProps {
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, register = false, forAlert = false }) => {
   const { data: session, status } = useSession();
+  const formId = React.useId();
   const [isLoginView, setIsLoginView] = useState(!register);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -104,7 +105,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
   if (!session) {
     return (
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
+        <button type="button" tabIndex={-1} aria-label="Fechar janela" className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
         
         <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto p-5 sm:p-8">
           <button 
@@ -130,8 +131,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLoginView && (
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Nome Gamer</label>
-                <input 
+                <label htmlFor={formId + '-name'} className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Nome Gamer</label>
+                <input id={formId + '-name'}
                   type="text" 
                   required 
                   value={name}
@@ -142,8 +143,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
               </div>
             )}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">E-mail</label>
-              <input 
+              <label htmlFor={formId + '-email'} className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">E-mail</label>
+              <input id={formId + '-email'}
                 type="email" 
                 required 
                 value={email}
@@ -153,8 +154,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Senha</label>
-              <input 
+              <label htmlFor={formId + '-password'} className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Senha</label>
+              <input id={formId + '-password'}
                 type="password" 
                 required 
                 value={password}
@@ -228,7 +229,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
   // Usuário Logado
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
+      <button type="button" tabIndex={-1} aria-label="Fechar janela" className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
       
       <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto">
         
@@ -310,8 +311,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Moeda Principal</label>
-                <select 
+                <label htmlFor={formId + '-currency'} className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Moeda Principal</label>
+                <select id={formId + '-currency'}
                   value={currency} 
                   onChange={(e) => setCurrency(e.target.value)}
                   className="w-full bg-secondary/60 border border-border rounded-xl p-2.5 text-sm text-foreground focus:outline-none focus:border-primary"
@@ -323,8 +324,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Região Padrão</label>
-                <select 
+                <label htmlFor={formId + '-region'} className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Região Padrão</label>
+                <select id={formId + '-region'}
                   value={region} 
                   onChange={(e) => setRegion(e.target.value)}
                   className="w-full bg-secondary/60 border border-border rounded-xl p-2.5 text-sm text-foreground focus:outline-none focus:border-primary"
@@ -356,12 +357,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
                 Os avisos de preço usam o e-mail da conta. Para interromper os avisos de um jogo, pause ou exclua a meta em Alertas.
               </p>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
-                <div className="text-xs">
-                  <div className="font-bold text-foreground">Mínimo Histórico</div>
-                  <div className="text-muted-foreground text-[11px]">Notificar quando um jogo da wishlist bater recorde histórico</div>
-                </div>
-                <input 
+              <label htmlFor={formId + '-low'} className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
+                <span className="block text-xs">
+                  <span className="block font-bold text-foreground">Mínimo Histórico</span>
+                  <span className="block text-muted-foreground text-[11px]">Notificar quando um jogo da wishlist bater recorde histórico</span>
+                </span>
+                <input id={formId + '-low'}
                   type="checkbox" 
                   checked={pushAlerts} 
                   onChange={(e) => setPushAlerts(e.target.checked)}
@@ -369,12 +370,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
-                <div className="text-xs">
-                  <div className="font-bold text-foreground">Jogos Grátis Semanais</div>
-                  <div className="text-muted-foreground text-[11px]">Aviso semanal com os jogos grátis da Epic e Steam</div>
-                </div>
-                <input 
+              <label htmlFor={formId + '-free'} className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
+                <span className="block text-xs">
+                  <span className="block font-bold text-foreground">Jogos Grátis Semanais</span>
+                  <span className="block text-muted-foreground text-[11px]">Aviso semanal com os jogos grátis da Epic e Steam</span>
+                </span>
+                <input id={formId + '-free'}
                   type="checkbox" 
                   checked={freeGamesAlerts} 
                   onChange={(e) => setFreeGamesAlerts(e.target.checked)}
@@ -422,10 +423,19 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
 
           {/* Logout */}
           <div className="mt-6 pt-4 border-t border-border">
-            <button 
-              onClick={() => {
-                signOut();
-                onClose();
+            {error && <p role="alert" className="text-danger text-sm">{error}</p>}
+            <button
+              disabled={loading}
+              onClick={async () => {
+                setLoading(true);
+                try {
+                  await signOut();
+                  onClose();
+                } catch {
+                  setError('Não foi possível encerrar a sessão. Tente novamente.');
+                } finally {
+                  setLoading(false);
+                }
               }}
               className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl text-danger hover:bg-danger/10 transition-colors text-xs font-bold"
             >

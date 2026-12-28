@@ -219,7 +219,7 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
                               value={newTargetPrice}
                               onChange={(e) => setNewTargetPrice(e.target.value)}
                               className="w-20 bg-secondary border border-primary rounded-lg px-2 py-1 text-xs font-bold text-foreground focus:outline-none"
-                              autoFocus
+                              aria-label={`Preço alvo para ${alert.gameName}`}
                             />
                             <button
                               disabled={isLoadingThis} onClick={() => handleSaveEdit(alert.id)}

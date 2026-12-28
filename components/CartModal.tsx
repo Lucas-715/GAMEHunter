@@ -351,13 +351,14 @@ function OrderDialog({
                 </div>
               )}
 
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+              <fieldset>
+                <legend className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
                   Forma de pagamento simulada
-                </label>
+                </legend>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <button
                     type="button"
+                    aria-pressed={paymentMethod === 'PIX'}
                     onClick={() => setPaymentMethod('PIX')}
                     className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${paymentMethod === 'PIX' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-secondary/30 text-muted-foreground hover:bg-secondary'}`}
                   >
@@ -370,6 +371,7 @@ function OrderDialog({
 
                   <button
                     type="button"
+                    aria-pressed={paymentMethod === 'CARD'}
                     onClick={() => setPaymentMethod('CARD')}
                     className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${paymentMethod === 'CARD' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-secondary/30 text-muted-foreground hover:bg-secondary'}`}
                   >
@@ -380,7 +382,7 @@ function OrderDialog({
                     </div>
                   </button>
                 </div>
-              </div>
+              </fieldset>
 
               <p className="rounded-xl bg-secondary/40 p-4 text-sm" data-cy="simulation">
                 {paymentMethod === 'PIX'

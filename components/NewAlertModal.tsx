@@ -126,7 +126,7 @@ function AlertForm({ onClose, initialGame, onAlertCreated, email }: NewAlertModa
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
+      <button type="button" tabIndex={-1} aria-label="Fechar janela" className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
 
       <div className="relative w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh] overflow-hidden">
 
@@ -179,11 +179,11 @@ function AlertForm({ onClose, initialGame, onAlertCreated, email }: NewAlertModa
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                 <input
                   type="text"
+                  aria-label="Buscar jogo para alerta"
                   placeholder="Digite o nome do jogo (ex: Cyberpunk, Resident Evil)..."
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setResults([]); setHasSearched(false); setLoading(false); setErrorMessage(''); }}
                   className="w-full bg-secondary/60 border border-border rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all text-foreground"
-                  autoFocus
                 />
               </div>
 
@@ -204,32 +204,31 @@ function AlertForm({ onClose, initialGame, onAlertCreated, email }: NewAlertModa
                   {results.map((game) => {
                     const price = game.stores?.[0]?.price;
                     return (
-                      <div
+                      <button type="button"
                         key={game.id}
                         onClick={() => handleSelectGame(game)}
-                        className="flex items-center gap-3.5 p-3 rounded-xl border border-border bg-secondary/20 hover:bg-secondary/60 hover:border-primary/50 cursor-pointer transition-all group"
+                        className="flex w-full text-left items-center gap-3.5 p-3 rounded-xl border border-border bg-secondary/20 hover:bg-secondary/60 hover:border-primary/50 cursor-pointer transition-all group"
                       >
                         <img
                           src={game.coverImageUrl || '/placeholder.jpg'}
-                          alt={game.name}
+                          alt=""
                           className="w-14 h-14 bg-secondary rounded-lg object-cover flex-shrink-0 border border-border"
                         />
-                        <div className="flex-1 min-w-0">
-                          <div className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">
+                        <span className="block flex-1 min-w-0">
+                          <span className="block font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">
                             {game.name}
-                          </div>
-                          <div className="text-xs text-muted-foreground mt-0.5">
+                          </span>
+                          <span className="block text-xs text-muted-foreground mt-0.5">
                             Menor atual: <span className="font-semibold text-foreground">{price ? `R$ ${price.toFixed(2).replace('.', ',')}` : 'Consultando'}</span>
                             {game.stores?.[0]?.name && ` na ${game.stores[0].name}`}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
+                          </span>
+                        </span>
+                        <span
                           className="btn-primary text-xs py-1.5 px-3.5 rounded-lg shrink-0 pointer-events-none group-hover:bg-primary/90"
                         >
                           Configurar
-                        </button>
-                      </div>
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
@@ -263,12 +262,13 @@ function AlertForm({ onClose, initialGame, onAlertCreated, email }: NewAlertModa
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+                <label htmlFor="alert-target" className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                   Preço Alvo Desejado (R$)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-muted-foreground text-sm">R$</span>
                   <input
+                    id="alert-target"
                     type="number"
                     step="0.01"
                     min="1"
@@ -277,7 +277,6 @@ function AlertForm({ onClose, initialGame, onAlertCreated, email }: NewAlertModa
                     onChange={(e) => setTargetPrice(e.target.value)}
                     className="w-full bg-secondary/50 border border-border rounded-xl pl-11 pr-4 py-2.5 text-lg font-bold text-foreground focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
                     placeholder="50,00"
-                    autoFocus
                   />
                 </div>
 

@@ -34,7 +34,7 @@ export default function GameDetailsPage() {
         setLoading(false);
       }
     }
-    if (params.id) fetchGame();
+    if (params.id) void fetchGame();
   }, [params.id]);
 
   return (

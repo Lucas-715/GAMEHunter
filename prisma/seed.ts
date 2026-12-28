@@ -141,7 +141,7 @@ async function main() {
           data: {
             gameId: game.id,
             storeId: store.id,
-            price: parseFloat(historicalPrice.toFixed(2)),
+            price: Number.parseFloat(historicalPrice.toFixed(2)),
             currency: 'BRL',
             region: 'BR',
             collectionDate: pastDate,
