@@ -1,5 +1,6 @@
 'use client';
-import React, { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useAlerts } from '@/components/useAlerts';
 import { Navbar } from '@/components/Navbar';
 import { DashboardView } from '@/components/DashboardView';
 import { SearchResultsView } from '@/components/SearchResultsView';
@@ -49,39 +50,6 @@ function useCart(): CartItem[] {
   }, [saved]);
 }
 
-async function loadAlerts(): Promise<WishlistAlert[]> {
-  try {
-    const res = await fetch('/api/alerts');
-    let apiAlerts: WishlistAlert[] = [];
-    if (res.ok) {
-      const data = await res.json();
-      apiAlerts = (data.alerts || []).map((alert: any) => {
-        const latestPrice = alert.game?.priceHistory?.[0]?.price || 0;
-        const storeName = alert.game?.priceHistory?.[0]?.store?.name || 'Várias Lojas';
-
-        return {
-          id: alert.id,
-          gameId: alert.gameId,
-          gameName: alert.game?.name || 'Desconhecido',
-          targetPrice: alert.conditionValue,
-          currentPrice: latestPrice,
-          store: storeName,
-          image: alert.game?.coverImageUrl || '',
-          active: alert.status === 'ACTIVE'
-        };
-      });
-    }
-
-    const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-    const combined = [...apiAlerts, ...local];
-    const unique = Array.from(new Map(combined.map(item => [item.id, item])).values()) as WishlistAlert[];
-    return unique;
-  } catch {
-    const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-    return local;
-  }
-}
-
 export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard', 'search', 'game-detail', 'wishlist'
   const [searchQuery, setSearchQuery] = useState('');
@@ -90,7 +58,7 @@ export default function Home() {
   // API State
   const [dashboardGames, setDashboardGames] = useState<GameItem[]>([]);
   const [searchResults, setSearchResults] = useState<GameItem[]>([]);
-  const [userAlerts, setUserAlerts] = useState<WishlistAlert[]>([]);
+  const { alerts: userAlerts, refresh: fetchAlerts, rememberAlert, error: alertsError } = useAlerts();
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -183,14 +151,6 @@ export default function Home() {
     };
   }, []);
 
-  const fetchAlerts = useCallback(() => loadAlerts().then(setUserAlerts), []);
-
-  useEffect(() => {
-    let active = true;
-    loadAlerts().then(alerts => { if (active) setUserAlerts(alerts); });
-    return () => { active = false; };
-  }, []);
-
   // Debounce the search query
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -258,8 +218,9 @@ export default function Home() {
       });
   };
 
-  const handleAlertCreated = (newAlert: any) => {
-    setUserAlerts(prev => [newAlert, ...prev]);
+  const handleAlertCreated = (newAlert: WishlistAlert) => {
+    rememberAlert(newAlert);
+    if (userAlerts.some(alert => alert.id === newAlert.id)) return;
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('gamehunter:xp', {
@@ -277,6 +238,7 @@ export default function Home() {
       <Navbar 
         currentView={currentView}
         onNavigate={(view) => {
+          window.scrollTo({ top: 0, behavior: 'instant' });
           setCurrentView(view);
           if (view !== 'search') setSearchQuery('');
         }}
@@ -334,6 +296,7 @@ export default function Home() {
         {currentView === 'game-detail' && selectedGame && (
           <GameDetailView 
             game={selectedGame}
+            onAlertCreated={handleAlertCreated}
             onBack={() => setCurrentView(searchQuery ? 'search' : 'dashboard')}
             onAddToCart={handleAddToCart}
           />
@@ -342,6 +305,7 @@ export default function Home() {
         {currentView === 'wishlist' && (
           <WishlistAlertsView 
             alerts={userAlerts}
+            loadError={alertsError}
             onNewAlert={() => setIsNewAlertOpen(true)}
             onImportSteam={() => setIsSteamImportOpen(true)}
             onRefreshAlerts={fetchAlerts}

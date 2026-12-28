@@ -1,22 +1,23 @@
 'use client';
 import React, { useState } from 'react';
 import { WishlistAlert } from '../lib/types';
-import { Bell, Search, Plus, Trash2, Edit2, Play, Pause, Import, CheckCircle2, TrendingDown, ExternalLink, Loader2 } from 'lucide-react';
+import { Bell, Search, Plus, Trash2, Edit2, Play, Pause, Import, CheckCircle2, Loader2 } from 'lucide-react';
 
 interface WishlistAlertsViewProps {
   alerts: WishlistAlert[];
   onNewAlert: () => void;
   onImportSteam: () => void;
-  onRefreshAlerts?: () => void;
+  loadError?: boolean;
+  onRefreshAlerts: () => void;
 }
 
 export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({ 
-  alerts: initialAlerts, 
+  alerts, loadError,
   onNewAlert, 
   onImportSteam,
   onRefreshAlerts 
 }) => {
-  const [alerts, setAlerts] = useState<WishlistAlert[]>(initialAlerts);
+  const [saveError, setSaveError] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'reached'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -24,11 +25,6 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
   const [editingAlertId, setEditingAlertId] = useState<string | null>(null);
   const [newTargetPrice, setNewTargetPrice] = useState<string>('');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-
-  // Sincroniza se o pai enviar nova lista
-  React.useEffect(() => {
-    setAlerts(initialAlerts);
-  }, [initialAlerts]);
 
   // Contadores dinâmicos
   const activeCount = alerts.filter(a => a.active).length;
@@ -47,87 +43,50 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
     return true;
   });
 
-  // Ação: Pausar / Retomar Alerta
-  const handleToggleAlert = async (alert: WishlistAlert) => {
-    const nextStatus = alert.active ? 'PAUSED' : 'ACTIVE';
-    setActionLoading(alert.id);
-
-    // Otimista
-    setAlerts(prev => prev.map(a => a.id === alert.id ? { ...a, active: !a.active } : a));
-
+  async function saveChange(id: string, change: { status: string } | { conditionValue: number } | null) {
+    setActionLoading(id);
+    setSaveError(false);
     try {
-      if (alert.id.startsWith('local-')) {
-        const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-        const updated = local.map((a: any) => a.id === alert.id ? { ...a, active: !a.active } : a);
+      if (id.startsWith('local-')) {
+        const local: WishlistAlert[] = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
+        const updated = change ? local.map(item => item.id !== id ? item : {
+          ...item,
+          ...('status' in change ? { active: change.status === 'ACTIVE' } : { targetPrice: change.conditionValue }),
+        }) : local.filter(item => item.id !== id);
         localStorage.setItem('gamehunter_local_alerts', JSON.stringify(updated));
       } else {
-        await fetch('/api/alerts', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: alert.id, status: nextStatus })
-        });
+        const response = change
+          ? await fetch('/api/alerts', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id, ...change }),
+            })
+          : await fetch('/api/alerts?id=' + encodeURIComponent(id), { method: 'DELETE' });
+        if (!response.ok) throw new Error();
       }
-    } catch (err) {
-      console.error("Failed to toggle alert", err);
-      // Reverter se falhar
-      setAlerts(prev => prev.map(a => a.id === alert.id ? { ...a, active: alert.active } : a));
+      setEditingAlertId(null);
+      onRefreshAlerts();
+    } catch {
+      setSaveError(true);
     } finally {
       setActionLoading(null);
     }
-  };
+  }
 
-  // Ação: Excluir Alerta
-  const handleDeleteAlert = async (alertId: string) => {
-    if (!window.confirm('Tem certeza que deseja remover este alerta de monitoramento?')) return;
-    
-    setActionLoading(alertId);
-    // Otimista
-    setAlerts(prev => prev.filter(a => a.id !== alertId));
+  function handleToggleAlert(alert: WishlistAlert) {
+    return saveChange(alert.id, { status: alert.active ? 'PAUSED' : 'ACTIVE' });
+  }
 
-    try {
-      if (alertId.startsWith('local-')) {
-        const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-        localStorage.setItem('gamehunter_local_alerts', JSON.stringify(local.filter((a: any) => a.id !== alertId)));
-      } else {
-        await fetch(`/api/alerts?id=${encodeURIComponent(alertId)}`, {
-          method: 'DELETE'
-        });
-      }
-      if (onRefreshAlerts) onRefreshAlerts();
-    } catch (err) {
-      console.error("Failed to delete alert", err);
-    } finally {
-      setActionLoading(null);
+  function handleDeleteAlert(id: string) {
+    if (window.confirm('Tem certeza que deseja remover este alerta de monitoramento?')) {
+      return saveChange(id, null);
     }
-  };
+  }
 
-  // Ação: Salvar Edição do Preço Alvo
-  const handleSaveEdit = async (alertId: string) => {
-    const parsed = parseFloat(newTargetPrice.replace(',', '.'));
-    if (isNaN(parsed) || parsed <= 0) return;
-
-    setActionLoading(alertId);
-    setAlerts(prev => prev.map(a => a.id === alertId ? { ...a, targetPrice: parsed } : a));
-    setEditingAlertId(null);
-
-    try {
-      if (alertId.startsWith('local-')) {
-        const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-        const updated = local.map((a: any) => a.id === alertId ? { ...a, targetPrice: parsed } : a);
-        localStorage.setItem('gamehunter_local_alerts', JSON.stringify(updated));
-      } else {
-        await fetch('/api/alerts', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: alertId, conditionValue: parsed })
-        });
-      }
-    } catch (err) {
-      console.error("Failed to update target price", err);
-    } finally {
-      setActionLoading(null);
-    }
-  };
+  function handleSaveEdit(id: string) {
+    const parsed = Number(newTargetPrice.replace(',', '.'));
+    if (Number.isFinite(parsed) && parsed > 0) return saveChange(id, { conditionValue: parsed });
+  }
 
   // Estatística: Economia acumulada potencial
   const estimatedSavings = alerts.reduce((acc, a) => {
@@ -140,6 +99,8 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-500 pb-12">
       
+      {loadError && <p role="alert">Não foi possível carregar os alertas. <button className="underline" onClick={onRefreshAlerts}>Tentar novamente</button></p>}
+      {saveError && <p role="alert">Não foi possível salvar a alteração. Tente novamente.</p>}
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
@@ -237,7 +198,7 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
 
                 return (
                   <div 
-                    key={alert.id} 
+                    key={alert.id} data-alert-id={alert.id}
                     className={`glass-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-5 transition-all border ${isReached ? 'border-primary/50 shadow-[0_0_15px_rgba(34,197,94,0.1)]' : 'border-border hover:border-primary/30'} ${!alert.active ? 'opacity-50 grayscale-[0.4]' : ''}`}
                   >
                     <div className="w-full sm:w-28 h-20 bg-secondary rounded-xl overflow-hidden flex-shrink-0 border border-border">
@@ -273,7 +234,7 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
                               autoFocus
                             />
                             <button 
-                              onClick={() => handleSaveEdit(alert.id)}
+                              disabled={isLoadingThis} onClick={() => handleSaveEdit(alert.id)}
                               className="btn-primary text-[10px] px-2 py-1 rounded-md font-bold"
                             >
                               OK
@@ -346,13 +307,13 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
             </div>
             <h3 className="font-bold text-base mb-1 text-foreground">Importar Wishlist</h3>
             <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
-              Puxe seus jogos da Steam e monitore automaticamente sem cadastrar manualmente.
+              Simule a importação com jogos do catálogo e crie vários alertas de uma vez.
             </p>
             <button 
               onClick={onImportSteam} 
               className="w-full btn-outline text-xs py-2.5 rounded-xl font-bold"
             >
-              Conectar com a Steam
+              Simular importação
             </button>
           </div>
 

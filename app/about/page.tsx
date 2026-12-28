@@ -68,9 +68,9 @@ export default function AboutPage() {
             <div className="p-3 bg-primary/10 rounded-xl text-primary w-fit">
               <Database size={22} />
             </div>
-            <h3 className="font-bold text-base text-foreground">Sincronização com Steam</h3>
+            <h3 className="font-bold text-base text-foreground">Sincronização com Steam (demo)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Conecte sua lista de desejos pública da Steam para importar dezenas de jogos com um clique e definir descontos percentuais automáticos.
+              Teste a criação de alertas em lote com jogos do catálogo. A demonstração não acessa sua lista de desejos da Steam.
             </p>
           </div>
         </div>

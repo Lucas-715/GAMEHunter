@@ -1,6 +1,6 @@
 'use client';
-import React, { useState } from 'react';
-import { GameItem } from '../lib/types';
+import React, { useEffect, useState } from 'react';
+import { GameItem, WishlistAlert } from '../lib/types';
 import { ArrowLeft, Star, ExternalLink, ThumbsUp, ThumbsDown, Zap, Tag, Clock, ShieldCheck, Heart, Loader2, Check, ShoppingCart } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import AuthModal from './AuthModal';
@@ -9,23 +9,44 @@ import { NewAlertModal } from './NewAlertModal';
 interface GameDetailViewProps {
   game: GameItem;
   onBack: () => void;
+  onAlertCreated?: (alert: WishlistAlert) => void;
   onAddToCart?: (game: GameItem, storeName?: string, price?: number) => void;
 }
 
 export function GameDetailView(props: GameDetailViewProps) {
-  return <GameDetails key={props.game.id} {...props} />;
+  const { data, status } = useSession();
+  const account = data?.user?.email;
+  return <GameDetails key={JSON.stringify([props.game.id, account])} {...props}
+    signedIn={!!account} checking={status === 'loading'} />;
 }
 
 function readLocal(key: string) {
   return typeof window === 'undefined' ? null : localStorage.getItem(key);
 }
 
-const GameDetails: React.FC<GameDetailViewProps> = ({ game, onBack, onAddToCart }) => {
+const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking: boolean }> = ({ game, onBack, onAddToCart, onAlertCreated, signedIn, checking }) => {
   const [activeTab, setActiveTab] = useState<'prices' | 'history'>('prices');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isNewAlertModalOpen, setIsNewAlertModalOpen] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(() => readLocal('gamehunter_wish_' + game.id) === 'true');
+  const [isWishlisted, setIsWishlisted] = useState<boolean | null>(() =>
+    signedIn ? null : readLocal('gamehunter_wish_' + game.id) === 'true');
+  const [wishlistError, setWishlistError] = useState(false);
+  useEffect(() => {
+    if (!signedIn || isWishlisted !== null) return;
+    const controller = new AbortController();
+    fetch('/api/wishlist', { signal: controller.signal })
+      .then(async res => {
+        if (!res.ok) throw new Error();
+        const { wishlists } = await res.json();
+        if (!controller.signal.aborted) {
+          const saved = wishlists.some((item: { gameId: string }) => item.gameId === game.id);
+          setIsWishlisted(prev => prev ?? saved);
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setWishlistError(true); });
+    return () => controller.abort();
+  }, [game.id, signedIn, isWishlisted]);
   
   // Feedback da comunidade (Likes/Dislikes/Favorito)
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(() => {
@@ -36,7 +57,7 @@ const GameDetails: React.FC<GameDetailViewProps> = ({ game, onBack, onAddToCart 
   const [dislikesCount, setDislikesCount] = useState(6);
   const [isFavorited, setIsFavorited] = useState(() => readLocal('gamehunter_fav_' + game.id) === 'true');
 
-  const { data: session } = useSession();
+
   
   const currentScore = game.opportunityScore || 0;
   const isHistoricalLow = currentScore === 100 && game.priceHistory.length > 1;
@@ -68,7 +89,7 @@ const GameDetails: React.FC<GameDetailViewProps> = ({ game, onBack, onAddToCart 
   };
 
   const handleToggleWishlist = async () => {
-    if (!session) {
+    if (!signedIn) {
       // Se não logado, salva localmente
       const next = !isWishlisted;
       setIsWishlisted(next);
@@ -77,18 +98,19 @@ const GameDetails: React.FC<GameDetailViewProps> = ({ game, onBack, onAddToCart 
     }
     
     setWishlistLoading(true);
+    setWishlistError(false);
     try {
-      const res = await fetch('/api/wishlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameId: game.id })
-      });
-      if (res.ok) {
-        setIsWishlisted(!isWishlisted);
-        localStorage.setItem(`gamehunter_wish_${game.id}`, String(!isWishlisted));
-      }
-    } catch (e) {
-      console.error(e);
+      const res = isWishlisted
+        ? await fetch('/api/wishlist?gameId=' + encodeURIComponent(game.id), { method: 'DELETE' })
+        : await fetch('/api/wishlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId: game.id }),
+          });
+      if (!res.ok) throw new Error();
+      setIsWishlisted(!isWishlisted);
+    } catch {
+      setWishlistError(true);
     } finally {
       setWishlistLoading(false);
     }
@@ -332,11 +354,12 @@ const GameDetails: React.FC<GameDetailViewProps> = ({ game, onBack, onAddToCart 
               <button 
                 className={`w-full py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 text-xs border transition-all ${isWishlisted ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border bg-secondary/50 text-foreground hover:bg-secondary'}`}
                 onClick={handleToggleWishlist}
-                disabled={wishlistLoading}
+                disabled={checking || wishlistLoading || isWishlisted === null}
+                aria-pressed={isWishlisted ?? undefined}
               >
-                {wishlistLoading ? (
+                {checking || wishlistLoading || (isWishlisted === null && !wishlistError) ? (
                   <Loader2 size={16} className="animate-spin" />
-                ) : isWishlisted ? (
+                ) : isWishlisted === null ? 'Lista indisponível' : isWishlisted ? (
                   <>
                     <Check size={16} /> Salvo na Wishlist
                   </>
@@ -346,6 +369,7 @@ const GameDetails: React.FC<GameDetailViewProps> = ({ game, onBack, onAddToCart 
                   </>
                 )}
               </button>
+              {wishlistError && <p role="alert">Não foi possível sincronizar a lista. Recarregue a página.</p>}
             </div>
           </div>
         </div>
@@ -353,11 +377,18 @@ const GameDetails: React.FC<GameDetailViewProps> = ({ game, onBack, onAddToCart 
       </div>
 
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
-      <NewAlertModal 
-        isOpen={isNewAlertModalOpen} 
+      {isNewAlertModalOpen && <NewAlertModal
+        isOpen
         onClose={() => setIsNewAlertModalOpen(false)} 
-        initialGame={game} 
-      />
+        initialGame={game}
+        onAlertCreated={alert => {
+          if (signedIn) {
+            setIsWishlisted(true);
+            setWishlistError(false);
+          }
+          onAlertCreated?.(alert);
+        }}
+      />}
     </div>
   );
 };

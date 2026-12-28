@@ -33,7 +33,7 @@ async function ensureGameExists(gameId: string) {
   });
 }
 
-export async function GET(req: Request) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     
@@ -89,54 +89,30 @@ export async function POST(req: Request) {
     const user = await getOrCreateSessionUser(session.user.email, session.user.name);
     await ensureGameExists(String(gameId));
 
-    // Check if user already has an alert for this game
-    const existingAlerts = await prisma.alert.findMany({
-      where: {
-        userId: user.id,
-        gameId: gameId,
-        type: type
-      }
-    });
-
-    if (existingAlerts.length > 0) {
-      // Update existing alert
-      const updated = await prisma.alert.update({
-        where: { id: existingAlerts[0].id },
-        data: { conditionValue: Number(conditionValue) }
+    const result = await prisma.$transaction(async tx => {
+      const existing = await tx.alert.findFirst({
+        where: { userId: user.id, gameId, type },
       });
-      return NextResponse.json({ message: 'Alert updated', alert: updated }, { status: 200 });
-    }
+      const alert = existing
+        ? await tx.alert.update({
+            where: { id: existing.id },
+            data: { conditionValue: Number(conditionValue), status: 'ACTIVE' },
+          })
+        : await tx.alert.create({
+            data: { userId: user.id, gameId, type, conditionValue: Number(conditionValue), notificationChannel: 'EMAIL' },
+          });
 
-    const alert = await prisma.alert.create({
-      data: {
-        userId: user.id,
-        gameId: gameId,
-        type: type,
-        conditionValue: Number(conditionValue),
-        notificationChannel: 'EMAIL'
-      }
-    });
-
-    // Also automatically add to wishlist if creating an alert
-    const existingWishlist = await prisma.wishlist.findUnique({
-      where: {
-        userId_gameId: {
-          userId: user.id,
-          gameId: gameId
-        }
-      }
-    });
-
-    if (!existingWishlist) {
-      await prisma.wishlist.create({
-        data: {
-          userId: user.id,
-          gameId: gameId
-        }
+      await tx.wishlist.upsert({
+        where: { userId_gameId: { userId: user.id, gameId } },
+        create: { userId: user.id, gameId },
+        update: {},
       });
-    }
-
-    return NextResponse.json({ message: 'Alert created', alert }, { status: 201 });
+      return { alert, created: !existing };
+    });
+    return NextResponse.json({
+      message: result.created ? 'Alert created' : 'Alert updated',
+      alert: result.alert,
+    }, { status: result.created ? 201 : 200 });
   } catch (error) {
     console.error('Alerts POST Error:', error);
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });

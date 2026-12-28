@@ -79,7 +79,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <span className="text-foreground font-medium">Steam Import</span>
-                <span className="px-1.5 py-0.5 rounded text-[10px] bg-primary/20 text-primary font-bold">ATIVO</span>
+                <span className="px-1.5 py-0.5 rounded text-xs bg-primary/20 text-primary font-bold">DEMO</span>
               </li>
               <li className="text-xs text-muted-foreground">
                 Preços da Steam no painel. Consulte as demais lojas em Comparar Lojas.
