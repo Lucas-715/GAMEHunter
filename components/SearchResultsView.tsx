@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { GameItem } from '../lib/types';
-import { Search, SlidersHorizontal, Zap, Check, ArrowUpDown, Tag, ShoppingCart } from 'lucide-react';
+import { Search, SlidersHorizontal, Check, ArrowUpDown, ShoppingCart } from 'lucide-react';
 
 interface SearchResultsViewProps {
   query: string;
@@ -13,7 +13,7 @@ interface SearchResultsViewProps {
 export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, games, onSelectGame, onAddToCart }) => {
   const [showFilters, setShowFilters] = useState(false);
   const [priceRange, setPriceRange] = useState<number>(350);
-  const allPlatforms = ['Steam', 'GOG', 'Nuuvem', 'Green Man Gaming'];
+  const allPlatforms = ['Steam', 'GOG', 'Nuuvem', 'Green Man Gaming', 'GamersGate', 'CheapShark'];
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>(allPlatforms);
   const [storeType, setStoreType] = useState<'all' | 'official' | 'keys'>('all');
   const [sortBy, setSortBy] = useState<'relevance' | 'price_asc' | 'price_desc' | 'score'>('relevance');
@@ -67,21 +67,21 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, gam
       {/* Header dos Resultados */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-border pb-6">
         <div>
-          <h1 className="text-3xl font-black tracking-tight mb-1 text-foreground">
+          <h1 className="text-xl sm:text-3xl break-words font-black tracking-tight mb-1 text-foreground">
             {query.trim() ? `Cotações para "${query}"` : 'Todos os Jogos'}
           </h1>
           <p className="text-xs text-muted-foreground">
-            {sortedGames.length} {sortedGames.length === 1 ? 'jogo localizado' : 'jogos localizados em lojas oficiais'}
+            {sortedGames.length} {sortedGames.length === 1 ? 'jogo localizado' : 'jogos encontrados'}
           </p>
         </div>
         
         <div className="flex gap-2.5 w-full md:w-auto items-center">
-          <div className="flex items-center gap-2 bg-secondary/50 border border-border rounded-xl px-3 py-1.5 flex-1 md:flex-none">
+          <div className="flex items-center gap-2 bg-secondary/50 border border-border rounded-xl px-3 min-h-11 py-1.5 flex-1 min-w-0 md:flex-none">
             <ArrowUpDown size={15} className="text-muted-foreground" />
             <select 
-              value={sortBy}
+              aria-label="Ordenar resultados" value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-transparent text-xs font-bold text-foreground outline-none cursor-pointer pr-2"
+              className="min-w-0 bg-transparent text-xs font-bold text-foreground outline-none cursor-pointer pr-2"
             >
               <option value="relevance" className="bg-card">Relevância</option>
               <option value="price_asc" className="bg-card">Menor Preço (R$)</option>
@@ -91,7 +91,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, gam
           </div>
 
           <button 
-            className={`btn-outline md:hidden flex items-center gap-2 text-xs py-2 px-3 rounded-xl font-bold ${showFilters ? 'bg-primary/10 text-primary border-primary/50' : ''}`}
+            className={`btn-outline min-h-11 md:hidden flex items-center gap-2 text-xs py-2 px-3 rounded-xl font-bold ${showFilters ? 'bg-primary/10 text-primary border-primary/50' : ''}`}
             onClick={() => setShowFilters(!showFilters)}
           >
             <SlidersHorizontal size={15} /> Filtros
@@ -171,7 +171,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, gam
         </aside>
 
         {/* Lista de Resultados */}
-        <div className="flex-1 space-y-3.5">
+        <div className="flex-1 min-w-0 space-y-3.5">
           {sortedGames.length === 0 ? (
             <div className="glass-panel rounded-2xl p-12 text-center flex flex-col items-center border border-border">
               <Search size={40} className="text-muted-foreground/30 mb-3" />
@@ -186,7 +186,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, gam
               const bestStore = game.stores?.[0];
               const price = bestStore?.price;
               const historic = game.allTimeLow?.price;
-              const discount = price && historic && price > historic ? Math.round((1 - historic / price) * 100) : 0;
+              const aboveLow = game.priceSource !== 'reference' && price !== undefined && historic > 0 && price > historic;
 
               return (
                 <div 
@@ -217,24 +217,26 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, gam
                       </p>
                     </div>
                     
-                    <div className="flex items-end justify-between mt-3 pt-3 border-t border-border/50">
+                    <div className="flex flex-wrap gap-3 items-end justify-between mt-3 pt-3 border-t border-border/50">
                       <div>
                         {game.isFree ? (
                           <span className="text-lg font-black text-success">Grátis para Jogar</span>
                         ) : price !== undefined ? (
                           <div className="flex flex-col">
-                            <div className="flex items-baseline gap-2">
+                            <div className="flex flex-wrap items-baseline gap-2">
                               <span className="text-xl font-black font-mono text-foreground">
                                 R$ {price.toFixed(2).replace('.', ',')}
                               </span>
-                              {discount > 0 && (
+                              {aboveLow && (
                                 <span className="px-1.5 py-0.5 bg-success/20 text-success text-[10px] font-bold rounded">
-                                  -{discount}% Histórico
+                                  Mín. R$ {historic.toFixed(2).replace('.', ',')}
                                 </span>
                               )}
                             </div>
                             <span className="text-[11px] text-muted-foreground mt-0.5">
-                              na <strong>{bestStore?.name || 'Steam'}</strong>
+                              {game.priceSource === 'reference' ? 'Referência do catálogo' : <>
+                                {game.priceSource === 'saved' && 'Última cotação '}na <strong>{bestStore?.name}</strong>
+                              </>}
                             </span>
                           </div>
                         ) : (
@@ -243,10 +245,10 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, gam
                       </div>
 
                       <div className="flex items-center gap-2">
-                        {onAddToCart && !game.isFree && (
+                        {onAddToCart && !game.isFree && game.priceSource !== 'reference' && (
                           <button 
                             onClick={(e) => { e.stopPropagation(); onAddToCart(game); }}
-                            className="btn-primary py-2 px-3.5 rounded-xl text-xs font-bold shadow-md shadow-primary/20 flex items-center gap-1.5"
+                            className="btn-primary min-h-11 py-2 px-2.5 rounded-xl text-xs font-bold shadow-md shadow-primary/20 flex items-center gap-1.5"
                             title="Comprar Key"
                           >
                             <ShoppingCart size={14} /> Comprar
@@ -254,7 +256,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({ query, gam
                         )}
                         <button 
                           onClick={(e) => { e.stopPropagation(); onSelectGame(game.id); }}
-                          className="btn-secondary py-2 px-4 rounded-xl text-xs font-bold border border-border hover:border-primary/50"
+                          className="btn-secondary min-h-11 py-2 px-2.5 rounded-xl text-xs font-bold border border-border hover:border-primary/50"
                         >
                           Comparar Lojas
                         </button>

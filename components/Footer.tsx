@@ -82,7 +82,7 @@ export const Footer: React.FC = () => {
                 <span className="px-1.5 py-0.5 rounded text-[10px] bg-primary/20 text-primary font-bold">ATIVO</span>
               </li>
               <li className="text-xs text-muted-foreground">
-                Atualização em tempo real de Steam, GOG, Nuuvem e Green Man Gaming.
+                Preços da Steam no painel. Consulte as demais lojas em Comparar Lojas.
               </li>
             </ul>
           </div>

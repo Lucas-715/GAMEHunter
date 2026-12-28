@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Search, Bell, Grid, Heart, ShoppingCart, Key, User } from 'lucide-react';
+import { Search, Bell, Menu, X, Grid, Heart, ShoppingCart, Key, User } from 'lucide-react';
 import styles from './Shop.module.css';
 import { Logo } from './Logo';
 import { useSession } from 'next-auth/react';
@@ -28,15 +28,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCart,
   onOpenLibrary
 }) => {
+  const [expanded, setExpanded] = useState<'search' | 'menu' | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const { data: session } = useSession();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExpanded(null);
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        const searchInput = document.getElementById('global-search-input');
-        if (searchInput) searchInput.focus();
+        setExpanded('search');
+        requestAnimationFrame(() => document.getElementById('global-search-input')?.focus());
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -51,14 +53,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <nav className={styles.nav} aria-label="Navegação principal">
-      <div className={styles.navBar}>
+      <div className={styles.navBar} data-expanded={expanded}>
         
         <button type="button" className={styles.brand}
           onClick={() => {
+            setExpanded(null);
             setSearchTerm('');
             onNavigate('dashboard');
           }}
-          title="Ir para a página inicial"
+          title="Ir para a página inicial" aria-label="GameHunter, início"
         >
           <Logo size={36} />
           <span className="text-xl font-black tracking-tight text-foreground hidden sm:block">
@@ -66,7 +69,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </button>
 
-        {/* Barra de Busca com atalho */}
+        <button className={styles.mobile} aria-label="Buscar jogos" aria-expanded={expanded === 'search'}
+          aria-controls="global-search-input" onClick={() => {
+            setExpanded(expanded === 'search' ? null : 'search');
+            if (expanded !== 'search') requestAnimationFrame(() => document.getElementById('global-search-input')?.focus());
+          }}>
+          {expanded === 'search' ? <X size={20} /> : <Search size={20} />}
+        </button>
         <div className={styles.search}>
           <div className="relative group">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={18} />
@@ -86,11 +95,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Navegação e Ações */}
-        <div className={styles.menu}>
+        <div className={styles.menu} onClick={() => setExpanded(null)}>
           
           <button data-link="store"
             onClick={() => {
-              setSearchTerm('');
+              setExpanded(null);
+            setSearchTerm('');
               onNavigate('dashboard');
             }}
             className={`p-2 sm:px-3 sm:py-2 rounded-lg flex items-center gap-1.5 transition-all font-medium text-xs ${currentView === 'dashboard' ? 'text-primary bg-primary/10 border border-primary/20' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'}`}
@@ -140,11 +150,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Notificações */}
           <button 
-            onClick={onOpenNotifications}
+            data-link="notifications" onClick={onOpenNotifications}
             className={`p-2 rounded-full relative transition-all ${unreadNotifications > 0 ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'}`}
             title={unreadNotifications > 0 ? `${unreadNotifications} nova(s) notificação(ões)` : 'Notificações'}
           >
-            <Bell size={19} />
+            <Bell size={19} /><span className={styles.bellText}>Avisos</span>
             {unreadNotifications > 0 && (
               <span className="absolute top-1 right-1.5 w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.9)]" />
             )}
@@ -152,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Perfil / Login / Visitante */}
           <button 
-            onClick={onOpenProfile}
+            data-link="profile" onClick={onOpenProfile}
             className="px-2.5 py-1.5 rounded-full border border-border hover:border-primary/60 transition-all ml-1 flex items-center gap-1.5 bg-secondary/80 text-xs font-bold"
             title={session?.user ? `Logado como ${session.user.name || session.user.email}` : "Modo Visitante (Clique para Entrar ou Criar Conta)"}
           >
@@ -171,7 +181,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
         </div>
-
+        <button className={styles.mobile} aria-label="Menu" aria-expanded={expanded === 'menu'}
+          onClick={() => setExpanded(expanded === 'menu' ? null : 'menu')}>
+          {expanded === 'menu' ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
     </nav>
   );

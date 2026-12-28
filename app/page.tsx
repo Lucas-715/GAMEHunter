@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { DashboardView } from '@/components/DashboardView';
 import { SearchResultsView } from '@/components/SearchResultsView';
@@ -112,7 +112,8 @@ export default function Home() {
 
   const handleAddToCart = (game: GameItem, storeName?: string, customPrice?: number) => {
     const bestStore = game.stores?.[0];
-    const finalPrice = customPrice ?? bestStore?.price ?? game.allTimeLow?.price ?? 99.90;
+    const finalPrice = customPrice ?? bestStore?.price;
+    if (finalPrice == null || game.priceSource === 'reference') return;
     const finalStore = storeName ?? bestStore?.name ?? 'Steam';
 
     const newItem: CartItem = {
@@ -125,7 +126,9 @@ export default function Home() {
     };
 
     const exists = cart.some(i => i.gameId === game.id);
-    if (!exists) {
+    if (exists) {
+      saveCart(cart.map(item => item.gameId === game.id ? newItem : item));
+    } else {
       saveCart([...cart, newItem]);
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
@@ -149,10 +152,10 @@ export default function Home() {
 
   // Fetch Dashboard Data
   useEffect(() => {
+    const controller = new AbortController();
     const fetchDashboard = async () => {
       try {
-        setIsLoading(true);
-        const res = await fetch('/api/games/dashboard');
+        const res = await fetch('/api/games/dashboard', { signal: controller.signal });
         const data = await res.json();
         
         if (data.error) {
@@ -167,12 +170,17 @@ export default function Home() {
         const uniqueGames = Array.from(new Map(combined.map(item => [item.id, item])).values()) as GameItem[];
         setDashboardGames(uniqueGames);
       } catch (err) {
-        console.error("Failed to load dashboard", err);
+        if (!controller.signal.aborted) console.error("Failed to load dashboard", err);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
-    fetchDashboard();
+    void fetchDashboard();
+    const timer = window.setInterval(fetchDashboard, 2 * 60 * 60 * 1000);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+    };
   }, []);
 
   const fetchAlerts = useCallback(() => loadAlerts().then(setUserAlerts), []);
@@ -193,18 +201,20 @@ export default function Home() {
 
   // Fetch search results
   useEffect(() => {
+    const controller = new AbortController();
     const fetchSearch = async () => {
       if (debouncedQuery.trim().length > 0) {
         try {
-          const res = await fetch(`/api/games/search?q=${encodeURIComponent(debouncedQuery)}&t=${Date.now()}`);
+          const res = await fetch(`/api/games/search?q=${encodeURIComponent(debouncedQuery)}`, { signal: controller.signal });
           const data = await res.json();
           setSearchResults(data.games || []);
         } catch (err) {
-          console.error("Search failed", err);
+          if (!controller.signal.aborted) console.error("Search failed", err);
         }
       }
     };
-    fetchSearch();
+    void fetchSearch();
+    return () => controller.abort();
   }, [debouncedQuery]);
 
   // Handlers
@@ -217,8 +227,12 @@ export default function Home() {
     }
   };
 
+  const selectedRequest = useRef<AbortController | null>(null);
   const handleSelectGame = (gameId: string) => {
-    const localMatch = dashboardGames.find(g => g.id === gameId) || searchResults.find(g => g.id === gameId);
+    selectedRequest.current?.abort();
+    const request = new AbortController();
+    selectedRequest.current = request;
+    const localMatch = (currentView === 'search' ? searchResults : dashboardGames).find(g => g.id === gameId);
     
     // Abre imediatamente com os dados locais se já tivermos para resposta instantânea, e atualiza em seguida
     if (localMatch) {
@@ -226,16 +240,21 @@ export default function Home() {
       setCurrentView('game-detail');
     }
 
-    fetch(`/api/games/${encodeURIComponent(gameId)}`)
+    fetch(`/api/games/${encodeURIComponent(gameId)}`, { signal: request.signal })
       .then(res => res.json())
       .then(data => {
-        if (data.game) {
-          setSelectedGame(data.game);
-          setCurrentView('game-detail');
+        if (data.game && !request.signal.aborted) {
+          const game: GameItem = data.game;
+          if (game.priceSource === 'live') {
+            const refresh = (games: GameItem[]) => games.map(g => g.id === gameId ? game : g);
+            setDashboardGames(refresh);
+            setSearchResults(refresh);
+          }
+          if (game.priceSource === 'live' || !localMatch?.priceCheckedAt) setSelectedGame(game);
         }
       })
       .catch(err => {
-        console.warn("Using local game details fallback", err);
+        if (!request.signal.aborted) console.warn("Using local game details fallback", err);
       });
   };
 

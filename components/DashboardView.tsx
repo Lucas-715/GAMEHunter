@@ -26,18 +26,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   errorMsg,
 }) => {
   const [sortCriteria, setSortCriteria] = useState<'score' | 'price'>('score');
+  const hasScores = games.some(game => game.opportunityScore != null && game.priceSource !== 'reference');
 
   // Jogos em destaque com lojas válidas
   const featuredGames = games.filter((g) => (g.bannerImage || g.coverImageUrl) && (g.stores || []).length > 0);
   const getOpportunityScore = (game: GameItem) => {
-    return game.opportunityScore || 0;
+    return game.priceSource === 'reference' ? 0 : game.opportunityScore || 0;
   };
 
   const sortedGames = [...games].sort((a, b) => {
-    if (sortCriteria === 'score') {
+    if (a.priceSource === 'reference' && b.priceSource !== 'reference') return 1;
+    if (b.priceSource === 'reference' && a.priceSource !== 'reference') return -1;
+    if (sortCriteria === 'score' && hasScores) {
       return getOpportunityScore(b) - getOpportunityScore(a);
     }
-    if (sortCriteria === 'price') {
+    if (sortCriteria === 'price' || !hasScores) {
       return (a.stores?.[0]?.price || 0) - (b.stores?.[0]?.price || 0);
     }
     return 0;
@@ -104,7 +107,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
                     <button 
                       onClick={() => onClaimFreeGame(game.id)}
-                      className="text-xs font-bold text-primary hover:text-primary/80 self-start flex items-center gap-1"
+                      className="min-h-11 text-xs font-bold text-primary hover:text-primary/80 self-start flex items-center gap-1"
                     >
                       Resgatar na loja →
                     </button>
@@ -119,12 +122,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className={styles.ranking}>
           <div className={styles.rankHead}>
             <h2>Melhores Oportunidades</h2>
-            <select aria-label="Ordenar ofertas" value={sortCriteria}
+            {hasScores && <select aria-label="Ordenar ofertas" value={sortCriteria}
               onChange={(e) => setSortCriteria(e.target.value === 'price' ? 'price' : 'score')}
             >
               <option value="score">Maior Score</option>
               <option value="price">Preço atual</option>
-            </select>
+            </select>}
           </div>
 
           <div className={styles.tableWrap}>
@@ -133,8 +136,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <thead>
                   <tr className="border-b border-border bg-secondary/30">
                     <th className="px-5 py-3 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Jogo</th>
-                    <th className="px-5 py-3 text-[11px] font-bold text-muted-foreground uppercase tracking-wider text-center">Score</th>
-                    <th className="px-5 py-3 text-[11px] font-bold text-muted-foreground uppercase tracking-wider text-right">Menor Preço</th>
+                    <th className="px-5 py-3 text-[11px] font-bold text-muted-foreground uppercase tracking-wider text-center">{hasScores && 'Score'}</th>
+                    <th className="px-5 py-3 text-[11px] font-bold text-muted-foreground uppercase tracking-wider text-right">Preço</th>
                     <th className="px-5 py-3 text-[11px] font-bold text-muted-foreground uppercase tracking-wider text-right">Opções</th>
                   </tr>
                 </thead>
@@ -158,20 +161,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               alt="" loading="lazy"
                               className="w-11 h-11 rounded-lg object-cover border border-border" 
                             />
-                            <div className="font-bold text-xs text-foreground group-hover:text-primary transition-colors max-w-[200px] truncate">
+                            <button className="font-bold text-left text-foreground group-hover:text-primary max-w-[200px]">
                               {game.name}
-                            </div>
+                            </button>
                           </div>
                         </td>
                         <td className="px-5 py-3.5 text-center">
                           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg font-bold font-mono text-xs border border-primary/30 bg-primary/10 text-primary">
-                            {score}
+                            {score || null}
                           </span>
                         </td>
                         <td className="px-5 py-3.5 text-right">
                           <div className="flex flex-col items-end">
                             <strong>{bestStore ? 'R$ ' + price.toFixed(2).replace('.', ',') : 'Sem oferta'}</strong>
-                            {price > historic && <small>Mín. R$ {historic.toFixed(2).replace('.', ',')}</small>}
+                            {game.priceSource === 'reference' ? <small>Referência</small> : game.priceSource === 'saved' ? <small>Última cotação</small> : price > historic && <small>Mín. R$ {historic.toFixed(2).replace('.', ',')}</small>}
                           </div>
                         </td>
                         <td className="px-5 py-3.5 text-right">
@@ -179,7 +182,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             <button 
                               onClick={(e) => { e.stopPropagation(); onQuickBuy(game); }}
                               className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary hover:text-black transition-all"
-                              disabled={!bestStore} title="Adicionar Key ao Carrinho"
+                              disabled={!bestStore || game.priceSource === 'reference'} title="Adicionar Key ao Carrinho"
                             >
                               <ShoppingCart size={15} />
                             </button>

@@ -33,9 +33,9 @@ describe("Vitrine interativa e pedidos", () => {
   });
 
   it("EXP-02 organiza as capas, atravessa a última página e seleciona pela grade", () => {
-    cy.contains("button", "Fileira").click().should("have.attr", "aria-pressed", "true");
+    cy.get('button[aria-label="Fileira"]').click().should("have.attr", "aria-pressed", "true");
     cy.get(vitrine).should("have.attr", "data-mode", "row");
-    cy.contains("button", "Grade").click();
+    cy.get('button[aria-label="Grade"]').click();
     cy.get(palco).find("button").should("have.length", 10);
     cy.get('[aria-label="Jogo anterior"]').click();
     cy.get(palco).find("button").should("have.length", 1).click();
@@ -113,6 +113,80 @@ describe("Vitrine interativa e pedidos", () => {
   });
 });
 
+describe("Reprodução e navegação móvel", () => {
+  beforeEach(() => {
+    cy.intercept("GET", "/api/games/dashboard", { body: { ...painel, games: jogos } });
+  });
+
+  it("EXP-08 avança sozinho, pausa por comando e conserva a seleção na grade", () => {
+    cy.visit("/");
+    cy.get("h1").should("have.text", "Aventura 1");
+    cy.get(vitrine + ' [aria-live="off"]').should("exist");
+    cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 2");
+    cy.get('button[aria-label="Pausar carrossel"]').click({ scrollBehavior: false });
+    // A seleção deve permanecer parada por mais de um ciclo real de 6,5 segundos.
+    cy.wait(7000);
+    cy.get("h1").should("have.text", "Aventura 2");
+    cy.get('button[aria-label="Reproduzir carrossel"]').click({ scrollBehavior: false });
+    cy.get(vitrine + ' [aria-live="off"]').should("exist");
+    cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 3");
+    cy.get('button[aria-label="Grade"]').click({ scrollBehavior: false });
+    // A seleção deve permanecer parada por mais de um ciclo real de 6,5 segundos.
+    cy.wait(7000);
+    cy.get("h1").should("have.text", "Aventura 3");
+  });
+
+  it("EXP-09 respeita movimento reduzido e permite usar os controles", () => {
+    cy.visit("/", {
+      onBeforeLoad(win) {
+        const original = win.matchMedia.bind(win);
+        cy.stub(win, "matchMedia").callsFake((query: string) =>
+          original(query === "(prefers-reduced-motion: reduce)" ? "all" : query));
+      },
+    });
+    cy.get('button[aria-label="Reproduzir carrossel"]').should("be.visible");
+    cy.get('button[aria-label="Próximo jogo"]').click();
+    cy.get("h1").should("have.text", "Aventura 2");
+  });
+
+  it("EXP-11 compara, volta e usa no carrinho o novo preço em 360 px", () => {
+    cy.viewport(360, 800);
+    const game = {
+      ...jogos[0],
+      stores: [{...jogos[0].stores[0], price: 49.95, id: "gog", name: "GOG"}, ...jogos[0].stores],
+      priceCheckedAt: "2026-12-27T15:00:00Z", priceSource: "live",
+    };
+    cy.intercept("GET", "/api/games/teste-0", {body: {game}});
+    cy.visit("/");
+    cy.contains("button", "Comparar Lojas").click();
+    cy.contains("button", "Lojas & Cotações (2)").should("be.visible");
+    cy.contains("main", "R$ 49,95").should("be.visible");
+    semCorte("main");
+    cy.scrollTo("top");
+    if (Cypress.expose("relatorio")) cy.screenshot("comparador-360", { capture: "viewport", overwrite: true });
+    cy.contains("button", "Voltar").click();
+    cy.contains(vitrine + " strong", "R$ 49,95").should("be.visible");
+    cy.contains("button", "Comprar Key").click();
+    cy.contains("dialog span", /^Total$/).siblings().should("have.text", "R$ 49,95");
+  });
+
+  it("EXP-10 mantém busca, menu, pedidos e ícones de layout acessíveis em 320 px", () => {
+    cy.viewport(320, 740);
+    cy.visit("/");
+    cy.get('nav button[aria-label="Buscar jogos"]').click();
+    cy.get("#global-search-input").should("be.focused");
+    cy.get('button[aria-label="Menu"]').click();
+    cy.contains("nav button", "Alertas").should("be.visible");
+    cy.contains("nav button", "Entrar").should("be.visible");
+    cy.get('button[aria-label="Menu"]').click();
+    cy.get(pedidos).should("be.visible");
+    for (const name of ["Leque", "Fileira", "Grade"]) {
+      cy.get('button[aria-label="' + name + '"]').should("be.visible").and("have.text", "");
+    }
+    semCorte("html, nav");
+  });
+});
+
 describe("Vitrine com o catálogo integrado", () => {
   it("EXP-07 mostra jogos do painel em três formatos sem ultrapassar a tela", () => {
     cy.viewport(1440, 960);
@@ -134,14 +208,14 @@ describe("Vitrine com o catálogo integrado", () => {
       }
     };
     conferir("leque-desktop");
-    cy.contains("button", "Fileira").click();
+    cy.get('button[aria-label="Fileira"]').click();
     conferir("fileira-desktop");
-    cy.contains("button", "Grade").click();
+    cy.get('button[aria-label="Grade"]').click();
     conferir("grade-desktop");
     cy.viewport(390, 844);
-    cy.contains("button", "Leque").click();
+    cy.get('button[aria-label="Leque"]').click();
     conferir("leque-mobile");
-    cy.contains("button", "Virar capa").click();
+    cy.get('button[title="Virar capa"]').click();
     conferir("verso-mobile");
   });
 });

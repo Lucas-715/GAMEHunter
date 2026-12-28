@@ -40,7 +40,7 @@ export default function AboutPage() {
             </div>
             <h3 className="font-bold text-base text-foreground">Score Hunter (0 a 100)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Nosso índice compara o preço atual contra o menor histórico registrado nos últimos 24 meses. Se o score for 100, significa que o jogo está no menor preço absoluto já visto.
+              A partir da segunda cotação, comparamos o preço atual com o menor valor registrado pelo GameHunter. O score chega a 100 quando o preço iguala ou supera a melhor oferta observada.
             </p>
           </div>
 

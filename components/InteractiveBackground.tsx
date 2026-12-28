@@ -41,7 +41,7 @@ export default function InteractiveBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)').matches) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
