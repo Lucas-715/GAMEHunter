@@ -1,6 +1,6 @@
 # Testes do GameHunter com Cypress
 
-A [avaliação de pagamentos, alertas e qualidade](execucoes/2026-12-28-sonar/README.md) de 28/12 registra 126 cenários no Chrome e 34 testes no Node.js, todos aprovados. Inclui 17 capturas do SonarJS local e quatro imagens dos fluxos antes e depois. O SonarCloud aguarda importação.
+A [avaliação de pagamentos, alertas e qualidade](execucoes/2026-12-28-sonar/README.md) de 28/12 registra 126 cenários no Chrome e 34 testes no Node.js, todos aprovados. Inclui 17 capturas do SonarJS local, quatro imagens dos fluxos antes e depois e seis capturas da [análise local da versão do GitHub](execucoes/2026-12-28-sonar/README.md#versão-disponível-no-github). O SonarCloud aguarda importação.
 
 A [revisão de interface de 28/12](execucoes/2026-12-28-design/README.md) inclui seis capturas do catálogo, do rank, do convite de cadastro e dos alertas. A execução local passou em 123 cenários no Chrome e 31 testes no Node.js. Os casos UX-01 a UX-08 cobrem a nova navegação e as atividades que rendem XP.
 

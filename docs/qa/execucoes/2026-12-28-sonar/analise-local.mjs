@@ -10,27 +10,41 @@ const require = createRequire(resolve('cypress/screenshots/sonar-tools/package.j
 const sonarjs = require('eslint-plugin-sonarjs');
 const version = require('eslint-plugin-sonarjs/package.json').version;
 const phase = process.argv[2];
-if (!['antes', 'pagamento', 'depois'].includes(phase)) throw new Error('Use antes, pagamento ou depois');
+if (!['antes', 'pagamento', 'depois', 'github'].includes(phase)) throw new Error('Use antes, pagamento, depois ou github');
+// Versão da master pública no momento da consulta. Não altera a árvore de trabalho.
+const revision = phase === 'github' ? '28dd70cddd49b9e01d97bc9645732c443288590f' : null;
 const dir = resolve('cypress/screenshots/sonar-local', phase);
 mkdirSync(dir, { recursive: true });
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-const files = git('ls-files', '--cached', '--others', '--exclude-standard', '--',
+const tracked = revision
+  ? git('ls-tree', '-r', '--name-only', revision).split('\n').filter(file =>
+      /^(app|components|lib|tests|scripts|cypress\/(e2e|support)|prisma|scratch)\//.test(file)
+      || /^[^/]+\.(ts|mjs)$/.test(file))
+  : git('ls-files', '--cached', '--others', '--exclude-standard', '--',
   'app', 'components', 'lib', 'tests', 'scripts', 'cypress/e2e', 'cypress/support', 'prisma', 'scratch',
-  ':(top,glob)*.ts', ':(top,glob)*.mjs').split('\n')
-  .filter(file => /\.(?:tsx?|m?js)$/.test(file));
+  ':(top,glob)*.ts', ':(top,glob)*.mjs').split('\n');
+const files = tracked.filter(file => /\.(?:tsx?|m?js)$/.test(file));
 const eslint = new ESLint({
   overrideConfigFile: true,
   overrideConfig: [{
     ...sonarjs.configs.recommended, files: ['**/*.{ts,tsx,mjs,js}'], languageOptions: { parser },
   }],
 });
-const results = await eslint.lintFiles(files);
+const results = [];
+if (revision) {
+  for (const filePath of files) {
+    const source = execFileSync('git', ['show', revision + ':' + filePath], { encoding: 'utf8' });
+    results.push(...await eslint.lintText(source, { filePath }));
+  }
+} else {
+  results.push(...await eslint.lintFiles(files));
+}
 const issues = results.flatMap(file => file.messages.map(m => ({
   file: relative(process.cwd(),file.filePath).replaceAll('\\','/'),
   line: m.line, column: m.column, rule: m.ruleId || 'parser', message: m.message, severity: m.severity,
 }))).sort((a,b) => a.file.localeCompare(b.file) || a.line-b.line);
-const report = { tool: 'eslint-plugin-sonarjs', version, phase, commit: git('rev-parse','--short','HEAD'),
-  dirty: Boolean(git('status','--short','--', ...files)), files: results.length, total: issues.length, issues };
+const report = { tool: 'eslint-plugin-sonarjs', version, phase, commit: git('rev-parse','--short',revision || 'HEAD'),
+  dirty: !revision && Boolean(git('status','--short','--', ...files)), files: results.length, total: issues.length, issues };
 writeFileSync(join(dir, 'analise.json'), JSON.stringify(report,null,2)+'\n');
 const escape = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const perPage = 10;

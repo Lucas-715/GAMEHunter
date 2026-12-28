@@ -70,12 +70,23 @@ Foram removidos valores de senha provisórios na criação de contas e duplicaç
 
 Restam 18 condicionais aninhadas e nove funções acima do limiar de complexidade. A próxima revisão deve separar a busca e o cálculo do painel em funções menores, repetir os testes de preço e só então avançar para perfil, detalhes e componentes visuais.
 
+### Versão disponível no GitHub
+
+Em 28/12/2026, `git ls-remote` confirmou que a branch padrão `master` apontava para [28dd70c](https://github.com/Lucas-715/GAMEHunter/commit/28dd70cddd49b9e01d97bc9645732c443288590f). Na consulta, a branch local `experiment/impeccable` estava em `8cd94b2`, 22 commits à frente, sem uma branch homônima publicada.
+
+O SonarJS local leu os arquivos diretamente dos objetos Git dessa revisão, sem alterar a cópia de trabalho. Foram [57 ocorrências em 72 arquivos analisados](github/analise.json). Os maiores grupos foram 15 imports sem uso, 12 condicionais aninhadas e 11 funções complexas. O perfil com sete ocorrências e a lista de alertas com seis concentraram o maior número de apontamentos por arquivo.
+
+[Captura 1](github/01.png) · [2](github/02.png) · [3](github/03.png) · [4](github/04.png) · [5](github/05.png) · [6](github/06.png)
+
+O rótulo `GITHUB` nas imagens identifica a origem do código. O analisador é local. Essa medição serve de referência para a importação no SonarCloud e não integra a sequência 69 → 67 → 27, que começou em `2e28a07`. A nova execução em `8cd94b2` reproduziu as 27 ocorrências finais com as mesmas regras, arquivos, mensagens e posições.
+
 ### Reprodução local
 
 Na raiz do projeto com dependências instaladas, use Node.js 24 e PowerShell. Os artefatos são gravados em `cypress/screenshots/sonar-local`. O argumento identifica a etapa. Para reproduzir a base, execute o analisador no código de `2e28a07`, com uma cópia do script em `cypress/screenshots`.
 
 ```powershell
 npm.cmd install --prefix cypress/screenshots/sonar-tools --no-audit --no-fund --ignore-scripts --legacy-peer-deps eslint-plugin-sonarjs@4.2.3
+node docs/qa/execucoes/2026-12-28-sonar/analise-local.mjs github
 node docs/qa/execucoes/2026-12-28-sonar/analise-local.mjs depois
 ```
 
@@ -83,7 +94,7 @@ Abra os HTML numerados no Chrome. As capturas desta execução usaram uma janela
 
 ## SonarQube Cloud
 
-**Pendente de importação e autenticação.** Ainda não há resultado de Quality Gate, cobertura ou classificação oficial do projeto. As regras e o escopo do serviço podem diferir do plugin local.
+**Organização `lucas-715` conectada pelo GitHub. Importação pendente.** O painel informou que `GAMEHunter` seria criado como projeto público. Ainda não há resultado de Quality Gate, cobertura ou classificação oficial do projeto. As regras e o escopo do serviço podem diferir do plugin local.
 
 1. [Importar via GitHub](https://docs.sonarsource.com/sonarqube-cloud/getting-started/github) apenas `Lucas-715/GAMEHunter`. Conferir a organização, a região e a chave atribuída ao projeto.
 2. Para comparar o código local, usar o modo de análise por scanner, com `SONAR_TOKEN` no ambiente privado do processo. A análise automática da branch remota não inclui essas mudanças locais.
