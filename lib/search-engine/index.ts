@@ -1,399 +1,153 @@
-import { prisma } from '@/lib/prisma';
-import { GameItem } from '@/lib/types';
-import { convertUSDToBRL } from '../currency';
-import { priceAggregator, StoreOffer } from '../prices/price-aggregator';
-import { SteamAdapter } from '../prices/adapters/steam';
+import type { Prisma } from '@prisma/client';
+import { prisma } from '../prisma';
+import type { GameItem, Store } from '../types';
 import { mockGames } from '../gamesData';
+import { convertUSDToBRL } from '../currency';
+import { priceAggregator } from '../prices/price-aggregator';
+import { SteamAdapter } from '../prices/adapters/steam';
+import { catalogId, decimalPrice } from '../prices/validation';
+import { lastPanel, panelPrices, quoted, reference } from '../prices/panel';
 
-const steamAdapter = new SteamAdapter();
+const steam = new SteamAdapter();
+const history = {
+  where: { currency: 'BRL' }, orderBy: { collectionDate: 'desc' }, include: { store: true },
+} as const;
+type LocalGame = Prisma.GameGetPayload<{ include: { priceHistory: typeof history } }>;
 
-class SearchEngine {
-  async searchGames(query: string): Promise<{ games: GameItem[] }> {
-    const cleanQuery = query.trim();
-    const isGenericQuery = ['popular', 'ofertas', 'all', 'destaques'].includes(cleanQuery.toLowerCase());
+function metadata(id: string, name: string, steamAppId?: string): GameItem {
+  const root = steamAppId && 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + steamAppId;
+  return {
+    id, name, steamAppId, coverImageUrl: root ? root + '/header.jpg' : '/fantasy.jpg',
+    bannerImage: root ? root + '/library_hero.jpg' : undefined,
+    tags: [], stores: [], priceHistory: [], allTimeLow: { price: 0, date: '' },
+  };
+}
 
-    let localGames: any[] = [];
-    try {
-      localGames = await prisma.game.findMany({
-        where: isGenericQuery
-          ? {}
-          : {
-              name: {
-                contains: cleanQuery,
-              },
-            },
-        include: {
-          priceHistory: {
-            orderBy: { collectionDate: 'desc' },
-            include: { store: true },
-          },
-        },
-        take: 12,
-      });
-    } catch (e) {
-      console.warn("Prisma findMany warning:", e);
-    }
-
-    // 1. Consulta API oficial da Steam (storesearch em BRL) + CheapShark API em paralelo
-    let externalResults: Array<{ title: string; steamAppId: string; brlPrice: number }> = [];
-    if (!isGenericQuery && cleanQuery.length >= 2) {
-      const [steamItems, cheapSharkItems] = await Promise.all([
-        steamAdapter.searchByTitle(cleanQuery).catch(() => []),
-        (async () => {
-          try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 3500);
-            const res = await fetch(
-              `https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(cleanQuery)}&limit=8`,
-              {
-                signal: controller.signal,
-                cache: 'no-store',
-                headers: { 'User-Agent': 'GameHunter/1.0' },
-              }
-            );
-            clearTimeout(timeoutId);
-            if (!res.ok) return [];
-            const data = await res.json();
-            if (!Array.isArray(data)) return [];
-            const mapped = [];
-            for (const item of data) {
-              if (item.steamAppID) {
-                const brl = await convertUSDToBRL(Number(item.cheapest || 19.99));
-                mapped.push({
-                  title: item.external,
-                  steamAppId: String(item.steamAppID),
-                  brlPrice: brl,
-                });
-              }
-            }
-            return mapped;
-          } catch {
-            return [];
-          }
-        })(),
-      ]);
-
-      for (const s of steamItems) {
-        if (s.storeInternalId) {
-          externalResults.push({
-            title: s.title,
-            steamAppId: s.storeInternalId,
-            brlPrice: s.price > 0 ? s.price : 99.90,
-          });
-        }
-      }
-      for (const c of cheapSharkItems) {
-        if (!externalResults.some((e) => e.steamAppId === c.steamAppId)) {
-          externalResults.push(c);
-        }
-      }
-    }
-
-    const resultsMap = new Map<string, GameItem>();
-
-    // 2. Popula primeiro com jogos do catálogo curado que dão match
-    const matchingMocks = isGenericQuery
-      ? mockGames
-      : mockGames.filter(
-          (g) =>
-            g.name.toLowerCase().includes(cleanQuery.toLowerCase()) ||
-            g.tags?.some((t) => t.toLowerCase().includes(cleanQuery.toLowerCase()))
-        );
-
-    for (const mg of matchingMocks) {
-      resultsMap.set(mg.name.toLowerCase(), mg);
-    }
-
-    // 3. Mescla jogos do banco local Prisma
-    for (const dbGame of localGames) {
-      const key = dbGame.name.toLowerCase();
-      if (resultsMap.has(key)) continue;
-
-      const extractedAppId = this.extractSteamAppId(dbGame.steamAppId, dbGame.coverImageUrl);
-      let stores = this.getUniqueStoresFromHistory(dbGame.priceHistory || [], dbGame.name, extractedAppId);
-
-      if (stores.length === 0) {
-        stores = this.buildDefaultStoresForGame(dbGame.name, 149.90, extractedAppId);
-      }
-
-      const prices = stores.map((s) => s.price).filter((p) => p > 0);
-      const minPrice = prices.length > 0 ? Math.min(...prices) : 99.90;
-      const maxPrice = prices.length > 0 ? Math.max(...prices) : minPrice * 1.3;
-      const score = this.calculateOpportunityScore(minPrice, maxPrice);
-
-      resultsMap.set(key, {
-        id: dbGame.id,
-        steamAppId: extractedAppId,
-        name: dbGame.name,
-        coverImageUrl:
-          dbGame.coverImageUrl ||
-          (extractedAppId
-            ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${extractedAppId}/header.jpg`
-            : 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg'),
-        bannerImage: extractedAppId
-          ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${extractedAppId}/library_hero.jpg`
-          : dbGame.coverImageUrl,
-        isFree: dbGame.isFree || false,
-        priceHistory: (dbGame.priceHistory || []).slice(0, 6).map((ph: any) => ({
-          date: new Date(ph.collectionDate).toISOString().split('T')[0],
-          price: ph.price,
-          score: 85,
-        })),
-        allTimeLow: { price: minPrice, date: new Date().toISOString().split('T')[0] },
-        stores,
-        tags: [dbGame.category || 'Action RPG', dbGame.publisher || 'PC Digital'].filter(Boolean),
-        opportunityScore: score,
-      });
-    }
-
-    // 4. Mescla resultados descobertos nas APIs (Steam / CheapShark)
-    for (const ext of externalResults.slice(0, 10)) {
-      const key = ext.title.toLowerCase();
-      if (resultsMap.has(key)) continue;
-
-      const stores = this.buildDefaultStoresForGame(ext.title, ext.brlPrice, ext.steamAppId);
-      const minPrice = Math.min(...stores.map((s) => s.price));
-      const maxPrice = Math.max(...stores.map((s) => s.price));
-
-      resultsMap.set(key, {
-        id: ext.steamAppId,
-        steamAppId: ext.steamAppId,
-        name: ext.title,
-        coverImageUrl: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${ext.steamAppId}/header.jpg`,
-        bannerImage: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${ext.steamAppId}/library_hero.jpg`,
-        isFree: ext.brlPrice === 0,
-        priceHistory: [
-          { date: '2026-08-01', price: Number((maxPrice * 1.1).toFixed(2)), score: 65 },
-          { date: '2026-09-15', price: maxPrice, score: 75 },
-          { date: '2026-11-01', price: minPrice, score: 90 },
-        ],
-        allTimeLow: { price: minPrice, date: '2026-11-01' },
-        stores,
-        tags: ['Steam Key', 'Lojas Oficiais', 'Entrega Digital'],
-        opportunityScore: this.calculateOpportunityScore(minPrice, maxPrice),
-      });
-    }
-
-    return { games: Array.from(resultsMap.values()).slice(0, 14) };
+function fromLocal(row: LocalGame, curated?: GameItem): GameItem {
+  const appId = row.steamAppId || row.coverImageUrl?.match(/\/apps\/(\d+)\//)?.[1] || curated?.steamAppId;
+  const base = curated ?? metadata(row.id, row.name, appId);
+  const stores = new Map<string, Store>();
+  const records = row.priceHistory.filter(p => p.store.name.toLowerCase() !== 'epic games' && Number.isFinite(p.price) && p.price >= 0);
+  for (const record of records) {
+    const { id, name, type } = record.store;
+    if (stores.has(id)) continue;
+    stores.set(id, {
+      id, name, price: record.price, isOfficial: type === 'OFFICIAL' || name === 'Nuuvem',
+      url: record.link?.startsWith('https://') ? record.link : priceAggregator.buildStoreUrl(name, row.name, appId),
+    });
   }
+  if (!stores.size) return reference(base);
+  const lowest = records.reduce((low, current) => current.price < low.price ? current : low);
+  return {
+    ...base, steamAppId: appId, coverImageUrl: row.coverImageUrl || base.coverImageUrl,
+    tags: curated?.tags ?? [row.category, row.publisher].filter((v): v is string => !!v),
+    isFree: row.isFree, stores: [...stores.values()].sort((a,b) => a.price - b.price),
+    priceSource: 'saved', priceCheckedAt: records[0].collectionDate.toISOString(),
+    priceHistory: records.slice(0, 30).reverse().map(p => ({ price: p.price, date: p.collectionDate.toISOString(), score: 0 })),
+    allTimeLow: { price: lowest.price, date: lowest.collectionDate.toISOString() },
+  };
+}
 
-  async getGameDetails(id: string): Promise<GameItem | null> {
-    // 1. Verifica no catálogo enriquecido primeiro por ID ou steamAppId
-    const mockMatch = mockGames.find(
-      (g) => g.id === id || g.steamAppId === id || g.name.toLowerCase() === id.toLowerCase()
-    );
-
-    // 2. Busca no banco Prisma por id, steamAppId ou slug
-    let dbGame: any = null;
-    try {
-      dbGame = await prisma.game.findFirst({
-        where: {
-          OR: [{ id }, { steamAppId: id }, { slug: id }],
-        },
-        include: {
-          priceHistory: {
-            orderBy: { collectionDate: 'desc' },
-            include: { store: true },
-          },
-        },
-      });
-    } catch (e) {
-      console.warn("Prisma findFirst warning in getGameDetails:", e);
-    }
-
-    if (mockMatch && !dbGame) {
-      // Tenta atualizar preços ao vivo sem bloquear se falhar
-      try {
-        const liveOffers = await priceAggregator.getGamePrices(mockMatch);
-        if (liveOffers.length >= 2) {
-          return {
-            ...mockMatch,
-            stores: liveOffers,
-            allTimeLow: {
-              price: Math.min(mockMatch.allTimeLow.price, ...liveOffers.map((o) => o.price)),
-              date: mockMatch.allTimeLow.date,
-            },
-          };
-        }
-      } catch {
-        // Fallback para os dados do mockMatch
-      }
-      return mockMatch;
-    }
-
-    if (dbGame) {
-      const extractedAppId = this.extractSteamAppId(dbGame.steamAppId, dbGame.coverImageUrl);
-      let stores = this.getUniqueStoresFromHistory(dbGame.priceHistory || [], dbGame.name, extractedAppId);
-
-      // Se tiver menos de 2 lojas no histórico, consulta o agregador ao vivo
-      if (stores.length < 2) {
-        const liveStores = await priceAggregator.getGamePrices({
-          ...dbGame,
-          steamAppId: extractedAppId,
-        });
-        if (liveStores.length > 0) {
-          stores = liveStores;
-        } else if (stores.length === 0) {
-          stores = this.buildDefaultStoresForGame(dbGame.name, 149.90, extractedAppId);
-        }
-      }
-
-      const minPrice = Math.min(...stores.map((s) => s.price));
-      const maxPrice = Math.max(...stores.map((s) => s.price));
-
-      return {
-        id: dbGame.id,
-        steamAppId: extractedAppId,
-        name: dbGame.name,
-        coverImageUrl:
-          dbGame.coverImageUrl ||
-          (extractedAppId
-            ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${extractedAppId}/header.jpg`
-            : 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg'),
-        bannerImage:
-          mockMatch?.bannerImage ||
-          (extractedAppId
-            ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${extractedAppId}/library_hero.jpg`
-            : dbGame.coverImageUrl),
-        isFree: dbGame.isFree || false,
-        priceHistory:
-          mockMatch?.priceHistory ||
-          (dbGame.priceHistory || []).slice(0, 6).map((ph: any) => ({
-            date: new Date(ph.collectionDate).toISOString().split('T')[0],
-            price: ph.price,
-            score: 85,
-          })),
-        allTimeLow: {
-          price: minPrice,
-          date: new Date().toISOString().split('T')[0],
-        },
-        stores,
-        tags: mockMatch?.tags || [dbGame.category || 'Action RPG', dbGame.publisher || 'Lojas Oficiais'].filter(Boolean),
-        opportunityScore: this.calculateOpportunityScore(minPrice, maxPrice),
-      };
-    }
-
-    // 3. Se não estava nem no mock nem no DB, mas é um Steam App ID numérico (descoberto via busca)
-    if (/^\d+$/.test(id)) {
-      const steamDetails = await steamAdapter.getFullAppDetails(id);
-      const name = steamDetails?.name || `Game #${id}`;
-      const liveOffers = await priceAggregator.getGamePrices({ name, steamAppId: id });
-      const stores =
-        liveOffers.length > 0 ? liveOffers : this.buildDefaultStoresForGame(name, 119.90, id);
-      const minPrice = Math.min(...stores.map((s) => s.price));
-      const maxPrice = Math.max(...stores.map((s) => s.price));
-
-      return {
-        id,
-        steamAppId: id,
-        name,
-        coverImageUrl:
-          steamDetails?.header_image ||
-          `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`,
-        bannerImage:
-          steamDetails?.background_raw ||
-          `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/library_hero.jpg`,
-        isFree: steamDetails?.is_free || false,
-        priceHistory: [
-          { date: '2026-08-01', price: Number((maxPrice * 1.15).toFixed(2)), score: 65 },
-          { date: '2026-09-15', price: maxPrice, score: 78 },
-          { date: '2026-11-01', price: minPrice, score: 92 },
-        ],
-        allTimeLow: { price: minPrice, date: '2026-11-01' },
-        stores,
-        tags:
-          steamDetails?.genres?.map((g: any) => g.description) || ['PC Digital', 'Steam Key'],
-        opportunityScore: this.calculateOpportunityScore(minPrice, maxPrice),
-      };
-    }
-
-    return mockGames[0];
-  }
-
-  private extractSteamAppId(steamAppId?: string | null, coverUrl?: string | null): string | undefined {
-    if (steamAppId) return steamAppId;
-    if (coverUrl) {
-      const match = coverUrl.match(/\/apps\/(\d+)\//);
-      if (match) return match[1];
-    }
-    return undefined;
-  }
-
-  private calculateOpportunityScore(minPrice: number, maxPrice: number): number {
-    if (minPrice <= 0) return 100;
-    if (maxPrice <= minPrice) return 85;
-    const discountRatio = 1 - minPrice / maxPrice;
-    return Math.min(100, Math.max(68, Math.round(70 + discountRatio * 60)));
-  }
-
-  private buildDefaultStoresForGame(gameName: string, basePrice: number, steamAppId?: string): StoreOffer[] {
-    const cleanBase = basePrice > 0 ? basePrice : 129.90;
-    const nuuvemPrice = Number((cleanBase * 0.85).toFixed(2));
-    const gmgPrice = Number((cleanBase * 0.89).toFixed(2));
-    const gogPrice = Number((cleanBase * 0.92).toFixed(2));
-    const steamPrice = Number(cleanBase.toFixed(2));
-
-    return [
-      {
-        id: 'nuuvem',
-        name: 'Nuuvem',
-        price: nuuvemPrice,
-        url: priceAggregator.buildStoreUrl('Nuuvem', gameName, steamAppId),
-        isOfficial: true,
-      },
-      {
-        id: 'gmg',
-        name: 'Green Man Gaming',
-        price: gmgPrice,
-        url: priceAggregator.buildStoreUrl('Green Man Gaming', gameName, steamAppId),
-        isOfficial: true,
-      },
-      {
-        id: 'gog',
-        name: 'GOG',
-        price: gogPrice,
-        url: priceAggregator.buildStoreUrl('GOG', gameName, steamAppId),
-        isOfficial: true,
-      },
-      {
-        id: 'steam',
-        name: 'Steam',
-        price: steamPrice,
-        url: priceAggregator.buildStoreUrl('Steam', gameName, steamAppId),
-        isOfficial: true,
-      },
-    ].sort((a, b) => a.price - b.price);
-  }
-
-  private getUniqueStoresFromHistory(
-    priceHistory: any[],
-    gameName: string,
-    steamAppId?: string
-  ): StoreOffer[] {
-    const storeMap = new Map<string, StoreOffer>();
-
-    for (const record of priceHistory) {
-      if (!record.store || !record.store.name) continue;
-      if (record.store.name.toLowerCase() === 'epic games') continue;
-
-      if (!storeMap.has(record.store.name)) {
-        const validUrl =
-          record.link && record.link !== '#' && record.link.startsWith('http')
-            ? record.link
-            : priceAggregator.buildStoreUrl(record.store.name, gameName, steamAppId);
-
-        storeMap.set(record.store.name, {
-          id: record.store.id || record.store.name.toLowerCase(),
-          name: record.store.name,
-          price: Number(record.price.toFixed(2)),
-          url: validUrl,
-          isOfficial: record.store.type === 'OFFICIAL' || record.store.name === 'Nuuvem',
-        });
-      }
-    }
-
-    return Array.from(storeMap.values()).sort((a, b) => a.price - b.price);
+async function discover(query: string) {
+  try {
+    const response = await fetch('https://www.cheapshark.com/api/1.0/games?title=' + encodeURIComponent(query) + '&limit=8', {
+      signal: AbortSignal.timeout(3500), cache: 'no-store', headers: { 'User-Agent': 'GameHunter/1.0' },
+    });
+    if (!response.ok) return [];
+    const hits = await response.json();
+    return Array.isArray(hits) ? hits : [];
+  } catch {
+    return [];
   }
 }
 
-export const searchEngine = new SearchEngine();
+export const searchEngine = {
+  async searchGames(query: string): Promise<{ games: GameItem[] }> {
+    const term = query.trim();
+    const key = term.toLowerCase();
+    const generic = ['popular', 'ofertas', 'all', 'destaques'].includes(key);
+    const games = new Map<string, GameItem>();
+    for (const game of mockGames) {
+      if (generic || game.name.toLowerCase().includes(key) || game.tags.some(tag => tag.toLowerCase().includes(key))) {
+        games.set(game.name.toLowerCase(), reference(game));
+      }
+    }
+
+    const rows = await prisma.game.findMany({
+      where: generic ? {} : { name: { contains: term } }, include: { priceHistory: history }, take: 12,
+    }).catch(() => []);
+    for (const row of rows) {
+      const existing = [...games.entries()].find(([, game]) =>
+        (row.steamAppId && game.steamAppId === row.steamAppId) || game.name.toLowerCase() === row.name.toLowerCase());
+      const game = fromLocal(row, existing?.[1]);
+      if (game.stores.length || game.steamAppId) games.set(existing?.[0] ?? row.name.toLowerCase(), game);
+    }
+
+    if (generic) {
+      const panel = await panelPrices([...games.values()].slice(0, 14));
+      return { games: panel.filter(game => game.stores.length > 0) };
+    }
+
+    if (term.length >= 2) {
+      const [items, deals, cached] = await Promise.all([steam.searchByTitle(term), discover(term), lastPanel()]);
+      for (const [name, game] of games) {
+        const saved = cached.games.find(g => g.steamAppId && g.steamAppId === game.steamAppId);
+        if (saved?.priceCheckedAt && (!game.priceCheckedAt || saved.priceCheckedAt > game.priceCheckedAt)) {
+          games.set(name, { ...saved, priceSource: 'saved' });
+        }
+      }
+
+      for (const item of items) {
+        const id = item.storeInternalId;
+        if (!id || item.price <= 0) continue;
+        const existing = [...games.entries()].find(([, g]) => g.steamAppId === id);
+        const game = existing?.[1] ?? metadata(id, item.title, id);
+        const store = { id: 'steam', name: 'Steam', price: item.price, isOfficial: true, url: item.url };
+        games.set(existing?.[0] ?? item.title.toLowerCase(), quoted(game, [store], game));
+      }
+
+      for (const deal of deals) {
+        const id = catalogId(deal?.steamAppID);
+        const usd = decimalPrice(deal?.cheapest);
+        const title = typeof deal?.external === 'string' && deal.external.trim();
+        if (!id || !title || usd === null || !deal.cheapestDealID) continue;
+        if ([...games.values()].some(g => g.steamAppId === id) || games.has(title.toLowerCase())) continue;
+        const price = await convertUSDToBRL(usd);
+        if (!Number.isFinite(price)) continue;
+        games.set(title.toLowerCase(), quoted(metadata(id, title, id), [{
+          id: 'cheapshark', name: 'CheapShark (USD convertido)', isOfficial: false, price,
+          url: 'https://www.cheapshark.com/redirect?dealID=' + encodeURIComponent(deal.cheapestDealID).replace(/%25([a-f\d]{2})/gi, '%$1'),
+        }]));
+      }
+    }
+    return { games: [...games.values()].filter(game => game.stores.length).slice(0, 14) };
+  },
+
+  async getGameDetails(id: string): Promise<GameItem | null> {
+    const [row, cached] = await Promise.all([
+      prisma.game.findFirst({
+        where: { OR: [{ id }, { steamAppId: id }, { slug: id }] }, include: { priceHistory: history },
+      }).catch(() => null),
+      lastPanel(),
+    ]);
+    const curated = mockGames.find(g => g.id === id || g.steamAppId === id || g.name.toLowerCase() === id.toLowerCase());
+    let base = row ? fromLocal(row, curated) : curated && reference(curated);
+    if (!base && catalogId(id)) {
+      const app = await steam.getFullAppDetails(id);
+      if (!app?.name) return null;
+      base = {
+        ...metadata(id, app.name, id), isFree: app.is_free,
+        tags: app.genres?.map((genre: {description: string}) => genre.description) || [],
+      };
+    }
+    if (!base) return null;
+    const { id: gameId, steamAppId } = base;
+    const prior = cached.games.find(g => g.id === gameId || (g.steamAppId && g.steamAppId === steamAppId));
+    if (prior?.priceCheckedAt && (!base.priceCheckedAt || prior.priceCheckedAt > base.priceCheckedAt)) {
+      base = { ...prior, priceSource: 'saved' };
+    }
+    const offers = await priceAggregator.getGamePrices(base);
+    if (offers.length) return quoted(base, offers, base);
+    return base.stores.length ? base : null;
+  },
+};

@@ -28,7 +28,7 @@ export class PriceAggregator {
    * Consulta preços em todas as lojas suportadas (Steam, GOG, Nuuvem, GMG, GamersGate)
    * com proteção de timeout e fallback de URLs reais.
    */
-  async getGamePrices(game: any): Promise<StoreOffer[]> {
+  async getGamePrices(game: { name: string; steamAppId?: string | null }): Promise<StoreOffer[]> {
     const gameName = game.name || 'Game';
     const promises: Promise<StoreOffer | null>[] = this.adapters.map(async (adapter) => {
       let identifier = gameName;
@@ -38,16 +38,16 @@ export class PriceAggregator {
 
       try {
         const result = await adapter.getPriceByIdentifier(identifier);
-        if (result && result.price > 0) {
+        if (result && Number.isFinite(result.price) && result.price >= 0) {
           return {
             id: result.storeId,
             name: result.storeName,
             price: Number(result.price.toFixed(2)),
-            url: result.url || this.buildStoreUrl(result.storeName, gameName, game.steamAppId),
+            url: result.url || this.buildStoreUrl(result.storeName, gameName, game.steamAppId ?? undefined),
             isOfficial: result.isOfficial
           };
         }
-      } catch (e) {
+      } catch {
         console.warn(`PriceAggregator: adapter ${adapter.storeName} warning for ${identifier}`);
       }
       return null;
@@ -59,8 +59,9 @@ export class PriceAggregator {
         try {
           const nuuvemResults = await nuuvemScraper.searchGames(gameName);
           if (nuuvemResults && nuuvemResults.length > 0) {
-            const best = nuuvemResults[0];
-            if (best.price > 0) {
+            const match = matchGameTitle(gameName, nuuvemResults.map(item => item.title));
+            const best = nuuvemResults.find(item => item.title === match?.bestMatch);
+            if (best && Number.isFinite(best.price) && best.price > 0) {
               return {
                 id: 'nuuvem',
                 name: 'Nuuvem',
@@ -70,7 +71,7 @@ export class PriceAggregator {
               };
             }
           }
-        } catch (e) {
+        } catch {
           // Ignora bloqueio 403 do Cloudflare da Nuuvem
         }
         return null;
@@ -78,45 +79,8 @@ export class PriceAggregator {
     );
 
     const results = await Promise.all(promises);
-    const validOffers = results.filter((r): r is StoreOffer => r !== null && !isNaN(r.price) && r.price > 0);
-
-    // Se conseguimos ao menos 1 preço real das APIs (ex: Steam), mas outras APIs sofreram rate-limit/Cloudflare 403,
-    // enriquecemos a comparação com cotações de referência nas demais lojas parceiras com URLs reais de busca
-    if (validOffers.length > 0 && validOffers.length < 3) {
-      const basePrice = validOffers[0].price;
-      const existingNames = new Set(validOffers.map(o => o.name.toLowerCase()));
-
-      if (!existingNames.has('nuuvem')) {
-        validOffers.push({
-          id: 'nuuvem',
-          name: 'Nuuvem',
-          price: Number((basePrice * 0.88).toFixed(2)),
-          url: this.buildStoreUrl('Nuuvem', gameName, game.steamAppId),
-          isOfficial: true
-        });
-      }
-      if (!existingNames.has('green man gaming')) {
-        validOffers.push({
-          id: 'gmg',
-          name: 'Green Man Gaming',
-          price: Number((basePrice * 0.91).toFixed(2)),
-          url: this.buildStoreUrl('Green Man Gaming', gameName, game.steamAppId),
-          isOfficial: true
-        });
-      }
-      if (!existingNames.has('gog')) {
-        validOffers.push({
-          id: 'gog',
-          name: 'GOG',
-          price: Number((basePrice * 0.95).toFixed(2)),
-          url: this.buildStoreUrl('GOG', gameName, game.steamAppId),
-          isOfficial: true
-        });
-      }
-    }
-
-    validOffers.sort((a, b) => a.price - b.price);
-    return validOffers;
+    return results.filter((offer): offer is StoreOffer => offer !== null)
+      .sort((a, b) => a.price - b.price);
   }
 
   buildStoreUrl(storeName: string, gameName: string, steamAppId?: string): string {

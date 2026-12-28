@@ -5,9 +5,21 @@ import { catalogId, decimalPrice } from '../validation';
 
 const endpoint = 'https://www.cheapshark.com/api/1.0/games?';
 const options: RequestInit = {
-  headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+  headers: { 'User-Agent': 'GameHunter/1.0' },
   cache: 'no-store',
 };
+
+// GMG e GamersGate usam a mesma pesquisa e os mesmos detalhes.
+const pending = new Map<string, Promise<unknown>>();
+function lookup(url: string) {
+  const current = pending.get(url);
+  if (current) return current;
+  const request = fetch(url, { ...options, signal: AbortSignal.timeout(3500) })
+    .then(response => response.ok ? response.json() : null)
+    .finally(() => pending.delete(url));
+  pending.set(url, request);
+  return request;
+}
 
 function redirectUrl(code: string): string {
   // A API pode entregar o código com escapes percentuais. Preserve um único nível.
@@ -45,9 +57,7 @@ export abstract class CheapSharkAdapter implements StoreAdapter {
     const query = identifier.trim();
     if (!query) return null;
     try {
-      const search = await fetch(endpoint + 'title=' + encodeURIComponent(query) + '&limit=3', options);
-      if (!search.ok) return null;
-      const hits = await search.json();
+      const hits = await lookup(endpoint + 'title=' + encodeURIComponent(query) + '&limit=3');
       if (!Array.isArray(hits)) return null;
 
       const games = hits.filter(hit => catalogId(hit?.gameID) && typeof hit.external === 'string');
@@ -56,9 +66,7 @@ export abstract class CheapSharkAdapter implements StoreAdapter {
       const gameId = catalogId(games.find(hit => hit.external === match.bestMatch)?.gameID);
       if (!gameId) return null;
 
-      const details = await fetch(endpoint + 'id=' + gameId, options);
-      if (!details.ok) return null;
-      const data = await details.json();
+      const data = await lookup(endpoint + 'id=' + gameId) as { deals?: Deal[] } | null;
       if (!Array.isArray(data?.deals)) return null;
       const offer = bestDeal(data.deals, this.providerId);
       if (!offer) return null;

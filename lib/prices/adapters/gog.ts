@@ -31,7 +31,7 @@ export class GogAdapter implements StoreAdapter {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3500);
     try {
-      const res = await fetch('https://catalog.gog.com/v1/catalog?' + parameters + '&country=BR&currency=BRL', {
+      const res = await fetch('https://catalog.gog.com/v1/catalog?' + parameters + '&countryCode=BR&currencyCode=BRL&locale=en-US', {
         signal: controller.signal,
         headers: byTitle ? { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } : undefined,
       });
@@ -49,7 +49,7 @@ export class GogAdapter implements StoreAdapter {
 
   async searchByTitle(title: string): Promise<StoreSearchResult[]> {
     const query = title.trim();
-    return query ? this.products('query=' + encodeURIComponent(query) + '&limit=5', true) : [];
+    return query ? this.products('query=like%3A' + encodeURIComponent(query) + '&limit=5', true) : [];
   }
 
   async getPriceByIdentifier(identifier: string): Promise<StorePriceResult | null> {

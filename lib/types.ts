@@ -8,6 +8,7 @@ export interface Store {
   id: string;
   name: string;
   price: number;
+  regularPrice?: number;
   url: string;
   isOfficial: boolean;
 }
@@ -19,6 +20,8 @@ export interface GameItem {
   coverImageUrl: string;
   bannerImage?: string;
   isFree?: boolean;
+  priceSource?: 'live' | 'saved' | 'reference';
+  priceCheckedAt?: string;
   priceHistory: PriceHistory[];
   allTimeLow: {
     price: number;
