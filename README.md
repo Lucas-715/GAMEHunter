@@ -30,6 +30,8 @@ A abertura revela a marca **Green Skull Headset** (`public/logo.png`) uma vez po
 
 ## Qualidade de software e testes automatizados
 
+A [revisão do PR #2](docs/qa/execucoes/2026-12-28-revisao/README.md) mostra a correção do perfil em quatro larguras e os seis itens do PR encerrados pelo SonarCloud. A [verificação das APIs](docs/qa/execucoes/2026-12-28-revisao/apis.md) compara os dez preços do painel com os da Steam e documenta os limites da medição.
+
 A [primeira análise oficial do SonarCloud](docs/qa/execucoes/2026-12-28-sonarcloud/README.md) registrou 77 apontamentos na `master` em `28dd70c`. Consulte o [painel atual](https://sonarcloud.io/summary/overall?id=Lucas-715_GAMEHunter&branch=master) para acompanhar novas revisões.
 
 A [avaliação de qualidade, pagamentos e alertas](docs/qa/execucoes/2026-12-28-sonar/README.md) reúne os testes com Resend simulado e as capturas das três etapas do SonarJS local.

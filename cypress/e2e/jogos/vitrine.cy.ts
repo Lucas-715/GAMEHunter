@@ -120,23 +120,31 @@ describe("Reprodução e navegação móvel", () => {
   });
 
   it("EXP-08 avança sozinho, pausa por comando e conserva a seleção na grade", () => {
+    // aria-live muda no render. O efeito instala ou cancela o timer após o render.
+    // Deixe o navegador concluir a pintura antes de avançar apenas os timers simulados.
+    function avancar(ms: number) {
+      cy.window().then(win => new Cypress.Promise<void>(resolve => {
+        win.requestAnimationFrame(() => win.requestAnimationFrame(() => resolve()));
+      }));
+      cy.tick(ms);
+    }
     cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
     cy.visit("/", { onBeforeLoad(win) { win.sessionStorage.setItem("gh_splash_shown", "1"); } });
     cy.get("h1").should("have.text", "Aventura 1");
     cy.get(vitrine + ' [aria-live="off"]').should("exist");
-    cy.tick(6500);
+    avancar(6500);
     cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 2");
     cy.get('[data-play], button[title="Virar capa"], button[aria-label$="carrossel"]').should("not.exist");
     cy.get(palco + ' button[aria-current="true"]').should("have.attr", "tabindex", "0").focus();
     cy.get(vitrine + ' [aria-live="polite"]').should("exist");
-    cy.tick(7000);
+    avancar(7000);
     cy.get("h1").should("have.text", "Aventura 2");
     cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.get(vitrine + ' [aria-live="off"]').should("exist");
-    cy.tick(6500);
+    avancar(6500);
     cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 3");
     cy.get('button[aria-label="Grade"]').click({ scrollBehavior: false });
-    cy.tick(7000);
+    avancar(7000);
     cy.get("h1").should("have.text", "Aventura 3");
   });
 

@@ -1,0 +1,118 @@
+{
+    "branch":  "experiment/impeccable",
+    "base":  "master",
+    "sha":  "dfef5e9b843e906782c3cb023b30d39c24a3bbcc",
+    "date":  "2026-12-28T18:17:22+0000",
+    "status":  {
+                   "qualityGateStatus":  "ERROR",
+                   "bugs":  0,
+                   "vulnerabilities":  2,
+                   "codeSmells":  4
+               },
+    "gate":  {
+                 "status":  "ERROR",
+                 "conditions":  [
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_reliability_rating",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "1",
+                                        "actualValue":  "1"
+                                    },
+                                    {
+                                        "status":  "ERROR",
+                                        "metricKey":  "new_security_rating",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "1",
+                                        "actualValue":  "2"
+                                    },
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_maintainability_rating",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "1",
+                                        "actualValue":  "1"
+                                    },
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_duplicated_lines_density",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "3",
+                                        "actualValue":  "0.4"
+                                    },
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_security_hotspots_reviewed",
+                                        "comparator":  "LT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "100",
+                                        "actualValue":  "100.0"
+                                    }
+                                ],
+                 "periods":  [
+
+                             ],
+                 "ignoredConditions":  false
+             },
+    "total":  6,
+    "issues":  [
+                   {
+                       "key":  "AaK9337aUfvcyUP9kr2U",
+                       "rule":  "typescript:S6853",
+                       "component":  "Lucas-715_GAMEHunter:components/ProfileModal.tsx",
+                       "line":  360,
+                       "message":  "A form label must have accessible text.",
+                       "severity":  "MAJOR",
+                       "type":  "CODE_SMELL"
+                   },
+                   {
+                       "key":  "AaK9337aUfvcyUP9kr2V",
+                       "rule":  "typescript:S6853",
+                       "component":  "Lucas-715_GAMEHunter:components/ProfileModal.tsx",
+                       "line":  373,
+                       "message":  "A form label must have accessible text.",
+                       "severity":  "MAJOR",
+                       "type":  "CODE_SMELL"
+                   },
+                   {
+                       "key":  "AaK9338XUfvcyUP9kr2X",
+                       "rule":  "typescript:S6853",
+                       "component":  "Lucas-715_GAMEHunter:components/SteamImportModal.tsx",
+                       "line":  215,
+                       "message":  "A form label must have accessible text.",
+                       "severity":  "MAJOR",
+                       "type":  "CODE_SMELL"
+                   },
+                   {
+                       "key":  "AaK9338nUfvcyUP9kr2Z",
+                       "rule":  "javascript:S4036",
+                       "component":  "Lucas-715_GAMEHunter:docs/qa/execucoes/2026-12-28-sonar/analise-local.mjs",
+                       "line":  36,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "severity":  "MINOR",
+                       "type":  "VULNERABILITY"
+                   },
+                   {
+                       "key":  "AaK9338nUfvcyUP9kr2Y",
+                       "rule":  "javascript:S4036",
+                       "component":  "Lucas-715_GAMEHunter:docs/qa/execucoes/2026-12-28-sonar/analise-local.mjs",
+                       "line":  18,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "severity":  "MINOR",
+                       "type":  "VULNERABILITY"
+                   },
+                   {
+                       "key":  "AaK9338MUfvcyUP9kr2W",
+                       "rule":  "typescript:S6845",
+                       "component":  "Lucas-715_GAMEHunter:components/GameShelf.tsx",
+                       "line":  172,
+                       "message":  "`tabIndex` should only be declared on interactive elements.",
+                       "severity":  "MAJOR",
+                       "type":  "CODE_SMELL"
+                   }
+               ]
+}

@@ -59,7 +59,7 @@ Também substituímos áreas clicáveis por controles nativos, removemos o foco 
 - [130 cenários no Chrome](depois/regressao.json) em 13 arquivos e [34 testes no Node.js](depois/unitarios.tap) aprovados. Sem falhas ou casos ignorados. Os dois testes do painel externo ficam separados dessa soma.
 - Compilação do Next.js, tipos do Cypress e ESLint dos arquivos alterados aprovados.
 - [SonarJS local](depois/sonarjs-local.json) registrou 27 ocorrências em 101 arquivos. São 18 condicionais aninhadas e nove funções complexas. O perfil local não cobre todas as regras da análise automática.
-- A revisão das correções pelo SonarCloud ainda depende de uma nova análise. A lista pública da master permanece como referência. Nenhum item foi marcado manualmente como resolvido.
+- Atualização posterior [no PR #2](../2026-12-28-revisao/README.md). O SonarCloud confirmou seis itens corrigidos no código novo. A lista da master permanece como referência. Nenhum item foi marcado manualmente como resolvido.
 
 ### Reprodução
 

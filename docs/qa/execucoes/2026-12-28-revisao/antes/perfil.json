@@ -1,0 +1,50 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-28T18:13:56.640Z",
+  "endedAt": "2026-12-28T18:14:18.340Z",
+  "durationMs": 21700,
+  "passed": 0,
+  "failed": 6,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/e2e/conta/perfil.cy.ts",
+      "title": "Perfil do Caçador / PERFIL-1366 mantém a identidade sem sobreposição e devolve o foco",
+      "state": "failed",
+      "durationMs": 4821
+    },
+    {
+      "spec": "cypress/e2e/conta/perfil.cy.ts",
+      "title": "Perfil do Caçador / PERFIL-768 mantém a identidade sem sobreposição e devolve o foco",
+      "state": "failed",
+      "durationMs": 3442
+    },
+    {
+      "spec": "cypress/e2e/conta/perfil.cy.ts",
+      "title": "Perfil do Caçador / PERFIL-390 mantém a identidade sem sobreposição e devolve o foco",
+      "state": "failed",
+      "durationMs": 3486
+    },
+    {
+      "spec": "cypress/e2e/conta/perfil.cy.ts",
+      "title": "Perfil do Caçador / PERFIL-320 mantém a identidade sem sobreposição e devolve o foco",
+      "state": "failed",
+      "durationMs": 3259
+    },
+    {
+      "spec": "cypress/e2e/conta/perfil.cy.ts",
+      "title": "Perfil do Caçador / PERFIL-LONGO quebra nome e e-mail sem encobrir o menu em 320 px",
+      "state": "failed",
+      "durationMs": 3155
+    },
+    {
+      "spec": "cypress/e2e/conta/perfil.cy.ts",
+      "title": "Perfil do Caçador / PERFIL-ABAS atualiza os resumos das preferências de demonstração",
+      "state": "failed",
+      "durationMs": 3256
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Testes do GameHunter com Cypress
 
+A [revisão do PR #2](execucoes/2026-12-28-revisao/README.md) reúne o antes e depois do perfil, as medidas da sobreposição, o resultado do Quality Gate e a [amostra de preços e tempos de resposta](execucoes/2026-12-28-revisao/apis.md). O [mapa dos 77 apontamentos](execucoes/2026-12-28-revisao/rastreabilidade.md) separa a análise da master das seis correções confirmadas no PR.
+
 O [primeiro relatório oficial do SonarCloud](execucoes/2026-12-28-sonarcloud/README.md) inclui as notas da `master`, dois prints do painel e [todos os 77 apontamentos](execucoes/2026-12-28-sonarcloud/antes/apontamentos.md) com regra e linha de origem. A [primeira rodada de correções](execucoes/2026-12-28-sonarcloud/README.md#primeiro-lote-de-correções--1608f58) inclui as quatro falhas iniciais de acessibilidade e a regressão com 130 cenários do Cypress e 34 testes do Node.js aprovados.
 
 A [avaliação de pagamentos, alertas e qualidade](execucoes/2026-12-28-sonar/README.md) de 28/12 registra 126 cenários no Chrome e 34 testes no Node.js, todos aprovados. Inclui 17 capturas do SonarJS local, quatro imagens dos fluxos antes e depois e seis capturas da [análise local da versão do GitHub](execucoes/2026-12-28-sonar/README.md#versão-disponível-no-github).

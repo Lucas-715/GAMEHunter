@@ -1,0 +1,202 @@
+{
+  "checks": [
+    {
+      "service": "Painel local",
+      "host": "127.0.0.1:3100",
+      "at": "2026-12-28T18:12:59.308Z",
+      "status": 200,
+      "limits": {},
+      "sample": [
+        {
+          "name": "Elden Ring",
+          "appId": "1245620",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.928Z",
+          "steamBRL": 178.42
+        },
+        {
+          "name": "Cyberpunk 2077",
+          "appId": "1091500",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 59.97
+        },
+        {
+          "name": "Baldur's Gate 3",
+          "appId": "1086940",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 129.99
+        },
+        {
+          "name": "Red Dead Redemption 2",
+          "appId": "1174180",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 74.97
+        },
+        {
+          "name": "The Witcher 3: Wild Hunt",
+          "appId": "292030",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 63.99
+        },
+        {
+          "name": "Black Myth: Wukong",
+          "appId": "2358720",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 160.99
+        },
+        {
+          "name": "Resident Evil 4",
+          "appId": "2050650",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 42.25
+        },
+        {
+          "name": "God of War",
+          "appId": "1593500",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 79.96
+        },
+        {
+          "name": "Hollow Knight",
+          "appId": "367520",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 23.49
+        },
+        {
+          "name": "HELLDIVERS 2",
+          "appId": "553850",
+          "source": "live",
+          "checked": "2026-12-28T16:27:37.934Z",
+          "steamBRL": 149.62
+        }
+      ],
+      "ms": 160
+    },
+    {
+      "service": "Steam · lote",
+      "host": "store.steampowered.com",
+      "at": "2026-12-28T18:12:59.473Z",
+      "status": 200,
+      "limits": {},
+      "sample": [
+        {
+          "appId": "1245620",
+          "steamBRL": 178.42
+        },
+        {
+          "appId": "1091500",
+          "steamBRL": 59.97
+        },
+        {
+          "appId": "1086940",
+          "steamBRL": 129.99
+        },
+        {
+          "appId": "1174180",
+          "steamBRL": 74.97
+        },
+        {
+          "appId": "292030",
+          "steamBRL": 63.99
+        },
+        {
+          "appId": "2358720",
+          "steamBRL": 160.99
+        },
+        {
+          "appId": "2050650",
+          "steamBRL": 42.25
+        },
+        {
+          "appId": "1593500",
+          "steamBRL": 79.96
+        },
+        {
+          "appId": "367520",
+          "steamBRL": 23.49
+        },
+        {
+          "appId": "553850",
+          "steamBRL": 149.62
+        }
+      ],
+      "ms": 657
+    },
+    {
+      "service": "Steam · busca",
+      "host": "store.steampowered.com",
+      "at": "2026-12-28T18:13:00.130Z",
+      "status": 200,
+      "limits": {},
+      "sample": {
+        "results": 5
+      },
+      "ms": 237
+    },
+    {
+      "service": "GOG",
+      "host": "catalog.gog.com",
+      "at": "2026-12-28T18:13:00.367Z",
+      "status": 200,
+      "limits": {},
+      "sample": {
+        "results": 5
+      },
+      "ms": 453
+    },
+    {
+      "service": "CheapShark · busca",
+      "host": "www.cheapshark.com",
+      "at": "2026-12-28T18:13:00.820Z",
+      "status": 200,
+      "limits": {},
+      "sample": {
+        "results": 3
+      },
+      "ms": 3421
+    },
+    {
+      "service": "CheapShark · lojas",
+      "host": "www.cheapshark.com",
+      "at": "2026-12-28T18:13:04.241Z",
+      "status": 200,
+      "limits": {},
+      "sample": {
+        "offers": 2,
+        "gmg": false,
+        "gamersgate": false
+      },
+      "ms": 304
+    },
+    {
+      "service": "AwesomeAPI",
+      "host": "economia.awesomeapi.com.br",
+      "at": "2026-12-28T18:13:04.545Z",
+      "status": 200,
+      "limits": {},
+      "sample": {
+        "hasRate": true
+      },
+      "ms": 176
+    },
+    {
+      "service": "Nuuvem · HTML",
+      "host": "www.nuuvem.com",
+      "at": "2026-12-28T18:13:04.721Z",
+      "status": 200,
+      "limits": {},
+      "sample": {
+        "titlePresent": true
+      },
+      "ms": 749
+    }
+  ]
+}

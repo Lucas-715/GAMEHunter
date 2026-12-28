@@ -51,3 +51,6 @@ next-env.d.ts
 
 # SonarScanner
 .scannerwork/
+
+# Rascunhos de publicação locais
+/material-linkedin/

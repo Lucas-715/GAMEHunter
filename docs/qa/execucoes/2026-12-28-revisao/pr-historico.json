@@ -1,0 +1,44 @@
+[
+    {
+        "key":  "AaK9337aUfvcyUP9kr2U",
+        "rule":  "typescript:S6853",
+        "status":  "CLOSED",
+        "issueStatus":  "FIXED",
+        "resolution":  "FIXED"
+    },
+    {
+        "key":  "AaK9337aUfvcyUP9kr2V",
+        "rule":  "typescript:S6853",
+        "status":  "CLOSED",
+        "issueStatus":  "FIXED",
+        "resolution":  "FIXED"
+    },
+    {
+        "key":  "AaK9338XUfvcyUP9kr2X",
+        "rule":  "typescript:S6853",
+        "status":  "CLOSED",
+        "issueStatus":  "FIXED",
+        "resolution":  "FIXED"
+    },
+    {
+        "key":  "AaK9338nUfvcyUP9kr2Z",
+        "rule":  "javascript:S4036",
+        "status":  "CLOSED",
+        "issueStatus":  "FIXED",
+        "resolution":  "FIXED"
+    },
+    {
+        "key":  "AaK9338nUfvcyUP9kr2Y",
+        "rule":  "javascript:S4036",
+        "status":  "CLOSED",
+        "issueStatus":  "FIXED",
+        "resolution":  "FIXED"
+    },
+    {
+        "key":  "AaK9338MUfvcyUP9kr2W",
+        "rule":  "typescript:S6845",
+        "status":  "CLOSED",
+        "issueStatus":  "FIXED",
+        "resolution":  "FIXED"
+    }
+]

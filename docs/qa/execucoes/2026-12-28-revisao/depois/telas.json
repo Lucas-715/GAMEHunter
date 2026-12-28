@@ -1,0 +1,98 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-28T18:31:06.546Z",
+  "endedAt": "2026-12-28T18:31:20.029Z",
+  "durationMs": 13483,
+  "passed": 14,
+  "failed": 0,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / inicio em 390",
+      "state": "passed",
+      "durationMs": 2237
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / lista em 390",
+      "state": "passed",
+      "durationMs": 835
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / jogo em 390",
+      "state": "passed",
+      "durationMs": 2988
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / alertas em 390",
+      "state": "passed",
+      "durationMs": 278
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / sobre em 390",
+      "state": "passed",
+      "durationMs": 300
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / contato em 390",
+      "state": "passed",
+      "durationMs": 314
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / privacidade em 390",
+      "state": "passed",
+      "durationMs": 238
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / inicio em 1366",
+      "state": "passed",
+      "durationMs": 670
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / lista em 1366",
+      "state": "passed",
+      "durationMs": 572
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / jogo em 1366",
+      "state": "passed",
+      "durationMs": 3325
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / alertas em 1366",
+      "state": "passed",
+      "durationMs": 427
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / sobre em 1366",
+      "state": "passed",
+      "durationMs": 356
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / contato em 1366",
+      "state": "passed",
+      "durationMs": 551
+    },
+    {
+      "spec": "docs/qa/execucoes/2026-12-28-revisao/telas.cy.js",
+      "title": "Revisão de telas / privacidade em 1366",
+      "state": "passed",
+      "durationMs": 295
+    }
+  ]
+}
