@@ -1,0 +1,1494 @@
+{
+  "project": "Lucas-715_GAMEHunter",
+  "branch": "master",
+  "revision": "28dd70cddd49b9e01d97bc9645732c443288590f",
+  "analysis": "06add0c9-5fa1-4179-aa81-207a2f50c57e",
+  "date": "2026-12-28T17:41:10+0000",
+  "metrics": {
+    "reliability_rating": "3.0",
+    "duplicated_lines_density": "1.9",
+    "code_smells": "61",
+    "security_rating": "3.0",
+    "violations": "77",
+    "security_hotspots_reviewed": "100.0",
+    "security_hotspots": "0",
+    "sqale_index": "245",
+    "sqale_rating": "1.0",
+    "bugs": "9",
+    "ncloc": "10100",
+    "vulnerabilities": "7"
+  },
+  "gate": {
+    "status": "NONE",
+    "conditions": [],
+    "periods": []
+  },
+  "hotspots": [],
+  "issues": [
+    {
+      "key": "AaK9vjVz8F3M-064r1nt",
+      "type": "VULNERABILITY",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S2068",
+      "file": "app/api/alerts/route.ts",
+      "line": 14,
+      "message": "Review this potentially hard-coded password.",
+      "effort": "30min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVx8F3M-064r1ns",
+      "type": "VULNERABILITY",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S2068",
+      "file": "app/api/wishlist/route.ts",
+      "line": 14,
+      "message": "Review this potentially hard-coded password.",
+      "effort": "30min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oV",
+      "type": "VULNERABILITY",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S2245",
+      "file": "components/CartModal.tsx",
+      "line": 54,
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oW",
+      "type": "VULNERABILITY",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S2245",
+      "file": "components/CartModal.tsx",
+      "line": 132,
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWV8F3M-064r1op",
+      "type": "VULNERABILITY",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S2245",
+      "file": "prisma/seed.ts",
+      "line": 119,
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWV8F3M-064r1oq",
+      "type": "VULNERABILITY",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S2245",
+      "file": "prisma/seed.ts",
+      "line": 138,
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV38F3M-064r1nx",
+      "type": "VULNERABILITY",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S5148",
+      "file": "app/page.tsx",
+      "line": 282,
+      "message": "Make sure not using \"noopener\" is safe here.",
+      "effort": "1min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWW8F3M-064r1os",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "javascript:S9383",
+      "file": "scratch/cheapshark.js",
+      "line": 16,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV68F3M-064r1nz",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "app/game/[id]/page.tsx",
+      "line": 43,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV38F3M-064r1nv",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "app/page.tsx",
+      "line": 130,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV38F3M-064r1nw",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "app/page.tsx",
+      "line": 192,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV58F3M-064r1ny",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "app/wishlist/page.tsx",
+      "line": 68,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oX",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "components/CartModal.tsx",
+      "line": 165,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oY",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "components/CartModal.tsx",
+      "line": 171,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV_8F3M-064r1n3",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "components/GamificationWidget.tsx",
+      "line": 241,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWU8F3M-064r1oo",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9383",
+      "file": "scripts/test-dashboard.ts",
+      "line": 21,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWA8F3M-064r1n6",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/AuthModal.tsx",
+      "line": 77,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWA8F3M-064r1n7",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/AuthModal.tsx",
+      "line": 78,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oZ",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/CartModal.tsx",
+      "line": 180,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV_8F3M-064r1n4",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/GamificationWidget.tsx",
+      "line": 264,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV_8F3M-064r1n5",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/GamificationWidget.tsx",
+      "line": 388,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWK8F3M-064r1oU",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/Navbar.tsx",
+      "line": 56,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oN",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/NewAlertModal.tsx",
+      "line": 176,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oQ",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/NewAlertModal.tsx",
+      "line": 252,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWG8F3M-064r1oK",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/NotificationModal.tsx",
+      "line": 27,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1n8",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/ProfileModal.tsx",
+      "line": 108,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1oA",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/ProfileModal.tsx",
+      "line": 229,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWF8F3M-064r1oJ",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/SavingsModal.tsx",
+      "line": 51,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWR8F3M-064r1on",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/SearchResultsView.tsx",
+      "line": 192,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWQ8F3M-064r1oi",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/SteamImportModal.tsx",
+      "line": 113,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWQ8F3M-064r1om",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6848",
+      "file": "components/SteamImportModal.tsx",
+      "line": 221,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV78F3M-064r1n0",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "app/contact/page.tsx",
+      "line": 108,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV78F3M-064r1n1",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "app/contact/page.tsx",
+      "line": 119,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV78F3M-064r1n2",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "app/contact/page.tsx",
+      "line": 130,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oa",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/CartModal.tsx",
+      "line": 350,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1ob",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/CartModal.tsx",
+      "line": 365,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oc",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/CartModal.tsx",
+      "line": 426,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1od",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/CartModal.tsx",
+      "line": 439,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1oe",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/CartModal.tsx",
+      "line": 451,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1of",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/CartModal.tsx",
+      "line": 463,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWO8F3M-064r1og",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/CartModal.tsx",
+      "line": 472,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oR",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/NewAlertModal.tsx",
+      "line": 310,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oT",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/NewAlertModal.tsx",
+      "line": 364,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1n9",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 131,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1n-",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 143,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1n_",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 154,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1oB",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 310,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1oC",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 323,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1oD",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 352,
+      "message": "A form label must have accessible text.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1oE",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 365,
+      "message": "A form label must have accessible text.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWC8F3M-064r1oF",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/ProfileModal.tsx",
+      "line": 378,
+      "message": "A form label must have accessible text.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWQ8F3M-064r1oj",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/SteamImportModal.tsx",
+      "line": 146,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWQ8F3M-064r1ol",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S6853",
+      "file": "components/SteamImportModal.tsx",
+      "line": 160,
+      "message": "A form label must be associated with a control.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjV08F3M-064r1nu",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "app/api/admin/sync-catalog/route.ts",
+      "line": 37,
+      "message": "Prefer `Number.parseInt` over `parseInt`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oL",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "components/NewAlertModal.tsx",
+      "line": 105,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oM",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "components/NewAlertModal.tsx",
+      "line": 106,
+      "message": "Prefer `Number.isNaN` over `isNaN`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oO",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "components/NewAlertModal.tsx",
+      "line": 218,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWQ8F3M-064r1oh",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "components/SteamImportModal.tsx",
+      "line": 80,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWE8F3M-064r1oG",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 106,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWE8F3M-064r1oH",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 107,
+      "message": "Prefer `Number.isNaN` over `isNaN`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVw8F3M-064r1np",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/currency.ts",
+      "line": 15,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVw8F3M-064r1nq",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/currency.ts",
+      "line": 16,
+      "message": "Prefer `Number.isNaN` over `isNaN`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVw8F3M-064r1nr",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/currency.ts",
+      "line": 36,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVr8F3M-064r1ni",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/prices/adapters/gamersgate.ts",
+      "line": 37,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVr8F3M-064r1nj",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/prices/adapters/gamersgate.ts",
+      "line": 38,
+      "message": "Prefer `Number.isNaN` over `isNaN`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVr8F3M-064r1nk",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/prices/adapters/gog.ts",
+      "line": 29,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVs8F3M-064r1nl",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/prices/adapters/gog.ts",
+      "line": 73,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjUr8F3M-064r1ng",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/prices/adapters/greenmangaming.ts",
+      "line": 38,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjUr8F3M-064r1nh",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/prices/adapters/greenmangaming.ts",
+      "line": 39,
+      "message": "Prefer `Number.isNaN` over `isNaN`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVt8F3M-064r1nm",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/prices/price-aggregator.ts",
+      "line": 81,
+      "message": "Prefer `Number.isNaN` over `isNaN`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVu8F3M-064r1nn",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/scrapers/nuuvem.ts",
+      "line": 52,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjVu8F3M-064r1no",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "lib/scrapers/nuuvem.ts",
+      "line": 54,
+      "message": "Prefer `Number.isNaN` over `isNaN`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWV8F3M-064r1or",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MINOR",
+      "rule": "typescript:S7773",
+      "file": "prisma/seed.ts",
+      "line": 143,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oP",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9379",
+      "file": "components/NewAlertModal.tsx",
+      "line": 232,
+      "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWJ8F3M-064r1oS",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9379",
+      "file": "components/NewAlertModal.tsx",
+      "line": 324,
+      "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWQ8F3M-064r1ok",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9379",
+      "file": "components/SteamImportModal.tsx",
+      "line": 155,
+      "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    },
+    {
+      "key": "AaK9vjWE8F3M-064r1oI",
+      "type": "CODE_SMELL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "severity": "MAJOR",
+      "rule": "typescript:S9379",
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 273,
+      "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+      "effort": "5min",
+      "issueStatus": "OPEN"
+    }
+  ]
+}
