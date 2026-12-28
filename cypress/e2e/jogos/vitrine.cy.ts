@@ -1,0 +1,147 @@
+import painel from "../../fixtures/painel.json";
+
+const vitrine = 'section[aria-label="Vitrine de jogos"]';
+const palco = '[role="group"][aria-label^="Capas"]';
+const pedidos = 'nav button[title="Minhas Keys Compradas"]';
+const jogos = Array.from({ length: 11 }, (_, i) => ({
+  ...painel.games[0],
+  id: "teste-" + i,
+  name: "Aventura " + (i + 1),
+  allTimeLow: { price: 20, date: "2026-01-01" },
+}));
+
+function semCorte(seletor: string) {
+  cy.get<HTMLElement>(seletor).should(elements => {
+    for (const el of elements.toArray()) {
+      expect(el.scrollWidth, el.tagName).to.be.at.most(el.clientWidth + 1);
+    }
+  });
+}
+
+describe("Vitrine interativa e pedidos", () => {
+  beforeEach(() => {
+    cy.intercept("GET", "/api/games/dashboard", { body: { ...painel, games: jogos } });
+    cy.visit("/");
+    cy.get("main h1").should("have.text", "Aventura 1");
+  });
+
+  it("EXP-01 separa o mínimo histórico do preço cobrado", () => {
+    cy.contains(vitrine + " p", "Mínimo histórico R$ 20,00");
+    cy.contains(vitrine + " strong", "R$ 80,00").should("be.visible");
+    cy.contains("button", "Comprar Key").click();
+    cy.contains("dialog span", /^Total$/).siblings().should("have.text", "R$ 80,00");
+  });
+
+  it("EXP-02 organiza as capas, atravessa a última página e seleciona pela grade", () => {
+    cy.contains("button", "Fileira").click().should("have.attr", "aria-pressed", "true");
+    cy.get(vitrine).should("have.attr", "data-mode", "row");
+    cy.contains("button", "Grade").click();
+    cy.get(palco).find("button").should("have.length", 10);
+    cy.get('[aria-label="Jogo anterior"]').click();
+    cy.get(palco).find("button").should("have.length", 1).click();
+    cy.get(vitrine).should("have.attr", "data-mode", "fan");
+    cy.get("h1").should("have.text", "Aventura 11");
+    cy.get('[aria-label="Próximo jogo"]').click();
+    cy.get("h1").should("have.text", "Aventura 1");
+  });
+
+  it("EXP-03 navega pelo teclado, vira a capa e volta com Escape", () => {
+    cy.get(palco).focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    cy.get("h1").should("have.text", "Aventura 2");
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.contains("button", /^Ver capa$/).should("be.visible");
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.contains("button", /^Virar capa$/).should("be.visible");
+  });
+
+  it("EXP-04 arrasta na horizontal e preserva a rolagem vertical", () => {
+    cy.viewport(390, 844);
+    const pointer = { eventConstructor: "PointerEvent", pointerId: 1, button: 0, isPrimary: true };
+    cy.get(palco).trigger("pointerdown", 180, 120, pointer)
+      .trigger("pointermove", 160, 200, pointer).trigger("pointerup", 160, 200, pointer);
+    cy.get("h1").should("have.text", "Aventura 1");
+    cy.get(palco).trigger("pointerdown", 230, 130, pointer)
+      .trigger("pointermove", 120, 130, pointer).trigger("pointerup", 120, 130, pointer);
+    cy.get("h1").should("have.text", "Aventura 2");
+  });
+
+  it("EXP-05 consulta e copia uma chave fictícia em 320 px e volta a ocultá-la", () => {
+    cy.viewport(320, 680);
+    semCorte("html, nav, main table");
+    cy.window().then(win => {
+      const item = {
+        ...jogos[0], gameId: "1", price: 80, platform: "GOG DRM-Free Key",
+        name: "Aventura nas montanhas e nos vales do norte", activationKey: "DEMO-TEST-0000-1111",
+      };
+      win.localStorage.setItem("gamehunter_orders", JSON.stringify([{
+        orderId: "GH-102030", date: "27 dez. 2026, 15h10", totalPaid: 160, paymentMethod: "CARD",
+        items: [item, { ...item, gameId: "2", platform: "Chave Steam Oficial", name: "Aventura 2", activationKey: "DEMO-TEST-0000-2222" }],
+      }]));
+      cy.stub(win.navigator.clipboard, "writeText").as("copiar").resolves();
+    });
+    cy.get(pedidos).click();
+    cy.contains("dialog h3", "Pedido #GH-102030").should("be.visible");
+    cy.contains("dialog a", "Ativar na GOG").should("have.attr", "href", "https://www.gog.com/redeem");
+    cy.contains("dialog a", "Ativar na Steam").should("have.attr", "href", "https://store.steampowered.com/account/registerkey");
+    semCorte("dialog, dialog article, dialog section, dialog code");
+    cy.get("dialog button, dialog a").each(el => {
+      expect(el.outerHeight()).to.be.at.least(44);
+      expect(el.outerWidth()).to.be.at.least(44);
+    });
+    cy.screenshot("pedidos-320", { capture: "viewport", overwrite: true });
+    cy.contains("button", "Revelar Key").click();
+    cy.contains("button", "Copiar").click();
+    cy.contains("dialog button", "Copiada").should("be.visible");
+    cy.get("@copiar").should("have.been.calledOnceWith", "DEMO-TEST-0000-1111");
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get("dialog").should("not.exist");
+    cy.get(pedidos).click();
+    cy.get("dialog").should("not.contain.text", "DEMO-TEST");
+  });
+
+  it("EXP-06 mantém carrinho e pagamento acessíveis em 360 px", () => {
+    cy.viewport(360, 740);
+    cy.contains("button", "Comprar Key").click();
+    semCorte("dialog, dialog form, dialog input");
+    cy.contains("button", "Avançar para Pagamento").click();
+    cy.contains("button", "Cartão de Crédito").click();
+    semCorte("dialog, dialog form, dialog select");
+    cy.get("#order-email").should("be.visible");
+    cy.get('button[aria-label="Fechar"]').click();
+    cy.get("dialog").should("not.exist");
+  });
+});
+
+describe("Vitrine com o catálogo integrado", () => {
+  it("EXP-07 mostra jogos do painel em três formatos sem ultrapassar a tela", () => {
+    cy.viewport(1440, 960);
+    cy.visit("/");
+    cy.get(vitrine + " h1").should("not.be.empty");
+    const conferir = (nome: string) => {
+      cy.scrollTo("top");
+      semCorte("html, nav");
+      cy.get(palco + " button").filter('[aria-current="true"]').should("be.visible");
+      if (Cypress.expose("relatorio")) {
+        cy.get(vitrine).should(section => {
+          const imagens = section.find("img").toArray() as HTMLImageElement[];
+          expect(imagens.every(img => img.complete)).to.equal(true);
+        });
+        cy.get(palco).then(stage => Promise.all(
+          stage[0].getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => null))
+        ));
+        cy.screenshot(nome, { capture: "viewport", overwrite: true });
+      }
+    };
+    conferir("leque-desktop");
+    cy.contains("button", "Fileira").click();
+    conferir("fileira-desktop");
+    cy.contains("button", "Grade").click();
+    conferir("grade-desktop");
+    cy.viewport(390, 844);
+    cy.contains("button", "Leque").click();
+    conferir("leque-mobile");
+    cy.contains("button", "Virar capa").click();
+    conferir("verso-mobile");
+  });
+});

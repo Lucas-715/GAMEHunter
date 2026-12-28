@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { Search, Bell, Grid, Heart, ShoppingCart, Key, User } from 'lucide-react';
+import styles from './Shop.module.css';
 import { Logo } from './Logo';
 import { useSession } from 'next-auth/react';
 
@@ -49,12 +50,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 transition-all duration-300">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <nav className={styles.nav} aria-label="Navegação principal">
+      <div className={styles.navBar}>
         
-        {/* Logo GameHunter com duas espadas e controle */}
-        <div 
-          className="flex items-center gap-2 cursor-pointer group shrink-0"
+        <button type="button" className={styles.brand}
           onClick={() => {
             setSearchTerm('');
             onNavigate('dashboard');
@@ -65,16 +64,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="text-xl font-black tracking-tight text-foreground hidden sm:block">
             Game<span className="text-primary">Hunter</span>
           </span>
-        </div>
+        </button>
 
         {/* Barra de Busca com atalho */}
-        <div className="flex-1 max-w-xl px-2 relative">
+        <div className={styles.search}>
           <div className="relative group">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={18} />
             <input 
               id="global-search-input"
               type="text"
-              placeholder="Buscar jogos na loja (ex: Elden Ring, Cyberpunk, GTA)..."
+              aria-label="Buscar jogos" placeholder="Buscar jogos"
               value={searchTerm}
               onChange={handleInputChange}
               className="w-full bg-secondary/50 border border-border rounded-full pl-10 pr-16 py-2 text-sm focus:outline-none focus:border-primary/60 focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all text-foreground placeholder:text-muted-foreground"
@@ -87,9 +86,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Navegação e Ações */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className={styles.menu}>
           
-          <button 
+          <button data-link="store"
             onClick={() => {
               setSearchTerm('');
               onNavigate('dashboard');
@@ -104,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button 
             onClick={() => onNavigate('wishlist')}
             className={`p-2 sm:px-3 sm:py-2 rounded-lg flex items-center gap-1.5 transition-all font-medium text-xs ${currentView === 'wishlist' ? 'text-primary bg-primary/10 border border-primary/20' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'}`}
-            title="Meus Alertas de Preço"
+            data-link="alerts" title="Meus Alertas de Preço"
           >
             <Heart size={17} />
             <span className="hidden lg:block">Alertas</span>
@@ -114,10 +113,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button 
               onClick={onOpenLibrary}
               className="p-2 sm:px-3 sm:py-2 rounded-lg flex items-center gap-1.5 transition-all font-medium text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-              title="Minhas Keys Compradas"
+              title="Minhas Keys Compradas" aria-label="Pedidos e Minhas Keys"
             >
               <Key size={17} />
-              <span className="hidden xl:block">Minhas Keys</span>
+              <span className={styles.orders}>Pedidos</span>
             </button>
           )}
 

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { DashboardView } from '@/components/DashboardView';
 import { SearchResultsView } from '@/components/SearchResultsView';
@@ -20,6 +20,68 @@ import { CartModal, CartItem } from '@/components/CartModal';
 import { mockFreeGames, mockNotifications } from '@/lib/gamesData';
 import { GameItem, WishlistAlert } from '@/lib/types';
 
+const cartKey = 'gamehunter_cart';
+const cartEvent = 'gamehunter:cart';
+
+function subscribeToCart(update: () => void) {
+  window.addEventListener('storage', update);
+  window.addEventListener(cartEvent, update);
+  return () => {
+    window.removeEventListener('storage', update);
+    window.removeEventListener(cartEvent, update);
+  };
+}
+
+function saveCart(items: CartItem[]) {
+  localStorage.setItem(cartKey, JSON.stringify(items));
+  window.dispatchEvent(new Event(cartEvent));
+}
+
+function useCart(): CartItem[] {
+  const saved = useSyncExternalStore(subscribeToCart, () => localStorage.getItem(cartKey), () => null);
+  return useMemo(() => {
+    try {
+      const items = JSON.parse(saved ?? '[]');
+      return Array.isArray(items) ? items : [];
+    } catch {
+      return [];
+    }
+  }, [saved]);
+}
+
+async function loadAlerts(): Promise<WishlistAlert[]> {
+  try {
+    const res = await fetch('/api/alerts');
+    let apiAlerts: WishlistAlert[] = [];
+    if (res.ok) {
+      const data = await res.json();
+      apiAlerts = (data.alerts || []).map((alert: any) => {
+        const latestPrice = alert.game?.priceHistory?.[0]?.price || 0;
+        const storeName = alert.game?.priceHistory?.[0]?.store?.name || 'Várias Lojas';
+
+        return {
+          id: alert.id,
+          gameId: alert.gameId,
+          gameName: alert.game?.name || 'Desconhecido',
+          targetPrice: alert.conditionValue,
+          currentPrice: latestPrice,
+          store: storeName,
+          image: alert.game?.coverImageUrl || '',
+          active: alert.status === 'ACTIVE'
+        };
+      });
+    }
+
+    const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
+    const combined = [...apiAlerts, ...local];
+    const unique = Array.from(new Map(combined.map(item => [item.id, item])).values()) as WishlistAlert[];
+    return unique;
+  } catch {
+    const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
+    return local;
+  }
+}
+
 export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard', 'search', 'game-detail', 'wishlist'
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,7 +95,7 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Cart & Store State
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartInitialTab, setCartInitialTab] = useState<'cart' | 'checkout' | 'library'>('cart');
 
@@ -47,23 +109,6 @@ export default function Home() {
   // Notifications State
   const [notifications, setNotifications] = useState(mockNotifications);
   const [debouncedQuery, setDebouncedQuery] = useState('');
-
-  // Carrega carrinho salvo do localStorage
-  useEffect(() => {
-    const savedCart = localStorage.getItem('gamehunter_cart');
-    if (savedCart) {
-      try {
-        setCart(JSON.parse(savedCart));
-      } catch {
-        setCart([]);
-      }
-    }
-  }, []);
-
-  const saveCart = (newCart: CartItem[]) => {
-    setCart(newCart);
-    localStorage.setItem('gamehunter_cart', JSON.stringify(newCart));
-  };
 
   const handleAddToCart = (game: GameItem, storeName?: string, customPrice?: number) => {
     const bestStore = game.stores?.[0];
@@ -130,43 +175,13 @@ export default function Home() {
     fetchDashboard();
   }, []);
 
-  // Fetch Alerts Data
-  const fetchAlerts = useCallback(async () => {
-    try {
-      const res = await fetch('/api/alerts');
-      let apiAlerts: WishlistAlert[] = [];
-      if (res.ok) {
-        const data = await res.json();
-        apiAlerts = (data.alerts || []).map((alert: any) => {
-          const latestPrice = alert.game?.priceHistory?.[0]?.price || 0;
-          const storeName = alert.game?.priceHistory?.[0]?.store?.name || 'Várias Lojas';
-          
-          return {
-            id: alert.id,
-            gameId: alert.gameId,
-            gameName: alert.game?.name || 'Desconhecido',
-            targetPrice: alert.conditionValue,
-            currentPrice: latestPrice,
-            store: storeName,
-            image: alert.game?.coverImageUrl || '',
-            active: alert.status === 'ACTIVE'
-          };
-        });
-      }
-
-      const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-      const combined = [...apiAlerts, ...local];
-      const unique = Array.from(new Map(combined.map(item => [item.id, item])).values()) as WishlistAlert[];
-      setUserAlerts(unique);
-    } catch (err) {
-      const local = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-      setUserAlerts(local);
-    }
-  }, []);
+  const fetchAlerts = useCallback(() => loadAlerts().then(setUserAlerts), []);
 
   useEffect(() => {
-    fetchAlerts();
-  }, [fetchAlerts]);
+    let active = true;
+    loadAlerts().then(alerts => { if (active) setUserAlerts(alerts); });
+    return () => { active = false; };
+  }, []);
 
   // Debounce the search query
   useEffect(() => {
@@ -238,7 +253,7 @@ export default function Home() {
   const unreadNotificationsCount = notifications.filter(n => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-transparent text-foreground flex flex-col font-sans selection:bg-primary/30">
+    <div className="min-h-screen overflow-x-clip bg-transparent text-foreground flex flex-col font-sans selection:bg-primary/30">
       
       <Navbar 
         currentView={currentView}
@@ -261,7 +276,7 @@ export default function Home() {
         }}
       />
 
-      <main className="flex-1 container mx-auto px-4 py-8 max-w-7xl">
+      <main className={`flex-1 w-full mx-auto px-4 max-w-7xl ${currentView === 'dashboard' ? '' : 'py-8'}`}>
         {currentView === 'dashboard' && (
           <DashboardView 
             games={dashboardGames}
@@ -315,12 +330,10 @@ export default function Home() {
         )}
       </main>
 
-      <Footer />
-
-      {/* Botão Flutuante de Economia */}
+      {/* Economia fica no fluxo da página, sem cobrir controles. */}
       <button 
         onClick={() => setIsSavingsOpen(true)}
-        className="fixed bottom-6 right-6 z-40 bg-card border border-primary/40 text-foreground px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 hover:border-primary hover:bg-primary/10 transition-all group backdrop-blur-md"
+        className="mx-auto mb-6 flex min-h-11 items-center gap-2 text-foreground hover:text-primary"
         title="Ver métricas de economia acumulada"
       >
         <div className="p-1.5 bg-primary/20 text-primary rounded-full group-hover:scale-110 transition-transform">
@@ -328,6 +341,8 @@ export default function Home() {
         </div>
         <span className="text-xs font-bold font-mono">Economia</span>
       </button>
+
+      <Footer />
 
       {/* Modais */}
       <ProfileModal isOpen={isProfileOpen} onClose={() => setIsProfileOpen(false)} />

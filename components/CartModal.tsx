@@ -1,7 +1,7 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { X, ShoppingCart, Trash2, Tag, CheckCircle2, Copy, Check, CreditCard, QrCode, Key, ExternalLink, ShieldCheck, Sparkles, ArrowRight, PackageCheck } from 'lucide-react';
-import { GameItem } from '../lib/types';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, ShoppingCart, Trash2, Tag, Copy, Check, CreditCard, QrCode, Key, ExternalLink, ShieldCheck, Sparkles, ArrowRight, PackageCheck } from 'lucide-react';
+import styles from './CartModal.module.css';
 import { useSession } from 'next-auth/react';
 import { calculateCartTotals } from '../lib/checkout';
 
@@ -46,7 +46,7 @@ const VALID_COUPONS: Record<string, number> = {
   'GAMER': 10,
 };
 
-function generateActivationKey(seedStr: string): string {
+function generateActivationKey(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let result = '';
   for (let block = 0; block < 4; block++) {
@@ -59,18 +59,37 @@ function generateActivationKey(seedStr: string): string {
   return result;
 }
 
-export const CartModal: React.FC<CartModalProps> = ({
-  isOpen,
+type Coupon = { code: string; percent: number } | null;
+
+export function CartModal(props: CartModalProps) {
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon>(null);
+  return props.isOpen ? (
+    <OrderDialog {...props} appliedCoupon={appliedCoupon} setAppliedCoupon={setAppliedCoupon} />
+  ) : null;
+}
+
+function readOrders(): PurchasedOrder[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem('gamehunter_orders') ?? '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function OrderDialog({
+  appliedCoupon,
+  setAppliedCoupon,
   onClose,
   cart,
   onRemoveFromCart,
   onClearCart,
   initialTab = 'cart',
-}) => {
+}: CartModalProps & { appliedCoupon: Coupon; setAppliedCoupon: (coupon: Coupon) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<'cart' | 'checkout' | 'library'>(initialTab);
   const [couponInput, setCouponInput] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; percent: number } | null>(null);
   const [couponError, setCouponError] = useState('');
 
   // Checkout state
@@ -83,26 +102,22 @@ export const CartModal: React.FC<CartModalProps> = ({
   const [processing, setProcessing] = useState(false);
 
   // Orders / Library state
-  const [orders, setOrders] = useState<PurchasedOrder[]>([]);
+  const [orders, setOrders] = useState(readOrders);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [pixCopied, setPixCopied] = useState(false);
 
+  const [copyError, setCopyError] = useState(false);
   useEffect(() => {
-    if (isOpen) {
-      setActiveTab(initialTab);
-      const savedOrders = localStorage.getItem('gamehunter_orders');
-      if (savedOrders) {
-        try {
-          setOrders(JSON.parse(savedOrders));
-        } catch {
-          setOrders([]);
-        }
-      }
-    }
-  }, [isOpen, initialTab]);
-
-  if (!isOpen) return null;
+    const element = dialog.current!;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    element.showModal();
+    return () => {
+      element.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
 
   const { subtotal, couponDiscount, pixDiscount, finalTotal } = calculateCartTotals(
     cart,
@@ -126,7 +141,7 @@ export const CartModal: React.FC<CartModalProps> = ({
 
   const handleCompletePurchase = (e: React.FormEvent) => {
     e.preventDefault();
-    if (cart.length === 0) return;
+    if (processing || cart.length === 0) return;
 
     setProcessing(true);
     setTimeout(() => {
@@ -139,7 +154,7 @@ export const CartModal: React.FC<CartModalProps> = ({
           price: item.price,
           platform: item.platform || 'Steam Key Oficial',
           coverImageUrl: item.coverImageUrl,
-          activationKey: generateActivationKey(item.name),
+          activationKey: generateActivationKey(),
         })),
         totalPaid: finalTotal,
         paymentMethod,
@@ -163,68 +178,53 @@ export const CartModal: React.FC<CartModalProps> = ({
     }, 1000);
   };
 
-  const handleCopyKey = (key: string) => {
-    navigator.clipboard.writeText(key);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
-  };
-
-  const handleCopyPix = () => {
-    navigator.clipboard.writeText('00020126580014BR.GOV.BCB.PIX0136gamehunter-pagamentos-oficial-pix5204000053039865802BR');
-    setPixCopied(true);
-    setTimeout(() => setPixCopied(false), 2000);
+  const copy = async (value: string, kind: 'key' | 'pix') => {
+    setCopyError(false);
+    try {
+      await navigator.clipboard.writeText(value);
+      if (kind === 'pix') {
+        setPixCopied(true);
+        setTimeout(() => setPixCopied(false), 2000);
+      } else {
+        setCopiedKey(value);
+        setTimeout(() => setCopiedKey(null), 2000);
+      }
+    } catch {
+      setCopyError(true);
+    }
   };
 
   const totalKeysCount = orders.reduce((acc, o) => acc + o.items.length, 0);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-      
-      <div className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh] overflow-hidden">
-        
-        {/* Header com Navegação */}
-        <div className="flex items-center justify-between p-5 border-b border-border bg-card">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-xl text-primary">
-              {activeTab === 'library' ? <Key size={20} /> : <ShoppingCart size={20} />}
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-foreground">
-                {activeTab === 'cart' && 'Carrinho de Compras'}
-                {activeTab === 'checkout' && 'Checkout & Ativação Digital'}
-                {activeTab === 'library' && 'Minhas Keys & Biblioteca'}
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                {session?.user ? `Logado como ${session.user.name || session.user.email}` : ' Compra rápida disponível sem necessidade de login'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex bg-secondary/60 p-1 rounded-xl border border-border mr-2">
-              <button
-                onClick={() => setActiveTab('cart')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${activeTab === 'cart' || activeTab === 'checkout' ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Carrinho ({cart.length})
-              </button>
-              <button
-                onClick={() => setActiveTab('library')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${activeTab === 'library' ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Minhas Keys ({totalKeysCount})
-              </button>
-            </div>
-            <button onClick={onClose} className="p-1.5 rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors">
-              <X size={18} />
+    <dialog ref={dialog} aria-labelledby="order-title" className={styles.dialog}
+      onKeyDown={event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          if (!processing) onClose();
+        }
+      }}
+      onCancel={event => { event.preventDefault(); if (!processing) onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget && !processing) onClose(); }}>
+      <div className={styles.panel}>
+        <header className={styles.header}>
+          <h2 id="order-title">
+            {activeTab === 'cart' && 'Carrinho de Compras'}
+            {activeTab === 'checkout' && 'Checkout & Ativação Digital'}
+            {activeTab === 'library' && 'Minhas Keys & Biblioteca'}
+          </h2>
+          <button aria-label="Fechar" disabled={processing} onClick={onClose}><X size={21} /></button>
+          <div className={styles.tabs}>
+            <button disabled={processing} aria-pressed={activeTab !== 'library'} onClick={() => setActiveTab('cart')}>
+              Carrinho ({cart.length})
+            </button>
+            <button disabled={processing} aria-pressed={activeTab === 'library'} onClick={() => setActiveTab('library')}>
+              Minhas Keys ({totalKeysCount})
             </button>
           </div>
-        </div>
-
-        {/* Conteúdo Principal */}
-        <div className="p-6 flex-1 overflow-y-auto">
-          
+        </header>
+        {copyError && <p role="alert" className={styles.warning}>Não foi possível copiar. Verifique a permissão do navegador.</p>}
+        <div key={activeTab} className={styles.content}>
           {/* ABA 1: CARRINHO */}
           {activeTab === 'cart' && (
             <div className="space-y-6 animate-in fade-in">
@@ -248,14 +248,14 @@ export const CartModal: React.FC<CartModalProps> = ({
                 </div>
               ) : (
                 <>
-                  <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+                  <div className="space-y-3">
                     {cart.map((item) => (
-                      <div key={item.gameId} className="flex items-center justify-between p-3.5 rounded-xl bg-secondary/30 border border-border">
+                      <div key={item.gameId} className={styles.line}>
                         <div className="flex items-center gap-3.5 min-w-0">
                           <img src={item.coverImageUrl || '/placeholder.jpg'} alt={item.name} className="w-16 h-12 rounded-lg object-cover border border-border shrink-0" />
                           <div className="min-w-0">
-                            <h4 className="font-bold text-sm text-foreground truncate">{item.name}</h4>
-                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                            <h4 className="font-bold text-sm text-foreground">{item.name}</h4>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-0.5">
                               <span className="text-primary font-semibold flex items-center gap-1">
                                 <ShieldCheck size={12} /> {item.platform || 'Chave Steam Oficial'}
                               </span>
@@ -288,7 +288,7 @@ export const CartModal: React.FC<CartModalProps> = ({
                         <Tag size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                         <input
                           type="text"
-                          placeholder="Cupom de desconto (ex: HUNTER10 ou PRIMEIRACOMPRA)"
+                          aria-label="Cupom de desconto" placeholder="Cupom de desconto"
                           value={couponInput}
                           onChange={(e) => setCouponInput(e.target.value)}
                           className="w-full bg-background border border-border rounded-xl pl-9 pr-4 py-2 text-xs font-mono uppercase text-foreground focus:outline-none focus:border-primary"
@@ -334,7 +334,7 @@ export const CartModal: React.FC<CartModalProps> = ({
                     </button>
                     <button
                       onClick={() => setActiveTab('checkout')}
-                      className="flex-1 btn-primary py-3 px-6 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25"
+                      className="flex-1 btn-primary py-3 px-6 rounded-xl text-xs font-bold flex items-center justify-center gap-2"
                     >
                       Avançar para Pagamento <ArrowRight size={16} />
                     </button>
@@ -346,13 +346,14 @@ export const CartModal: React.FC<CartModalProps> = ({
 
           {/* ABA 2: CHECKOUT */}
           {activeTab === 'checkout' && (
-            <form onSubmit={handleCompletePurchase} className="space-y-5 animate-in fade-in">
+            <form onSubmit={handleCompletePurchase} className="space-y-5">
+              <p className="text-sm text-muted-foreground">Compra simulada. Use apenas dados fictícios.</p>
               {!session?.user && (
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+                  <label htmlFor="order-email" className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                     E-mail para recebimento da Chave (Modo Visitante)
                   </label>
-                  <input
+                  <input id="order-email"
                     type="email"
                     required
                     value={guestEmail}
@@ -367,7 +368,7 @@ export const CartModal: React.FC<CartModalProps> = ({
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
                   Forma de Pagamento
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('PIX')}
@@ -415,7 +416,7 @@ export const CartModal: React.FC<CartModalProps> = ({
                     </p>
                     <button
                       type="button"
-                      onClick={handleCopyPix}
+                      onClick={() => copy('00020126580014BR.GOV.BCB.PIX0136gamehunter-pagamentos-oficial-pix5204000053039865802BR', 'pix')}
                       className="btn-secondary py-1.5 px-3 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5"
                     >
                       {pixCopied ? <><Check size={13} className="text-success" /> Código PIX Copiado!</> : <><Copy size={13} /> Copiar Código PIX</>}
@@ -425,8 +426,8 @@ export const CartModal: React.FC<CartModalProps> = ({
               ) : (
                 <div className="space-y-3 p-4 rounded-xl bg-secondary/30 border border-border">
                   <div>
-                    <label className="block text-[11px] font-bold text-muted-foreground mb-1">Número do Cartão</label>
-                    <input
+                    <label htmlFor="order-card" className="block text-[11px] font-bold text-muted-foreground mb-1">Número do Cartão</label>
+                    <input id="order-card" inputMode="numeric"
                       type="text"
                       required
                       maxLength={19}
@@ -436,10 +437,10 @@ export const CartModal: React.FC<CartModalProps> = ({
                       className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus:border-primary"
                     />
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div className="col-span-1">
-                      <label className="block text-[11px] font-bold text-muted-foreground mb-1">Validade</label>
-                      <input
+                      <label htmlFor="order-expiry" className="block text-[11px] font-bold text-muted-foreground mb-1">Validade</label>
+                      <input id="order-expiry"
                         type="text"
                         required
                         maxLength={5}
@@ -450,8 +451,8 @@ export const CartModal: React.FC<CartModalProps> = ({
                       />
                     </div>
                     <div className="col-span-1">
-                      <label className="block text-[11px] font-bold text-muted-foreground mb-1">CVV</label>
-                      <input
+                      <label htmlFor="order-cvv" className="block text-[11px] font-bold text-muted-foreground mb-1">CVV</label>
+                      <input id="order-cvv" inputMode="numeric"
                         type="text"
                         required
                         maxLength={4}
@@ -461,9 +462,9 @@ export const CartModal: React.FC<CartModalProps> = ({
                         className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus:border-primary"
                       />
                     </div>
-                    <div className="col-span-1">
-                      <label className="block text-[11px] font-bold text-muted-foreground mb-1">Parcelas</label>
-                      <select className="w-full bg-background border border-border rounded-lg px-2 py-2 text-xs text-foreground focus:outline-none focus:border-primary">
+                    <div className="col-span-2 sm:col-span-1">
+                      <label htmlFor="order-payments" className="block text-[11px] font-bold text-muted-foreground mb-1">Parcelas</label>
+                      <select id="order-payments" className="w-full bg-background border border-border rounded-lg px-2 py-2 text-xs text-foreground focus:outline-none focus:border-primary">
                         <option>1x sem juros</option>
                         <option>2x sem juros</option>
                         <option>3x sem juros</option>
@@ -471,8 +472,8 @@ export const CartModal: React.FC<CartModalProps> = ({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-muted-foreground mb-1">Nome Impresso no Cartão</label>
-                    <input
+                    <label htmlFor="order-holder" className="block text-[11px] font-bold text-muted-foreground mb-1">Nome Impresso no Cartão</label>
+                    <input id="order-holder"
                       type="text"
                       required
                       value={cardName}
@@ -511,7 +512,7 @@ export const CartModal: React.FC<CartModalProps> = ({
               <div className="flex gap-3">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('cart')}
+                  disabled={processing} onClick={() => setActiveTab('cart')}
                   className="btn-secondary py-3 px-4 rounded-xl text-xs font-bold"
                 >
                   Voltar
@@ -519,7 +520,7 @@ export const CartModal: React.FC<CartModalProps> = ({
                 <button
                   type="submit"
                   disabled={processing}
-                  className="flex-1 btn-primary py-3 px-6 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25"
+                  className="flex-1 btn-primary py-3 px-6 rounded-xl text-xs font-bold flex items-center justify-center gap-2"
                 >
                   {processing ? 'Gerando Chaves Digitais...' : <><PackageCheck size={17} /> Confirmar e Liberar Keys</>}
                 </button>
@@ -536,84 +537,55 @@ export const CartModal: React.FC<CartModalProps> = ({
                     <Key size={32} />
                   </div>
                   <h3 className="text-lg font-bold text-foreground">Nenhuma chave adquirida ainda</h3>
-                  <p className="text-xs text-muted-foreground max-w-sm">
-                    Suas chaves de ativação (Steam / GOG / Nuuvem) aparecerão aqui imediatamente após a confirmação do pedido.
-                  </p>
+                  <p className="text-sm text-muted-foreground">Seus pedidos aparecerão neste navegador após a compra.</p>
+                  <button className="btn-primary px-4 rounded-lg" onClick={onClose}>Voltar à loja</button>
                 </div>
               ) : (
-                <div className="space-y-4 max-h-[420px] overflow-y-auto pr-1">
-                  {orders.map((order) => (
-                    <div key={order.orderId} className="p-4 rounded-2xl bg-secondary/25 border border-border space-y-3">
-                      <div className="flex items-center justify-between border-b border-border pb-2.5 text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-primary">Pedido #{order.orderId}</span>
-                          <span className="text-muted-foreground">• {order.date}</span>
-                        </div>
-                        <span className="px-2 py-0.5 bg-success/15 text-success rounded-full text-[10px] font-bold uppercase">
-                          Pago via {order.paymentMethod} (R$ {order.totalPaid.toFixed(2).replace('.', ',')})
-                        </span>
-                      </div>
-
-                      <div className="space-y-2.5">
-                        {order.items.map((item, idx) => {
-                          const isRevealed = revealedKeys[item.activationKey];
-                          const isCopied = copiedKey === item.activationKey;
-
-                          return (
-                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-card border border-border">
-                              <div className="flex items-center gap-3 min-w-0">
-                                <img src={item.coverImageUrl || '/placeholder.jpg'} alt={item.name} className="w-14 h-10 rounded object-cover border border-border shrink-0" />
-                                <div className="min-w-0">
-                                  <h4 className="font-bold text-xs text-foreground truncate">{item.name}</h4>
-                                  <span className="text-[10px] text-muted-foreground">{item.platform}</span>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center gap-2 shrink-0">
-                                <div className="px-3 py-1.5 rounded-lg bg-secondary border border-border font-mono text-xs font-bold tracking-wider text-primary">
-                                  {isRevealed ? item.activationKey : '••••-••••-••••-••••'}
-                                </div>
-                                {!isRevealed ? (
-                                  <button
-                                    onClick={() => setRevealedKeys(prev => ({ ...prev, [item.activationKey]: true }))}
-                                    className="btn-primary py-1.5 px-3 rounded-lg text-[11px] font-bold"
-                                  >
-                                    Revelar Key
-                                  </button>
-                                ) : (
-                                  <button
-                                    onClick={() => handleCopyKey(item.activationKey)}
-                                    className="btn-secondary py-1.5 px-3 rounded-lg text-[11px] font-bold flex items-center gap-1"
-                                    title="Copiar Chave"
-                                  >
-                                    {isCopied ? <><Check size={13} className="text-success" /> Copiada</> : <><Copy size={13} /> Copiar</>}
-                                  </button>
-                                )}
-                                <a
-                                  href="https://store.steampowered.com/account/registerkey"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="p-1.5 rounded-lg bg-secondary/60 hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
-                                  title="Ativar chave na Steam"
-                                >
-                                  <ExternalLink size={14} />
-                                </a>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                orders.map(order => (
+                  <article key={order.orderId} className={styles.order}>
+                    <header>
+                      <h3>Pedido #{order.orderId}</h3>
+                      <span>{order.date}</span>
+                      <strong>Pago via {order.paymentMethod === 'CARD' ? 'cartão' : 'PIX'} (R$ {order.totalPaid.toFixed(2).replace('.', ',')})</strong>
+                    </header>
+                    {order.items.map(item => {
+                      const key = item.activationKey;
+                      const revealed = revealedKeys[key];
+                      const gog = /gog/i.test(item.platform);
+                      return (
+                        <section key={item.gameId} className={styles.item}>
+                          <div className={styles.game}>
+                            <img src={item.coverImageUrl || '/placeholder.jpg'} alt="" />
+                            <div><h4>{item.name}</h4><span>{item.platform}</span></div>
+                          </div>
+                          <code aria-live="polite">{revealed ? key : '••••-••••-••••-••••'}</code>
+                          <div className={styles.tools}>
+                            {revealed ? (
+                              <button title="Copiar Chave" onClick={() => copy(key, 'key')}>
+                                {copiedKey === key ? <><Check size={16} /> Copiada</> : <><Copy size={16} /> Copiar</>}
+                              </button>
+                            ) : (
+                              <button onClick={() => setRevealedKeys(prev => ({ ...prev, [key]: true }))}>
+                                <Key size={16} /> Revelar Key
+                              </button>
+                            )}
+                            <a href={gog ? 'https://www.gog.com/redeem' : 'https://store.steampowered.com/account/registerkey'}
+                              target="_blank" rel="noopener noreferrer">
+                              Ativar na {gog ? 'GOG' : 'Steam'} <ExternalLink size={15} />
+                            </a>
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </article>
+                ))
               )}
             </div>
           )}
-
         </div>
       </div>
-    </div>
+    </dialog>
   );
-};
-export default CartModal;
+}
 
+export default CartModal;

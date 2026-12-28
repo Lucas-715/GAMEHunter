@@ -41,7 +41,7 @@ export default function InteractiveBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -376,7 +376,7 @@ export default function InteractiveBackground() {
       {/* Parallax Deep Universe Nebulae & Galaxy Clouds */}
       <div
         ref={nebulaLayerRef}
-        className="absolute -inset-16 transition-transform duration-100 ease-out"
+        className="absolute -inset-16 transition-transform duration-100 ease-out opacity-20 motion-reduce:hidden"
       >
         {/* Emerald Nebula Cloud */}
         <div className="absolute -top-28 left-1/4 h-[600px] w-[720px] rounded-full bg-emerald-500/20 blur-[140px] animate-pulse" />
@@ -405,7 +405,7 @@ export default function InteractiveBackground() {
       <div ref={mouseNebulaRef} className="absolute inset-0" />
 
       {/* 3D Starfield, Constellations & Shooting Stars Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-30" />
     </div>
   );
 }
