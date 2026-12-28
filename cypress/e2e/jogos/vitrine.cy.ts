@@ -46,9 +46,10 @@ describe("Vitrine interativa e pedidos", () => {
   });
 
   it("EXP-03 navega pelo teclado, vira a capa e volta com Escape", () => {
-    cy.get(palco).focus();
+    cy.get(palco + ' button[aria-current="true"]').should("have.attr", "tabindex", "0").focus();
     cy.press(Cypress.Keyboard.Keys.RIGHT);
     cy.get("h1").should("have.text", "Aventura 2");
+    cy.get(palco + ' button[aria-current="true"]').should("be.focused");
     cy.press(Cypress.Keyboard.Keys.ENTER);
     cy.get('#cover-prices').should("have.attr", "aria-hidden", "false");
     cy.press(Cypress.Keyboard.Keys.ESC);
@@ -126,7 +127,7 @@ describe("Reprodução e navegação móvel", () => {
     cy.tick(6500);
     cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 2");
     cy.get('[data-play], button[title="Virar capa"], button[aria-label$="carrossel"]').should("not.exist");
-    cy.get(palco).focus();
+    cy.get(palco + ' button[aria-current="true"]').should("have.attr", "tabindex", "0").focus();
     cy.get(vitrine + ' [aria-live="polite"]').should("exist");
     cy.tick(7000);
     cy.get("h1").should("have.text", "Aventura 2");

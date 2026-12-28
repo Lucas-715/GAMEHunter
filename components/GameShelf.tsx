@@ -169,16 +169,16 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
       </div>
 
       <div className={styles.gallery}>
-        <div ref={stage} role="group" tabIndex={0} aria-label="Capas. Use as setas para navegar, Enter para virar e espaço para pausar ou retomar."
+        <div ref={stage} role="group" aria-label="Capas. Use as setas para navegar, Enter para virar e espaço para pausar ou retomar."
           aria-keyshortcuts="ArrowLeft ArrowRight Enter Space Escape"
           className={styles.stage} data-mode={mode}
           onKeyDown={event => {
             if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
               event.preventDefault();
-              pick(index + (event.key === 'ArrowRight' ? 1 : -1));
-            } else if (event.key === 'Enter' && event.target === event.currentTarget && mode !== 'grid') {
-              setFlipped(!flipped);
-            } else if (event.key === ' ' && event.target === event.currentTarget && canPlay) {
+              const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
+              pick(next);
+              requestAnimationFrame(() => stage.current?.querySelector<HTMLButtonElement>('button[aria-current]')?.focus({ preventScroll: true }));
+            } else if (event.key === ' ' && canPlay) {
               event.preventDefault();
               if (!event.repeat) setPaused(value => !value);
             } else if (event.key === 'Escape') setFlipped(false);
@@ -204,12 +204,12 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
             } as CSSProperties;
             return <button key={item.id} type="button" style={style}
               aria-label={active && !grid ? (flipped ? 'Ver capa de ' : 'Virar capa de ') + item.name : item.name}
-              aria-current={active ? 'true' : undefined} tabIndex={grid ? 0 : -1}
+              aria-current={active ? 'true' : undefined} tabIndex={grid || active ? 0 : -1}
               aria-describedby={active && flipped ? "cover-prices" : undefined}
               className={styles.case} data-active={active}
               onClick={event => {
                 if (ignoreClick.current && event.detail > 0) return;
-                if (grid) { pick(i); setMode('fan'); stage.current?.focus({ preventScroll: true }); }
+                if (grid) { pick(i); setMode('fan'); event.currentTarget.focus({ preventScroll: true }); }
                 else if (active) setFlipped(!flipped);
                 else pick(i);
               }}>

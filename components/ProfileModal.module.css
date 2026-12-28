@@ -1,0 +1,60 @@
+.dialog {
+  width: min(30rem, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  background: var(--surface);
+  color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: #020608ce; }
+.sheet { padding: 0 24px 14px; }
+.sheet header { display: flex; align-items: center; gap: 10px; padding-block: 10px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.sheet h1 { font-size: 1rem; font-weight: 650; }
+.sheet button { min-height: 44px; }
+.sheet header button { display: grid; place-items: center; width: 44px; margin-left: auto; margin-right: -10px; color: var(--quiet); }
+.sheet button:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+.identity { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 16px; align-items: start; margin: 22px 0 14px; overflow-wrap: anywhere; }
+.identity > span { display: grid; place-items: center; width: 60px; aspect-ratio: 1; background: #18372e; color: var(--mint); font-size: 1.6rem; font-weight: 750; border-radius: 16px; }
+.identity h2 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -.025em; font-weight: 700; }
+.identity p, .note { font-size: .875rem; color: var(--quiet); line-height: 1.5; }
+.identity small { font-size: .8rem; color: var(--mint); font-weight: 600; }
+.menu { margin-top: 20px; border-top: 1px solid var(--rule); }
+.menu button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0,1fr) auto auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.menu svg:first-child, .menu button:hover, .sheet header button:hover { color: var(--mint); }
+.menu small, .menu svg:last-child { color: var(--quiet); font-size: .8rem; font-weight: 450; }
+@media (max-width: 480px) {
+  .sheet { padding: 0 16px 10px; }
+  .identity { gap: 12px; margin-top: 18px; }
+  .identity > span { width: 46px; font-size: 1.3rem; border-radius: 12px; }
+  .menu button { grid-template-columns: auto minmax(0,1fr) auto; padding-block: 12px; }
+  .menu small { grid-column: 2; }
+  .menu svg { grid-row: 1/3; }
+  .menu svg:last-child { grid-column: 3; }
+}
+
+.preference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding-block: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: .9rem;
+}
+.preference span { grid-column: 1; color: var(--quiet); font-size: .82rem; font-weight: 450; }
+.preference input { grid-column: 2; grid-row: 1/3; align-self: center; }

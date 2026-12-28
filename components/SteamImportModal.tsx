@@ -212,12 +212,13 @@ function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
                   const target = price * (1 - discountTarget / 100);
 
                   return (
-                    <label htmlFor={'steam-game-' + game.id}
+                    <label htmlFor={'steam-game-' + game.id} aria-label={game.name}
                       key={game.id}
                       className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-primary/5 border-primary/40' : 'bg-secondary/20 border-border opacity-60'}`}
                     >
                       <input id={'steam-game-' + game.id}
-                        type="checkbox" 
+                        type="checkbox"
+                        aria-describedby={'steam-price-' + game.id}
                         checked={isChecked} 
                         onChange={() => toggleSelect(game.id)}
                         className="rounded accent-primary w-4 h-4" 
@@ -225,7 +226,7 @@ function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
                       <img src={game.coverImageUrl || '/placeholder.jpg'} alt="" className="w-12 h-12 rounded object-cover" />
                       <span className="block flex-1 min-w-0">
                         <span className="block font-bold text-xs truncate text-foreground">{game.name}</span>
-                        <span className="block text-[11px] text-muted-foreground">
+                        <span id={'steam-price-' + game.id} className="block text-[11px] text-muted-foreground">
                           Atual: R$ {price.toFixed(2).replace('.', ',')} → <span className="text-primary font-semibold">Alerta em R$ {target.toFixed(2).replace('.', ',')}</span>
                         </span>
                       </span>

@@ -4,7 +4,7 @@
   font-variant-numeric: tabular-nums;
 }
 .list thead { position: absolute; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.list tbody tr { border-top: 1px solid var(--rule); cursor: pointer; }
+.list tbody tr { position: relative; border-top: 1px solid var(--rule); cursor: pointer; }
 .list td { padding: 16px 12px; vertical-align: middle; }
 .list td:first-child { width: 100%; padding-left: 0; }
 .list td:last-child { padding-right: 0; }
@@ -12,6 +12,7 @@
 .game img { width: clamp(136px,13vw,168px); aspect-ratio: 2.14; object-fit: cover; flex-shrink: 0; background: var(--surface); border-radius: 9px; }
 .game h3 { font-size: 1.06rem; letter-spacing: -.025em; line-height: 1.3; }
 .game h3 button { text-align: left; overflow-wrap: anywhere; min-height: 44px; margin-block: -7px; }
+.game h3 button::after { content: ""; position: absolute; inset: 0; }
 .game small, .price small, .price del { display: block; color: var(--quiet); font-size: .85rem; line-height: 1.45; font-weight: 450; }
 .game small { margin-top: 3px; overflow-wrap: anywhere; }
 .game small span { margin-left: 12px; }
@@ -22,7 +23,7 @@
 .discount span { color: var(--mint); background: #15342b; padding: 5px 9px; font-size: .88rem; font-weight: 700; border-radius: 6px; }
 .price { min-width: 138px; }
 .price strong { font-size: 1.1rem; letter-spacing: -.025em; }
-.actions button { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; justify-content: center; vertical-align: middle; color: var(--mint); border-radius: 9px; }
+.actions button { position: relative; z-index: 1; display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; justify-content: center; vertical-align: middle; color: var(--mint); border-radius: 9px; }
 .actions button:first-child { font-weight: 600; font-size: .9rem; gap: 8px; color: var(--paper); padding-inline: 16px; margin-right: 14px; }
 .actions button + button { background: #19272a; }
 .actions button:disabled { opacity: .4; cursor: default; }

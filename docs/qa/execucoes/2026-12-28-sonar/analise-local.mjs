@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import parser from '@typescript-eslint/parser';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 // Dependências de análise isoladas do bundle da aplicação.
@@ -15,7 +15,10 @@ if (!['antes', 'pagamento', 'depois', 'github'].includes(phase)) throw new Error
 const revision = phase === 'github' ? '28dd70cddd49b9e01d97bc9645732c443288590f' : null;
 const dir = resolve('cypress/screenshots/sonar-local', phase);
 mkdirSync(dir, { recursive: true });
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const gitPath = process.platform === 'win32' ? 'C:/Program Files/Git/cmd/git.exe' : '/usr/bin/git';
+if (!existsSync(gitPath)) throw new Error('Instale o Git no caminho de sistema esperado: ' + gitPath);
+const runGit = (...args) => execFileSync(gitPath, args, { encoding: 'utf8' });
+const git = (...args) => runGit(...args).trim();
 const tracked = revision
   ? git('ls-tree', '-r', '--name-only', revision).split('\n').filter(file =>
       /^(app|components|lib|tests|scripts|cypress\/(e2e|support)|prisma|scratch)\//.test(file)
@@ -33,7 +36,7 @@ const eslint = new ESLint({
 const results = [];
 if (revision) {
   for (const filePath of files) {
-    const source = execFileSync('git', ['show', revision + ':' + filePath], { encoding: 'utf8' });
+    const source = runGit('show', revision + ':' + filePath);
     results.push(...await eslint.lintText(source, { filePath }));
   }
 } else {

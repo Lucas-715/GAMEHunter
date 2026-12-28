@@ -28,13 +28,13 @@ export function GameList({ games, onSelectGame, onAddToCart }: {
         const min = game.allTimeLow?.price;
         const free = game.isFree || store?.price === 0;
         const label = game.priceSource === 'reference' ? 'Referência' : game.priceSource === 'saved' ? 'Última cotação' : store?.name;
-        return <tr key={game.id} onClick={() => onSelectGame(game.id)}>
+        return <tr key={game.id}>
           <td>
             <div className={styles.game}>
               <img loading="lazy" src={game.coverImageUrl || game.bannerImage || '/logo.png'} alt=""
                 onError={e => { e.currentTarget.src = '/logo.png'; }} />
               <div>
-                <h3><button onClick={e => { e.stopPropagation(); onSelectGame(game.id); }}>{game.name}</button></h3>
+                <h3><button onClick={() => onSelectGame(game.id)}>{game.name}</button></h3>
                 <small>{label}{game.tags?.[0] && <span>{game.tags[0]}</span>}</small>
               </div>
             </div>
@@ -47,12 +47,10 @@ export function GameList({ games, onSelectGame, onAddToCart }: {
               store && game.priceSource !== 'reference' && min != null && store.price > min && <small>Mín. {money(min)}</small>}
           </td>
           <td className={styles.actions}>
-            <button aria-label={'Comparar lojas de ' + game.name} onClick={e => {
-              e.stopPropagation(); onSelectGame(game.id);
-            }}>Ver lojas <ChevronRight size={16} /></button>
+            <button aria-label={'Comparar lojas de ' + game.name} onClick={() => onSelectGame(game.id)}>Ver lojas <ChevronRight size={16} /></button>
             {onAddToCart && <button disabled={!store || game.priceSource === 'reference' || free}
               title="Adicionar à simulação" aria-label={'Adicionar ' + game.name + ' ao carrinho'}
-              onClick={e => { e.stopPropagation(); onAddToCart(game); }}><ShoppingCart size={18} /></button>}
+              onClick={() => onAddToCart(game)}><ShoppingCart size={18} /></button>}
           </td>
         </tr>;
       })}
