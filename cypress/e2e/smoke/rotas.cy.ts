@@ -41,13 +41,13 @@ describe("Abertura, páginas públicas e ferramentas do visitante", () => {
 
   it("SITE-04 exercita o formulário demonstrativo de contato e o limpa", () => {
     cy.visit("/contact");
-    cy.get("form input").first().type("Hunter QA");
-    cy.get("form input").last().type("Interface de teste");
-    cy.get("form textarea").type("Teste local sem envio externo.");
-    cy.get("form button[type=submit]").click();
-    cy.contains("Mensagem Enviada!").should("be.visible");
-    cy.contains("button", "Enviar Outra Mensagem").click();
-    cy.get("form textarea").should("have.value", "");
+    cy.get("main form input").first().type("Hunter QA");
+    cy.get("main form input").last().type("Interface de teste");
+    cy.get("main form textarea").type("Teste local sem envio externo.");
+    cy.get("main form button[type=submit]").click();
+    cy.contains("Simulação concluída").should("be.visible");
+    cy.contains("button", "Simular outra mensagem").click();
+    cy.get("main form textarea").should("have.value", "");
   });
 
   it("SITE-05 vota, favorita, abre histórico e volta à loja no link direto", () => {
@@ -85,15 +85,16 @@ describe("Abertura, páginas públicas e ferramentas do visitante", () => {
 
   it("SITE-08 abre e fecha economia e percorre missões e recompensas", () => {
     cy.visit("/");
-    cy.get('[title="Ver métricas de economia acumulada"]').click();
+    cy.get('[title="Ver economia potencial"]').click();
     cy.contains("Relatório de Economia").should("be.visible");
+    cy.contains("Crie um alerta com preço alvo").should("be.visible");
     cy.contains("button", "Continuar Caçando").click();
     cy.get('[title^="Clique para abrir Missões"]').click();
-    cy.contains("Central do Rank de Caçador").should("be.visible");
-    cy.contains("button", "Missões (+XP)").click();
-    cy.contains("Complete as tarefas de monitoramento").should("be.visible");
-    cy.contains("button", "Recompensas VIP").click();
-    cy.contains("libera cupons exclusivos").should("be.visible");
+    cy.contains("Rank de Caçador").should("be.visible");
+    cy.contains("button", "Missões").click();
+    cy.contains("Encontre um jogo na busca").should("be.visible");
+    cy.contains("button", "Recompensas").click();
+    cy.contains("10% de desconto").should("be.visible");
   });
 
   it("SITE-09 cria e apaga alerta de visitante pelo detalhe e pela página de alertas", () => {

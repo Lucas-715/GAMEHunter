@@ -2,78 +2,55 @@
 import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { ShieldCheck, Zap, Bell, Database } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 
 export default function AboutPage() {
-  const router = useRouter();
 
   return (
     <div className="min-h-screen bg-transparent text-foreground flex flex-col font-sans selection:bg-primary/30">
-      <Navbar 
-        currentView="other"
-        onNavigate={(view) => {
-          if (view === 'dashboard') router.push('/');
-          if (view === 'wishlist') router.push('/wishlist');
-        }}
-        onSearch={(q) => {
-          if (q.trim()) router.push(`/?q=${encodeURIComponent(q)}`);
-        }}
-        onOpenNotifications={() => {}}
-        onOpenProfile={() => {}}
-        unreadNotifications={0}
-      />
-      <main className="flex-1 container mx-auto px-4 py-16 max-w-4xl space-y-10">
+      <Navbar currentView="other" />
+      <main className="flex-1 container mx-auto px-4 py-9 md:py-16 max-w-4xl space-y-10">
         <div>
-          <h1 className="text-4xl font-black tracking-tight mb-2">
-            Sobre o Game<span className="text-primary">Hunter</span>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-2">
+            Sobre o GameHunter
           </h1>
-          <p className="text-muted-foreground text-sm">
-            Engenharia de monitoramento de preços para quem joga no PC e quer comprar no melhor momento.
+          <p className="text-muted-foreground text-lg text-pretty">
+            Compare o preço de hoje com o histórico do jogo e escolha quando comprar.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="glass-panel p-6 rounded-2xl border border-border space-y-3">
-            <div className="p-3 bg-primary/10 rounded-xl text-primary w-fit">
-              <Zap size={22} />
-            </div>
-            <h3 className="font-bold text-base text-foreground">Score Hunter (0 a 100)</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              A partir da segunda cotação, comparamos o preço atual com o menor valor registrado pelo GameHunter. O score chega a 100 quando o preço iguala ou supera a melhor oferta observada.
+        <div className="divide-y divide-border border-y border-border">
+          <div className="grid gap-2 md:grid-cols-[15rem_1fr] md:gap-8 py-6">
+            <h2 className="font-bold text-lg text-foreground">Score Hunter (0 a 100)</h2>
+            <p className="text-base text-muted-foreground leading-relaxed text-pretty">
+              A partir da segunda cotação, comparamos o preço atual com o menor valor registrado pelo GameHunter. Um score de 100 indica o menor preço observado até agora.
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border space-y-3">
-            <div className="p-3 bg-primary/10 rounded-xl text-primary w-fit">
-              <ShieldCheck size={22} />
-            </div>
-            <h3 className="font-bold text-base text-foreground">Apenas Lojas Verificadas</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Priorizamos Steam, Nuuvem, GOG, Epic Games e revendedores diretos autorizados pelas publishers. Nada de chaves de procedência duvidosa ou contas compartilhadas.
+          <div className="grid gap-2 md:grid-cols-[15rem_1fr] md:gap-8 py-6">
+            <h2 className="font-bold text-lg text-foreground">Preços por loja</h2>
+            <p className="text-base text-muted-foreground leading-relaxed text-pretty">
+              O painel mostra cotações da Steam. Abra um jogo para consultar as demais lojas disponíveis. Confira a data da cotação e confirme o preço no site da loja.
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border space-y-3">
-            <div className="p-3 bg-primary/10 rounded-xl text-primary w-fit">
-              <Bell size={22} />
-            </div>
-            <h3 className="font-bold text-base text-foreground">Alertas Sem Spam</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Você define o valor alvo. Não mandamos e-mails de promoções irrelevantes de 5%; você só é avisado quando o desconto atingir o gatilho configurado.
+          <div className="grid gap-2 md:grid-cols-[15rem_1fr] md:gap-8 py-6">
+            <h2 className="font-bold text-lg text-foreground">Alertas de preço</h2>
+            <p className="text-base text-muted-foreground leading-relaxed text-pretty">
+              Entre na conta para salvar sua meta e acompanhar as atualizações no sino. Como visitante, sua lista fica neste navegador.
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border space-y-3">
-            <div className="p-3 bg-primary/10 rounded-xl text-primary w-fit">
-              <Database size={22} />
-            </div>
-            <h3 className="font-bold text-base text-foreground">Sincronização com Steam (demo)</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+          <div className="grid gap-2 md:grid-cols-[15rem_1fr] md:gap-8 py-6">
+            <h2 className="font-bold text-lg text-foreground">Sincronização com Steam (demo)</h2>
+            <p className="text-base text-muted-foreground leading-relaxed text-pretty">
               Teste a criação de alertas em lote com jogos do catálogo. A demonstração não acessa sua lista de desejos da Steam.
             </p>
           </div>
         </div>
+        <section className="max-w-2xl">
+          <h2 className="text-xl mb-2">Rank de Caçador</h2>
+          <p className="text-muted-foreground">Abra o troféu para ver quanto XP vale cada missão. Pesquise jogos, compare ofertas e adicione títulos ao carrinho. A cada 200 XP você sobe um nível. As recompensas valem no carrinho simulado.</p>
+        </section>
       </main>
       <Footer />
     </div>

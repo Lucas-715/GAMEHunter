@@ -1,17 +1,18 @@
 'use client';
 import React, { useState } from 'react';
-import { X, User, Settings, LogOut, Link2, BellRing, Loader2, Check, Globe, Shield, RefreshCw } from 'lucide-react';
+import { X, Settings, LogOut, Link2, BellRing, Loader2, Check } from 'lucide-react';
 import { useSession, signIn, signOut } from 'next-auth/react';
 import { Logo } from './Logo';
 
 interface ProfileModalProps {
   isOpen: boolean;
+  register?: boolean;
   onClose: () => void;
 }
 
-export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) => {
+export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, register = false }) => {
   const { data: session, status } = useSession();
-  const [isLoginView, setIsLoginView] = useState(true);
+  const [isLoginView, setIsLoginView] = useState(!register);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -75,7 +76,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             onClose();
           }
         }
-      } catch (err) {
+      } catch {
         setError('Erro ao criar conta');
       }
     }
@@ -107,9 +108,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
         <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
         
-        <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden p-8">
+        <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto p-5 sm:p-8">
           <button 
-            onClick={onClose} 
+            onClick={onClose} aria-label="Fechar perfil"
             className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
           >
             <X size={18} />
@@ -228,16 +229,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
       
-      <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden">
+      <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto">
         
         {/* Header com Capa */}
-        <div className="h-24 bg-gradient-to-r from-primary/25 via-emerald-900/30 to-blue-900/30 relative flex items-center justify-between px-6 border-b border-border">
+        <div className="h-20 bg-secondary/40 relative flex items-center justify-between px-6 border-b border-border">
           <div className="flex items-center gap-2 text-primary">
             <Logo size={24} />
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">Perfil do Caçador</span>
           </div>
           <button 
-            onClick={onClose} 
+            onClick={onClose} aria-label="Fechar perfil"
             className="p-1.5 rounded-lg bg-black/40 text-white hover:bg-black/60 transition-colors backdrop-blur-sm"
           >
             <X size={16} />
@@ -250,7 +251,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             {session.user?.name?.[0]?.toUpperCase() || 'H'}
           </div>
           
-          <div className="mt-10 flex justify-between items-start">
+          <div className="mt-10 flex flex-wrap gap-2 justify-between items-start break-all">
             <div>
               <h2 className="text-lg font-bold text-foreground">{session.user?.name || 'Caçador de Ofertas'}</h2>
               <p className="text-xs text-muted-foreground">{session.user?.email}</p>
@@ -260,6 +261,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             </span>
           </div>
 
+          <p className="mt-3 text-sm text-muted-foreground">Região, canais e conexões com lojas são uma demonstração nesta tela.</p>
           {/* Abas Internas */}
           {activeTab === 'main' && (
             <div className="mt-6 space-y-2 animate-in fade-in">

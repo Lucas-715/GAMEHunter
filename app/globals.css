@@ -4,45 +4,53 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    color-scheme: dark;
+    --paper: #f2f7f8;
+    --quiet: #a8b8c3;
+    --mint: #56e89e;
+    --gold: #ffcb72;
+    --surface: #141e26;
+    --rule: #29353e;
+    --dock: 0px;
+    --background: 210 33% 6%;
+    --foreground: 190 22% 96%;
 
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 207 31% 11%;
+    --card-foreground: 190 22% 96%;
 
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 207 31% 11%;
+    --popover-foreground: 190 22% 96%;
 
-    --primary: 142.1 70.6% 45.3%;
+    --primary: 149 73% 61%;
     --primary-foreground: 144.9 80.4% 10%;
 
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 206 25% 17%;
+    --secondary-foreground: 190 22% 96%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 206 25% 17%;
+    --muted-foreground: 205 18% 71%;
 
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 206 25% 17%;
+    --accent-foreground: 190 22% 96%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive-foreground: 190 22% 96%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 142.1 70.6% 45.3%;
+    --border: 206 25% 17%;
+    --input: 206 25% 17%;
+    --ring: 149 73% 61%;
 
     --radius: 0.5rem;
 
     /* Custom Colors */
-    --success: 142.1 70.6% 45.3%;
+    --success: 149 73% 61%;
     --success-foreground: 144.9 80.4% 10%;
     
     --warning: 38 92% 50%;
     --warning-foreground: 48 96% 89%;
     
     --danger: 0 84.2% 60.2%;
-    --danger-foreground: 0 0% 98%;
+    --danger-foreground: 190 22% 96%;
   }
 }
 
@@ -78,11 +86,7 @@
 /* Custom Utilities for the application */
 @layer utilities {
   .glass-panel {
-    @apply bg-black/40 backdrop-blur-md border border-white/10;
-  }
-  
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-emerald-400;
+    @apply bg-card border border-border;
   }
   
   .hover-card {
@@ -109,4 +113,13 @@
 
 .btn-ghost {
   @apply btn hover:bg-accent hover:text-accent-foreground px-4 py-2;
+}
+
+
+html { scroll-padding: 84px 0 var(--dock); }
+body:has(dialog[open]) { overflow: hidden; }
+:where(button, a, select, summary):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+@media (max-width: 860px) {
+  :root { --dock: calc(65px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: var(--dock); }
 }

@@ -1,191 +1,115 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { Search, Bell, Menu, X, Grid, Heart, ShoppingCart, Key, User } from 'lucide-react';
-import styles from './Shop.module.css';
-import { Logo } from './Logo';
+
+import { useState, useEffect, useRef } from 'react';
+import { Search, Bell, X, Store, Heart, ShoppingCart, KeyRound, User, Trophy } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { Logo } from './Logo';
+import { ProfileModal } from './ProfileModal';
+import { NotificationModal } from './NotificationModal';
+import { GamificationWidget } from './GamificationWidget';
+import { useShopping } from './CartProvider';
+import { useHunter } from './HunterProvider';
+import { levelOf } from '@/lib/hunter';
+import styles from './Shop.module.css';
 
 interface NavbarProps {
   currentView: string;
-  onNavigate: (view: string) => void;
-  onSearch: (query: string) => void;
-  onOpenNotifications: () => void;
-  onOpenProfile: () => void;
-  unreadNotifications: number;
-  cartCount?: number;
-  onOpenCart?: () => void;
-  onOpenLibrary?: () => void;
+  onNavigate?: (view: string) => void;
+  onSearch?: (query: string) => void;
+  query?: string;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ 
-  currentView, 
-  onNavigate, 
-  onSearch,
-  onOpenNotifications,
-  onOpenProfile,
-  unreadNotifications,
-  cartCount = 0,
-  onOpenCart,
-  onOpenLibrary
-}) => {
-  const [expanded, setExpanded] = useState<'search' | 'menu' | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
+export function Navbar({ currentView, onNavigate, onSearch, query }: NavbarProps) {
+  const [expanded, setExpanded] = useState(false);
+  const [term, setTerm] = useState('');
+  const [panel, setPanel] = useState<'rank' | 'inbox' | 'profile' | 'register' | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const { data: session } = useSession();
+  const { state } = useHunter();
+  const cart = useShopping();
+  const unread = state.notices.filter(n => !n.read).length;
+  const level = levelOf(state.xp);
+  const name = session?.user?.name || session?.user?.email;
+
+  function navigate(view: string) {
+    setExpanded(false);
+    setTerm('');
+    if (onNavigate) onNavigate(view);
+    else router.push(view === 'wishlist' ? '/wishlist' : '/');
+  }
+
+  function focusSearch() {
+    setExpanded(true);
+    requestAnimationFrame(() => input.current?.focus());
+  }
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setExpanded(null);
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    const keys = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
+      if (e.key === 'Escape') { setPanel(null); setExpanded(false); }
+      if (!panel && (e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setExpanded('search');
-        requestAnimationFrame(() => document.getElementById('global-search-input')?.focus());
+        focusSearch();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, [panel]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setSearchTerm(val);
-    onSearch(val);
-  };
-
-  return (
+  return <>
     <nav className={styles.nav} aria-label="Navegação principal">
       <div className={styles.navBar} data-expanded={expanded}>
-        
-        <button type="button" className={styles.brand}
-          onClick={() => {
-            setExpanded(null);
-            setSearchTerm('');
-            onNavigate('dashboard');
-          }}
-          title="Ir para a página inicial" aria-label="GameHunter, início"
-        >
-          <Logo size={36} />
-          <span className="text-xl font-black tracking-tight text-foreground hidden sm:block">
-            Game<span className="text-primary">Hunter</span>
-          </span>
+        <button className={styles.brand} onClick={() => navigate('dashboard')} aria-label="GameHunter, início">
+          <Logo size={33} /><span>Game<b>Hunter</b></span>
         </button>
-
-        <button className={styles.mobile} aria-label="Buscar jogos" aria-expanded={expanded === 'search'}
-          aria-controls="global-search-input" onClick={() => {
-            setExpanded(expanded === 'search' ? null : 'search');
-            if (expanded !== 'search') requestAnimationFrame(() => document.getElementById('global-search-input')?.focus());
-          }}>
-          {expanded === 'search' ? <X size={20} /> : <Search size={20} />}
+        <button className={styles.mobile} aria-label="Buscar jogos" aria-expanded={expanded}
+          aria-controls="global-search-input" onClick={() => expanded ? setExpanded(false) : focusSearch()}>
+          {expanded ? <X /> : <Search />}
         </button>
-        <div className={styles.search}>
-          <div className="relative group">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={18} />
-            <input 
-              id="global-search-input"
-              type="text"
-              aria-label="Buscar jogos" placeholder="Buscar jogos"
-              value={searchTerm}
-              onChange={handleInputChange}
-              className="w-full bg-secondary/50 border border-border rounded-full pl-10 pr-16 py-2 text-sm focus:outline-none focus:border-primary/60 focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all text-foreground placeholder:text-muted-foreground"
-            />
-            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex gap-1 hidden md:flex items-center pointer-events-none">
-              <kbd className="px-1.5 py-0.5 rounded border border-border bg-background/80 text-[10px] text-muted-foreground font-mono">Ctrl</kbd>
-              <kbd className="px-1.5 py-0.5 rounded border border-border bg-background/80 text-[10px] text-muted-foreground font-mono">K</kbd>
-            </div>
-          </div>
-        </div>
-
-        {/* Navegação e Ações */}
-        <div className={styles.menu} onClick={() => setExpanded(null)}>
-          
-          <button data-link="store"
-            onClick={() => {
-              setExpanded(null);
-            setSearchTerm('');
-              onNavigate('dashboard');
-            }}
-            className={`p-2 sm:px-3 sm:py-2 rounded-lg flex items-center gap-1.5 transition-all font-medium text-xs ${currentView === 'dashboard' ? 'text-primary bg-primary/10 border border-primary/20' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'}`}
-            title="Descobrir Melhores Ofertas"
-          >
-            <Grid size={17} />
-            <span className="hidden lg:block">Loja & Ofertas</span>
+        <form role="search" className={styles.search} onSubmit={e => {
+          e.preventDefault();
+          if (!onSearch && term.trim()) router.push('/?q=' + encodeURIComponent(term.trim()));
+          input.current?.blur();
+        }}>
+          <Search size={18} />
+          <input id="global-search-input" ref={input} type="search" aria-label="Buscar jogos"
+            placeholder="Buscar jogos" value={query ?? term}
+            onChange={e => onSearch ? onSearch(e.target.value) : setTerm(e.target.value)} />
+          {!query && !term && <kbd>Ctrl K</kbd>}
+        </form>
+        <div className={styles.menu}>
+          <button data-link="store" aria-current={currentView === 'dashboard' ? 'page' : undefined}
+            onClick={() => navigate('dashboard')} title="Descobrir Melhores Ofertas">
+            <Store /><span>Ofertas</span>
           </button>
-
-          <button 
-            onClick={() => onNavigate('wishlist')}
-            className={`p-2 sm:px-3 sm:py-2 rounded-lg flex items-center gap-1.5 transition-all font-medium text-xs ${currentView === 'wishlist' ? 'text-primary bg-primary/10 border border-primary/20' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'}`}
-            data-link="alerts" title="Meus Alertas de Preço"
-          >
-            <Heart size={17} />
-            <span className="hidden lg:block">Alertas</span>
+          <button data-link="alerts" title="Meus Alertas de Preço" aria-current={currentView === 'wishlist' ? 'page' : undefined}
+            onClick={() => navigate('wishlist')}><Heart /><span>Alertas</span></button>
+          <button data-link="rank" onClick={() => setPanel('rank')} aria-haspopup="dialog"
+            aria-label={'Rank de Caçador, nível ' + level} title="Clique para abrir Missões, Conquistas e Recompensas do Caçador">
+            <Trophy /><span>Rank</span><strong>Nv. {level}</strong>
           </button>
-
-          {onOpenLibrary && (
-            <button 
-              onClick={onOpenLibrary}
-              className="p-2 sm:px-3 sm:py-2 rounded-lg flex items-center gap-1.5 transition-all font-medium text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-              title="Minhas Keys Compradas" aria-label="Pedidos e Minhas Keys"
-            >
-              <Key size={17} />
-              <span className={styles.orders}>Pedidos</span>
-            </button>
-          )}
-
-          <div className="w-px h-6 bg-border mx-1 hidden sm:block" />
-
-          {/* Carrinho de Compras */}
-          {onOpenCart && (
-            <button 
-              onClick={onOpenCart}
-              className={`p-2 rounded-full relative transition-all ${cartCount > 0 ? 'text-primary bg-primary/10 border border-primary/30' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'}`}
-              title="Carrinho de Compras"
-            >
-              <ShoppingCart size={19} />
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-primary text-black text-[10px] font-black rounded-full flex items-center justify-center shadow-md">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-          )}
-
-          {/* Notificações */}
-          <button 
-            data-link="notifications" onClick={onOpenNotifications}
-            className={`p-2 rounded-full relative transition-all ${unreadNotifications > 0 ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'}`}
-            title={unreadNotifications > 0 ? `${unreadNotifications} nova(s) notificação(ões)` : 'Notificações'}
-          >
-            <Bell size={19} /><span className={styles.bellText}>Avisos</span>
-            {unreadNotifications > 0 && (
-              <span className="absolute top-1 right-1.5 w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.9)]" />
-            )}
-          </button>
-
-          {/* Perfil / Login / Visitante */}
-          <button 
-            data-link="profile" onClick={onOpenProfile}
-            className="px-2.5 py-1.5 rounded-full border border-border hover:border-primary/60 transition-all ml-1 flex items-center gap-1.5 bg-secondary/80 text-xs font-bold"
-            title={session?.user ? `Logado como ${session.user.name || session.user.email}` : "Modo Visitante (Clique para Entrar ou Criar Conta)"}
-          >
-            {session?.user ? (
-              <>
-                <div className="w-5 h-5 rounded-full bg-primary text-black font-black text-[10px] flex items-center justify-center">
-                  {session.user.name?.[0]?.toUpperCase() || 'U'}
-                </div>
-                <span className="hidden md:inline text-foreground max-w-[90px] truncate">{session.user.name}</span>
-              </>
-            ) : (
-              <>
-                <User size={15} className="text-primary" />
-                <span className="hidden md:inline text-foreground">Entrar</span>
-              </>
-            )}
+          <button data-link="orders" title="Minhas Keys Compradas" aria-label="Pedidos e Minhas Keys"
+            onClick={() => cart.open('library')}><KeyRound /><span>Pedidos</span></button>
+          <button data-link="profile" onClick={() => setPanel('profile')}
+            title={name ? 'Logado como ' + name : 'Modo Visitante (Clique para Entrar ou Criar Conta)'}>
+            <User /><span>{name || 'Entrar'}</span>
           </button>
         </div>
-        <button className={styles.mobile} aria-label="Menu" aria-expanded={expanded === 'menu'}
-          onClick={() => setExpanded(expanded === 'menu' ? null : 'menu')}>
-          {expanded === 'menu' ? <X size={20} /> : <Menu size={20} />}
+        <button className={styles.icon} data-link="notifications" onClick={() => setPanel('inbox')}
+          aria-haspopup="dialog" aria-label={'Notificações, ' + unread + ' não lidas'}
+          title={unread ? 'Avisos não lidos (' + unread + ')' : 'Notificações'}>
+          <Bell />{unread > 0 && <i />}
         </button>
+        <button className={styles.icon} title="Carrinho de Compras" aria-label={'Carrinho de Compras, ' + cart.count + ' itens'}
+          onClick={() => cart.open('cart')}><ShoppingCart />{cart.count > 0 && <b>{cart.count}</b>}</button>
       </div>
     </nav>
-  );
-};
+    {panel === 'rank' && <GamificationWidget onClose={() => setPanel(null)} />}
+    {panel === 'inbox' && <NotificationModal onClose={() => setPanel(null)}
+      onRegister={() => setPanel('register')} onRank={() => setPanel('rank')} />}
+    {(panel === 'register' || panel === 'profile') && <ProfileModal register={panel === 'register'}
+      isOpen onClose={() => setPanel(null)} />}
+  </>;
+}

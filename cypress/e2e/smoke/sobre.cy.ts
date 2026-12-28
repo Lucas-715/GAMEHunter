@@ -2,10 +2,10 @@ describe("Sobre o GameHunter", () => {
   it("CT-001 explica o score, as lojas e os alertas", () => {
     cy.visit("/about");
     cy.get("main h1").should("be.visible").and("have.text", "Sobre o GameHunter");
-    cy.contains("main h3", "Score Hunter (0 a 100)").should("be.visible");
-    cy.contains("main h3", "Apenas Lojas Verificadas").should("be.visible");
-    cy.contains("main h3", "Alertas Sem Spam").should("be.visible");
-    cy.contains("main h3", "Sincronização com Steam").should("be.visible");
+    cy.contains("main h2", "Score Hunter (0 a 100)").should("be.visible");
+    cy.contains("main h2", "Preços por loja").should("be.visible");
+    cy.contains("main h2", "Alertas de preço").should("be.visible");
+    cy.contains("main h2", "Sincronização com Steam").should("be.visible");
     cy.evidencia("ct-001-sobre");
   });
 

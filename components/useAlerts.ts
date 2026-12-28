@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useHunter } from './HunterProvider';
 import { useSession } from 'next-auth/react';
 import type { WishlistAlert } from '@/lib/types';
 
@@ -9,6 +10,7 @@ type AccountAlert = {
   gameId: string;
   conditionValue: number;
   status: string;
+  updatedAt: string;
   game: {
     name: string;
     coverImageUrl: string | null;
@@ -16,11 +18,12 @@ type AccountAlert = {
   };
 };
 
-async function readAlerts(signedIn: boolean): Promise<WishlistAlert[]> {
+async function readAlerts(signedIn: boolean, triggered: (alert: AccountAlert) => void): Promise<WishlistAlert[]> {
   if (!signedIn) return JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
   const res = await fetch('/api/alerts');
   if (!res.ok) throw new Error('Falha ao carregar os alertas');
   const { alerts }: { alerts: AccountAlert[] } = await res.json();
+  for (const alert of alerts) if (alert.status === 'TRIGGERED') triggered(alert);
   return alerts.map(({ id, gameId, game, conditionValue, status }) => ({
     id, gameId,
     gameName: game.name,
@@ -35,6 +38,7 @@ async function readAlerts(signedIn: boolean): Promise<WishlistAlert[]> {
 export function useAlerts() {
   const { data, status } = useSession();
   const email = data?.user?.email;
+  const { inform } = useHunter();
   const [snapshot, setSnapshot] = useState<{ owner?: string | null; alerts: WishlistAlert[] }>({ alerts: [] });
   const alerts = snapshot.owner === email && status !== 'loading' ? snapshot.alerts : [];
   const [revision, setRevision] = useState(0);
@@ -45,7 +49,14 @@ export function useAlerts() {
     if (status === 'loading') return;
     let active = true;
     const request = version.current;
-    readAlerts(!!email).then(rows => {
+    readAlerts(!!email, alert => {
+      if (!active || request !== version.current) return;
+      const at = Date.parse(alert.updatedAt);
+      if (Number.isFinite(at)) inform({
+        id: 'price-' + alert.id + '-' + at, at, title: 'Seu preço alvo foi atingido',
+        text: alert.game.name + ' chegou à sua meta. Confira o preço atual antes de comprar.',
+      });
+    }).then(rows => {
       if (!active || request !== version.current) return;
       setSnapshot({ owner: email, alerts: rows });
       setError(false);
@@ -53,7 +64,7 @@ export function useAlerts() {
       if (active && request === version.current) setError(true);
     });
     return () => { active = false; };
-  }, [email, status, revision]);
+  }, [email, status, revision, inform]);
 
   function rememberAlert(alert: WishlistAlert) {
     version.current++;

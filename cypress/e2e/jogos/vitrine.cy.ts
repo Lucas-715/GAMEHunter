@@ -172,15 +172,16 @@ describe("Reprodução e navegação móvel", () => {
     cy.contains("dialog span", /^Total$/).siblings().should("have.text", "R$ 49,95");
   });
 
-  it("EXP-10 mantém busca, menu, pedidos e ícones de layout acessíveis em 320 px", () => {
+  it("EXP-10 mantém busca, atalhos, pedidos e ícones de layout acessíveis em 320 px", () => {
     cy.viewport(320, 740);
     cy.visit("/");
     cy.get('nav button[aria-label="Buscar jogos"]').click();
     cy.get("#global-search-input").should("be.focused");
-    cy.get('button[aria-label="Menu"]').click();
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get("#global-search-input").should("not.be.visible");
     cy.contains("nav button", "Alertas").should("be.visible");
     cy.contains("nav button", "Entrar").should("be.visible");
-    cy.get('button[aria-label="Menu"]').click();
+    cy.get('nav [data-link="rank"]').should("be.visible");
     cy.get(pedidos).should("be.visible");
     for (const name of ["Leque", "Fileira", "Grade"]) {
       cy.get('button[aria-label="' + name + '"]').should("be.visible").and("have.text", "");
@@ -196,6 +197,7 @@ describe("Vitrine com o catálogo integrado", () => {
     cy.visit("/", { onBeforeLoad(win) { win.sessionStorage.setItem("gh_splash_shown", "1"); } });
     cy.get(vitrine + " h1").should("not.be.empty");
     const conferir = (nome: string) => {
+      cy.document().then(doc => { (doc.activeElement as HTMLElement | null)?.blur(); });
       cy.get('[data-cy="abertura"]').should("not.exist");
       cy.scrollTo("top");
       semCorte("html, nav");

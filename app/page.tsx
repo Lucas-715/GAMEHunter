@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useAlerts } from '@/components/useAlerts';
 import { Navbar } from '@/components/Navbar';
 import { DashboardView } from '@/components/DashboardView';
@@ -10,49 +10,27 @@ import { Footer } from '@/components/Footer';
 import { PiggyBank } from 'lucide-react';
 
 // Modals
-import { ProfileModal } from '@/components/ProfileModal';
-import { NotificationModal } from '@/components/NotificationModal';
+import { useHunter } from '@/components/HunterProvider';
+import { useShopping } from '@/components/CartProvider';
+import { useSearchParams } from 'next/navigation';
 import { NewAlertModal } from '@/components/NewAlertModal';
 import { SavingsModal } from '@/components/SavingsModal';
 import { SteamImportModal } from '@/components/SteamImportModal';
-import { CartModal, CartItem } from '@/components/CartModal';
 
 // Mock Data
-import { mockFreeGames, mockNotifications } from '@/lib/gamesData';
-import { GameItem, WishlistAlert } from '@/lib/types';
-
-const cartKey = 'gamehunter_cart';
-const cartEvent = 'gamehunter:cart';
-
-function subscribeToCart(update: () => void) {
-  window.addEventListener('storage', update);
-  window.addEventListener(cartEvent, update);
-  return () => {
-    window.removeEventListener('storage', update);
-    window.removeEventListener(cartEvent, update);
-  };
-}
-
-function saveCart(items: CartItem[]) {
-  localStorage.setItem(cartKey, JSON.stringify(items));
-  window.dispatchEvent(new Event(cartEvent));
-}
-
-function useCart(): CartItem[] {
-  const saved = useSyncExternalStore(subscribeToCart, () => localStorage.getItem(cartKey), () => null);
-  return useMemo(() => {
-    try {
-      const items = JSON.parse(saved ?? '[]');
-      return Array.isArray(items) ? items : [];
-    } catch {
-      return [];
-    }
-  }, [saved]);
-}
+import { mockFreeGames } from '@/lib/gamesData';
+import { GameItem } from '@/lib/types';
 
 export default function Home() {
-  const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard', 'search', 'game-detail', 'wishlist'
-  const [searchQuery, setSearchQuery] = useState('');
+  return <Suspense fallback={<main className="p-8">Carregando ofertas…</main>}><Shop /></Suspense>;
+}
+
+function Shop() {
+  const initial = useSearchParams().get('q') || '';
+  const { earn } = useHunter();
+  const { add: handleAddToCart } = useShopping();
+  const [currentView, setCurrentView] = useState(initial ? 'search' : 'dashboard');
+  const [searchQuery, setSearchQuery] = useState(initial);
   const [selectedGame, setSelectedGame] = useState<GameItem | null>(null);
 
   // API State
@@ -62,61 +40,12 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Cart & Store State
-  const cart = useCart();
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartInitialTab, setCartInitialTab] = useState<'cart' | 'checkout' | 'library'>('cart');
-
-  // Modals state
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isNewAlertOpen, setIsNewAlertOpen] = useState(false);
   const [isSavingsOpen, setIsSavingsOpen] = useState(false);
   const [isSteamImportOpen, setIsSteamImportOpen] = useState(false);
 
-  // Notifications State
-  const [notifications, setNotifications] = useState(mockNotifications);
-  const [debouncedQuery, setDebouncedQuery] = useState('');
-
-  const handleAddToCart = (game: GameItem, storeName?: string, customPrice?: number) => {
-    const bestStore = game.stores?.[0];
-    const finalPrice = customPrice ?? bestStore?.price;
-    if (finalPrice == null || game.priceSource === 'reference') return;
-    const finalStore = storeName ?? bestStore?.name ?? 'Steam';
-
-    const newItem: CartItem = {
-      gameId: game.id,
-      name: game.name,
-      price: finalPrice,
-      storeName: finalStore,
-      coverImageUrl: game.coverImageUrl,
-      platform: finalStore.toLowerCase().includes('gog') ? 'GOG DRM-Free Key' : 'Chave Steam Oficial',
-    };
-
-    const exists = cart.some(i => i.gameId === game.id);
-    if (exists) {
-      saveCart(cart.map(item => item.gameId === game.id ? newItem : item));
-    } else {
-      saveCart([...cart, newItem]);
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(
-          new CustomEvent('gamehunter:xp', {
-            detail: { amount: 150, reason: `Key adicionada: ${game.name}`, achievementId: 'fast_trigger' },
-          })
-        );
-      }
-    }
-    setCartInitialTab('cart');
-    setIsCartOpen(true);
-  };
-
-  const handleRemoveFromCart = (gameId: string) => {
-    saveCart(cart.filter(i => i.gameId !== gameId));
-  };
-
-  const handleClearCart = () => {
-    saveCart([]);
-  };
+  const [receivedQuery, setReceivedQuery] = useState('');
+  const [searchError, setSearchError] = useState(false);
 
   // Fetch Dashboard Data
   useEffect(() => {
@@ -151,35 +80,37 @@ export default function Home() {
     };
   }, []);
 
-  // Debounce the search query
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(searchQuery);
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  // Fetch search results
-  useEffect(() => {
+    const query = searchQuery.trim();
+    if (!query || currentView !== 'search') return;
     const controller = new AbortController();
-    const fetchSearch = async () => {
-      if (debouncedQuery.trim().length > 0) {
-        try {
-          const res = await fetch(`/api/games/search?q=${encodeURIComponent(debouncedQuery)}`, { signal: controller.signal });
-          const data = await res.json();
-          setSearchResults(data.games || []);
-        } catch (err) {
-          if (!controller.signal.aborted) console.error("Search failed", err);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch('/api/games/search?q=' + encodeURIComponent(query), { signal: controller.signal });
+        if (!res.ok) throw new Error();
+        const { games = [] }: { games?: GameItem[] } = await res.json();
+        if (controller.signal.aborted) return;
+        setSearchResults(games);
+        setSearchError(false);
+        const found = games.find(game => game.name.toLowerCase().includes(query.toLowerCase()));
+        if (found && query.length >= 3) earn('search', found.id, 'Jogo encontrado');
+      } catch {
+        if (!controller.signal.aborted) {
+          setSearchResults([]);
+          setSearchError(true);
         }
+      } finally {
+        if (!controller.signal.aborted) setReceivedQuery(query);
       }
-    };
-    void fetchSearch();
-    return () => controller.abort();
-  }, [debouncedQuery]);
+    }, 350);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [searchQuery, currentView, earn]);
 
   // Handlers
   const handleSearch = (query: string) => {
     setSearchQuery(query);
+    setReceivedQuery('');
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (query.trim().length > 0) {
       setCurrentView('search');
     } else {
@@ -189,6 +120,7 @@ export default function Home() {
 
   const selectedRequest = useRef<AbortController | null>(null);
   const handleSelectGame = (gameId: string) => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
     selectedRequest.current?.abort();
     const request = new AbortController();
     selectedRequest.current = request;
@@ -218,20 +150,6 @@ export default function Home() {
       });
   };
 
-  const handleAlertCreated = (newAlert: WishlistAlert) => {
-    rememberAlert(newAlert);
-    if (userAlerts.some(alert => alert.id === newAlert.id)) return;
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('gamehunter:xp', {
-          detail: { amount: 200, reason: 'Novo Alerta Ativado', achievementId: 'night_watcher' },
-        })
-      );
-    }
-  };
-
-  const unreadNotificationsCount = notifications.filter(n => !n.read).length;
-
   return (
     <div className="min-h-screen overflow-x-clip bg-transparent text-foreground flex flex-col font-sans selection:bg-primary/30">
       
@@ -243,18 +161,7 @@ export default function Home() {
           if (view !== 'search') setSearchQuery('');
         }}
         onSearch={handleSearch}
-        onOpenNotifications={() => setIsNotificationsOpen(true)}
-        onOpenProfile={() => setIsProfileOpen(true)}
-        unreadNotifications={unreadNotificationsCount}
-        cartCount={cart.length}
-        onOpenCart={() => {
-          setCartInitialTab('cart');
-          setIsCartOpen(true);
-        }}
-        onOpenLibrary={() => {
-          setCartInitialTab('library');
-          setIsCartOpen(true);
-        }}
+        query={searchQuery}
       />
 
       <main className={`flex-1 w-full mx-auto px-4 max-w-7xl ${currentView === 'dashboard' ? '' : 'py-8'}`}>
@@ -265,15 +172,9 @@ export default function Home() {
             onSelectGame={handleSelectGame}
             onClaimFreeGame={(id) => {
               const game = mockFreeGames.find(g => g.id === id);
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(
-                  new CustomEvent('gamehunter:xp', {
-                    detail: { amount: 250, reason: `Resgate Grátis: ${game?.title || 'Jogo'}`, achievementId: 'free_collector' },
-                  })
-                );
-              }
+              if (game) earn('free', game.id, 'Seleção gratuita');
               if (game && game.claimUrl && game.claimUrl !== '#') {
-                window.open(game.claimUrl, '_blank');
+                window.open(game.claimUrl, '_blank', 'noopener,noreferrer');
               } else {
                 window.open('https://store.epicgames.com/pt-BR/free-games', '_blank');
               }
@@ -286,7 +187,9 @@ export default function Home() {
 
         {currentView === 'search' && (
           <SearchResultsView 
-            query={searchQuery}
+            query={searchQuery.trim()}
+            loading={receivedQuery !== searchQuery.trim()}
+            error={searchError}
             games={searchResults}
             onSelectGame={handleSelectGame}
             onAddToCart={(game) => handleAddToCart(game)}
@@ -296,7 +199,7 @@ export default function Home() {
         {currentView === 'game-detail' && selectedGame && (
           <GameDetailView 
             game={selectedGame}
-            onAlertCreated={handleAlertCreated}
+            onAlertCreated={rememberAlert}
             onBack={() => setCurrentView(searchQuery ? 'search' : 'dashboard')}
             onAddToCart={handleAddToCart}
           />
@@ -317,7 +220,7 @@ export default function Home() {
       <button 
         onClick={() => setIsSavingsOpen(true)}
         className="mx-auto mb-6 flex min-h-11 items-center gap-2 text-foreground hover:text-primary"
-        title="Ver métricas de economia acumulada"
+        title="Ver economia potencial"
       >
         <div className="p-1.5 bg-primary/20 text-primary rounded-full group-hover:scale-110 transition-transform">
           <PiggyBank size={16} />
@@ -328,38 +231,22 @@ export default function Home() {
       <Footer />
 
       {/* Modais */}
-      <ProfileModal isOpen={isProfileOpen} onClose={() => setIsProfileOpen(false)} />
-      <NotificationModal 
-        isOpen={isNotificationsOpen} 
-        onClose={() => setIsNotificationsOpen(false)} 
-        notifications={notifications} 
-        onMarkAllAsRead={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
-        onClearAll={() => setNotifications([])}
-        onDelete={(id) => setNotifications(prev => prev.filter(n => n.id !== id))}
-      />
       <NewAlertModal 
         isOpen={isNewAlertOpen} 
         onClose={() => setIsNewAlertOpen(false)} 
-        onAlertCreated={handleAlertCreated}
+        onAlertCreated={rememberAlert}
       />
       <SavingsModal 
         isOpen={isSavingsOpen} 
         onClose={() => setIsSavingsOpen(false)} 
-        gamesTracked={userAlerts.length || 8}
+        alerts={userAlerts}
       />
       <SteamImportModal 
         isOpen={isSteamImportOpen} 
         onClose={() => setIsSteamImportOpen(false)} 
         onImportSuccess={() => fetchAlerts()}
       />
-      <CartModal
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cart={cart}
-        onRemoveFromCart={handleRemoveFromCart}
-        onClearCart={handleClearCart}
-        initialTab={cartInitialTab}
-      />
+
     </div>
   );
 }

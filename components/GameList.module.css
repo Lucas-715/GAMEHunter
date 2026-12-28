@@ -1,0 +1,85 @@
+.list {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.list thead { position: absolute; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.list tbody tr { border-top: 1px solid var(--rule); cursor: pointer; }
+.list td { padding: 16px 12px; vertical-align: middle; }
+.list td:first-child { width: 100%; padding-left: 0; }
+.list td:last-child { padding-right: 0; }
+.game { display: flex; align-items: center; gap: clamp(15px,1.5vw,24px); }
+.game img { width: clamp(136px,13vw,168px); aspect-ratio: 2.14; object-fit: cover; flex-shrink: 0; background: var(--surface); border-radius: 9px; }
+.game h3 { font-size: 1.06rem; letter-spacing: -.025em; line-height: 1.3; }
+.game h3 button { text-align: left; overflow-wrap: anywhere; min-height: 44px; margin-block: -7px; }
+.game small, .price small, .price del { display: block; color: var(--quiet); font-size: .85rem; line-height: 1.45; font-weight: 450; }
+.game small { margin-top: 3px; overflow-wrap: anywhere; }
+.game small span { margin-left: 12px; }
+.score, .discount, .price, .actions { text-align: right; white-space: nowrap; }
+.score { color: var(--quiet); font-size: .88rem; }
+.score:not(:empty)::before { content: 'Score '; }
+.list[data-score=false] .score { display: none; }
+.discount span { color: var(--mint); background: #15342b; padding: 5px 9px; font-size: .88rem; font-weight: 700; border-radius: 6px; }
+.price { min-width: 138px; }
+.price strong { font-size: 1.1rem; letter-spacing: -.025em; }
+.actions button { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; justify-content: center; vertical-align: middle; color: var(--mint); border-radius: 9px; }
+.actions button:first-child { font-weight: 600; font-size: .9rem; gap: 8px; color: var(--paper); padding-inline: 16px; margin-right: 14px; }
+.actions button + button { background: #19272a; }
+.actions button:disabled { opacity: .4; cursor: default; }
+@media (hover:hover) {
+  .list tbody tr:hover { background: #88baff06; }
+  .list tbody tr:hover .game button { color: var(--mint); }
+  .actions button:hover:not(:disabled) { background: #28413d; }
+}
+.results h1 { font-size: clamp(1.6rem,3vw,2.3rem); line-height: 1.15; overflow-wrap: anywhere; }
+.results p { margin-block: 24px; color: var(--quiet); }
+.toolbar, .controls, .controls label, .toolbar button, .controls fieldset { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.toolbar { margin-block: 20px; font-size: .9rem; color: var(--quiet); }
+.toolbar span { margin-right: auto; }
+.toolbar button, .controls button, .results p button { color: var(--mint); min-height: 44px; font-weight: 600; }
+.results p button { display: block; }
+.results select { color: var(--paper); background: var(--surface); padding: 10px; min-height: 44px; border-radius: 8px; }
+.controls { padding: 16px; margin-bottom: 22px; font-size: .9rem; background: var(--surface); border-radius: 14px; justify-content: space-between; }
+.controls fieldset { gap: 0 14px; flex: 1 1 240px; }
+.controls label { min-height: 44px; gap: 8px; }
+.controls > label { flex-direction: column; }
+.controls input { accent-color: var(--mint); }
+@media (max-width: 980px) {
+  .list td { padding: 14px 7px; }
+  .game img { width: 104px; aspect-ratio: 1.65; }
+  .game { gap: 12px; }
+  .price { min-width: 105px; }
+  .actions button:first-child { padding-inline: 5px; margin-right: 6px; }
+}
+@media (max-width: 760px) {
+  .list, .list tbody { display: block; }
+  .list tr { display: grid; grid-template-columns: minmax(0,1fr) auto 44px; grid-template-rows: auto auto; align-items: center; padding-block: 13px; gap: 2px 8px; }
+  .list td { display: block; padding: 0; min-width: 0; }
+  .list .score, .actions button:first-child { display: none; }
+  .game img { width: clamp(66px,21vw,114px); aspect-ratio: 1.4; border-radius: 7px; }
+  .game { gap: 10px; }
+  .game h3 { font-size: .94rem; }
+  .game h3 button { min-height: 44px; margin-block: -9px; }
+  .game small span, .price del { display: none; }
+  .game small, .price small { font-size: .78rem; }
+  .list td:first-child { grid-row: 1/3; grid-column: 1; }
+  .price { grid-area: 1/2; align-self: end; }
+  .price strong { font-size: .95rem; }
+  .discount { grid-area: 2/2; align-self: start; line-height: 1; }
+  .discount span { font-size: .78rem; padding: 3px 6px; display: inline-block; }
+  .discount:empty { display: none; }
+  .discount:empty + .price { grid-row: 1/3; align-self: center; }
+  .actions { grid-area: 1/3/3; }
+  .toolbar { gap: 6px; font-size: .83rem; }
+  .toolbar button { gap: 5px; }
+  .toolbar select { max-width: 120px; }
+  .controls { align-items: flex-start; flex-direction: column; }
+  .controls fieldset { flex: 1 1 auto; }
+}
+@media (max-width: 380px) {
+  .list tr { column-gap: 5px; }
+  .game img { width: 52px; aspect-ratio: 1; }
+  .game h3 { font-size: .85rem; }
+  .game { gap: 7px; }
+  .price strong { font-size: .84rem; }
+}

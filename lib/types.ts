@@ -41,15 +41,6 @@ export interface FreeGame {
   expiresAt: string;
 }
 
-export interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  time: string;
-  read: boolean;
-  type: 'alert' | 'system' | 'promo';
-}
-
 export interface WishlistAlert {
   id: string;
   gameId: string;

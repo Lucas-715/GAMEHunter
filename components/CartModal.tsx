@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, ShoppingCart, Trash2, Tag, Copy, Check, CreditCard, QrCode, Key, ExternalLink, ShieldCheck, Sparkles, ArrowRight, PackageCheck } from 'lucide-react';
 import styles from './CartModal.module.css';
+import { useHunter } from './HunterProvider';
 import { useSession } from 'next-auth/react';
 import { calculateCartTotals } from '../lib/checkout';
 
@@ -86,6 +87,7 @@ function OrderDialog({
   onClearCart,
   initialTab = 'cart',
 }: CartModalProps & { appliedCoupon: Coupon; setAppliedCoupon: (coupon: Coupon) => void }) {
+  const { feedback } = useHunter();
   const dialog = useRef<HTMLDialogElement>(null);
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<'cart' | 'checkout' | 'library'>(initialTab);
@@ -223,6 +225,8 @@ function OrderDialog({
             </button>
           </div>
         </header>
+        {activeTab === 'cart' && feedback.endsWith('Jogo no carrinho') &&
+          <output className={styles.gain}>{feedback}</output>}
         {copyError && <p role="alert" className={styles.warning}>Não foi possível copiar. Verifique a permissão do navegador.</p>}
         <div key={activeTab} className={styles.content}>
           {/* ABA 1: CARRINHO */}

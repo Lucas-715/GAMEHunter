@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { GameItem, WishlistAlert } from '../lib/types';
 import { ArrowLeft, Star, ExternalLink, ThumbsUp, ThumbsDown, Zap, Tag, Clock, ShieldCheck, Heart, Loader2, Check, ShoppingCart } from 'lucide-react';
+import { useHunter } from './HunterProvider';
 import { useSession } from 'next-auth/react';
 import AuthModal from './AuthModal';
 import { NewAlertModal } from './NewAlertModal';
@@ -59,7 +60,11 @@ const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking:
 
 
   
+  const { earn } = useHunter();
   const currentScore = game.opportunityScore || 0;
+  useEffect(() => {
+    if (currentScore >= 80 && game.priceSource !== 'reference') earn('inspect', game.id, 'Oferta analisada');
+  }, [currentScore, game.id, game.priceSource, earn]);
   const isHistoricalLow = currentScore === 100 && game.priceHistory.length > 1;
   const reference = game.priceSource === 'reference';
 
@@ -162,7 +167,7 @@ const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking:
                 currentScore >= 50 ? 'bg-warning/10 border-warning/30 text-warning' : 
                 'bg-secondary/40 border-border text-muted-foreground'
               }`}>
-                <Zap size={18} className={currentScore >= 80 ? 'animate-pulse' : ''} />
+                <Zap size={18} />
                 <span className="font-black text-base">{currentScore} SCORE</span>
                 {isHistoricalLow && (
                   <>
@@ -263,11 +268,11 @@ const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking:
 
                       <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                         <div className="text-left sm:text-right w-full sm:w-auto">
-                          <div className={`font-black text-xl font-mono ${isBest ? 'text-success' : 'text-foreground'}`}>
+                          <div className={`font-bold tabular-nums text-xl ${isBest ? 'text-success' : 'text-foreground'}`}>
                             R$ {store.price.toFixed(2).replace('.', ',')}
                           </div>
                           {isBest && !reference && (
-                            <span className="text-[10px] uppercase font-bold text-primary tracking-wider">Menor Preço</span>
+                            <span className="text-xs font-semibold text-primary">Menor Preço</span>
                           )}
                         </div>
                         {onAddToCart && !reference && (
@@ -284,6 +289,7 @@ const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking:
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="btn-sm min-h-11 py-2 px-2 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-border bg-secondary/40 hover:bg-secondary text-foreground transition-colors"
+                          onClick={() => earn('store', game.id + '/' + store.id, 'Oferta em ' + store.name)}
                           title={`Visitar oferta em ${store.name}`}
                         >
                           Ir à Loja <ExternalLink size={14} />

@@ -1,7 +1,7 @@
 .shelf {
   --ink: hsl(var(--foreground));
   --muted-ink: #cad1cf;
-  --accent: #56e88c;
+  --accent: var(--mint);
   --ease: cubic-bezier(.19, 1, .22, 1);
   position: relative;
   isolation: isolate;
@@ -34,7 +34,7 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, #080c0cf5, #080c0cb5 30%, transparent 80%),
-              linear-gradient(0deg, #090d0e, transparent 60%);
+              linear-gradient(0deg, #0b1016, transparent 60%);
 }
 @keyframes unveil { from { opacity: .18; } }
 .details { grid-area: details; position: relative; z-index: 1; }
@@ -190,11 +190,11 @@
     padding-block: 10px 24px;
     row-gap: 6px;
   }
-  .scene::after { background: linear-gradient(0deg, #090d0e 30%, #090d0e70 70%, #090d0e1a); }
+  .scene::after { background: linear-gradient(0deg, #0b1016 30%, #0b101670 70%, #0b10161a); }
   .gallery { width: min(100%, 410px); justify-self: center; }
-  .stage { aspect-ratio: 1.32; }
+  .stage { aspect-ratio: 1.54; }
   .stage[data-mode="fan"] .case {
-    width: 46%;
+    width: 40%;
     transform: translate(-50%, -50%) perspective(850px)
       translateX(calc((var(--pos) * .31 + var(--pull) * .47) * 100%))
       rotateZ(calc(var(--pos) * 10deg + var(--pull) * 6deg))
