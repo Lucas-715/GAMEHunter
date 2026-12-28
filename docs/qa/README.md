@@ -1,5 +1,7 @@
 # Testes do GameHunter com Cypress
 
+A [revisão de interface de 28/12](execucoes/2026-12-28-design/README.md) inclui seis capturas do catálogo, do rank, do convite de cadastro e dos alertas. A execução local passou em 123 cenários no Chrome e 31 testes no Node.js. Os casos UX-01 a UX-08 cobrem a nova navegação e as atividades que rendem XP.
+
 A [regressão com conta de QA](execucoes/2026-12-27-conta/README.md) validou 115 cenários no Chrome e 26 testes no Node.js, incluindo o avanço da fila de preços. Confira a [auditoria das seis páginas com Impeccable](execucoes/2026-12-27-conta/auditoria.md).
 
 O [experimento com Impeccable](execucoes/2026-12-27-impeccable/README.md) reúne os casos EXP-01 a EXP-07 da vitrine 3D e dos pedidos em telas pequenas, com capturas e resultados da regressão.

@@ -22,13 +22,15 @@
 
 O **GameHunter** é uma plataforma para comercialização de chaves digitais (*Keys*), comparação de preços entre lojas, gamificação de caçadores de ofertas e monitoramento inteligente de descontos para jogos de PC.
 
-A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`public/logo.png`), acompanhada de **efeitos interativos de Universo no fundo** (nebulosas cósmicas, campo estelar 3D com paralaxe ao mover o mouse, constelações dinâmicas, poeira estelar e estrelas cadentes).
+A abertura revela a marca **Green Skull Headset** (`public/logo.png`) uma vez por aba. A vitrine permite arrastar e virar as capas. No celular, a barra inferior reúne Ofertas, Alertas, Rank, Pedidos e Conta. O troféu abre o progresso sem tirar espaço da lista de jogos.
 
 ---
 
 <a id="qa"></a>
 
 ## Qualidade de software e testes automatizados
+
+A [revisão de interface e rank](docs/qa/execucoes/2026-12-28-design/README.md) reúne a nova navegação, os testes de XP e os avisos da conta, com seis capturas de tela.
 
 A [regressão com conta fictícia](docs/qa/execucoes/2026-12-27-conta/README.md) inclui as capturas do carrossel, a abertura com a logo e a correção da fila de preços. Veja também a [auditoria das seis páginas](docs/qa/execucoes/2026-12-27-conta/auditoria.md).
 
@@ -38,10 +40,12 @@ Veja a [validação dos preços e do carrossel automático](docs/qa/execucoes/20
 
 ### O que os testes verificam
 
-Na regressão local da branch experimental em 27/12/2026, **141 de 141 casos passaram**. O [Cypress executou 115 cenários](docs/qa/execucoes/2026-12-27-conta/regressao.json) e o [Node.js executou 26 testes](docs/qa/execucoes/2026-12-27-conta/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
+Na regressão local da branch experimental em 28/12/2026, **154 de 154 casos passaram**. O [Cypress executou 123 cenários](docs/qa/execucoes/2026-12-28-design/regressao.json) e o [Node.js executou 31 testes](docs/qa/execucoes/2026-12-28-design/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
 
 | Camada | Casos | Fluxos e regras |
 | --- | ---: | --- |
+| [Navegação e rank](cypress/e2e/jogos/hunter.cy.ts) | 8 | Convite, cadastro, check-in, XP, sino, filtros, troca de perfil e alerta em 320 px |
+| [Progressão no Node.js](tests/hunter.test.ts) | 5 | Limite diário, bônus, nível e deduplicação de avisos |
 | [Conta local e alertas](cypress/e2e/conta/conta.cy.ts) | 11 | Cadastro, sessão, perfil, lista, alertas, checkout, importação simulada e conta demo |
 | [Páginas e ferramentas](cypress/e2e/smoke/rotas.cy.ts) | 9 | Abertura, privacidade, contato, detalhes, votos, favoritos, avisos, economia, rank e alerta de visitante |
 | [Rotinas do servidor](tests/rotinas.test.ts) | 3 | Lote vazio, catálogo sem duplicação e avanço da coleta até o 11º jogo em SQLite temporário |
@@ -74,13 +78,17 @@ O Cypress foi executado separadamente das verificações de implantação. As co
 ## 📸 Imagens do Sistema Atualizado em Execução
 
 ### 1. Vitrine com preços da Steam e comparação por loja
-![Vitrine com preço atual, preço cheio e data da consulta](docs/qa/execucoes/2026-12-27-conta/desktop.png)
+![Vitrine com preço atual, preço cheio e data da consulta](docs/qa/execucoes/2026-12-28-design/desktop.png)
+
+| Barra inferior | Rank | Boas-vindas |
+| --- | --- | --- |
+| ![Catálogo no celular](docs/qa/execucoes/2026-12-28-design/celular.png) | ![Missões de XP](docs/qa/execucoes/2026-12-28-design/rank.png) | ![Convite de cadastro](docs/qa/execucoes/2026-12-28-design/convite.png) |
 
 ### 2. Comparador de Preços entre Lojas, Histórico e Compra de Key
 ![Comparador de Lojas e Detalhes do Jogo](public/screenshots/comparador-lojas.png)
 
 ### 3. Gerenciador de Alertas de Preço & Wishlist
-![Alerta de preço criado pela conta fictícia com oferta simulada](docs/qa/execucoes/2026-12-27-conta/alertas.png)
+![Alerta de preço criado pela conta fictícia com oferta simulada](docs/qa/execucoes/2026-12-28-design/alertas.png)
 
 ---
 
@@ -90,7 +98,7 @@ Este projeto foi idealizado, estruturado e desenvolvido pelo desenvolvedor respo
 
 1. **Escopo de Uso da IA:**
    - **Auxílio na Conexão com as APIs Externas:** Suporte na implementação dos adaptadores de comunicação e rotinas de tratamento de *timeout*/contingência para as APIs públicas das lojas de jogos (Steam, GOG, CheapShark, Nuuvem e RAWG).
-   - **Melhoramento Pontual do Design:** Apoio no refinamento visual de componentes da interface e nos efeitos visuais interativos de fundo.
+   - **Design de interface** Apoio na hierarquia móvel, nas capas interativas, nas notificações e no painel de progresso.
    - **Qualidade de software:** Apoio na criação e execução dos testes, no diagnóstico de falhas de implantação e na documentação das evidências.
 2. **Desenvolvimento e Validação Integral pelo Desenvolvedor:**
    - **Todo o restante do sistema** — incluindo concepção, regras de negócio, fluxo de e-commerce, estrutura de rotas, modelagem de dados e integração entre módulos — **foi feito pelo próprio desenvolvedor com o auxílio da IA**.
@@ -117,7 +125,7 @@ Quando uma fonte falha, o sistema pode exibir a última cotação com data ou um
 ## ✨ Funcionalidades do Sistema
 
 ### 1. 🛒 Sistema de Venda de Jogos (Carrinho, Checkout & Entrega de Keys)
-- **Carrinho de Compras Persistente:** Adicione qualquer jogo do catálogo ou da busca ao carrinho com 1 clique.
+- **Carrinho de Compras Persistente:** Adicione uma oferta elegível diretamente na lista ou na busca. Os preços de referência ficam fora do checkout.
 - **Cupons de Desconto Funcionais:** Aplique cupons promocionais diretamente no carrinho (`HUNTER10`, `PRIMEIRACOMPRA`, `HUNTER20` e `HUNTER25`).
 - **Checkout Transparente (Simulado para Desenvolvimento):**
   - **PIX Instantâneo:** Concede +5% de desconto extra, gera QR Code e código *PIX Copia e Cola*.
@@ -125,8 +133,21 @@ Quando uma fonte falha, o sistema pode exibir a última cotação com data ou um
 - **Biblioteca / Minhas Keys (`Orders`):** Após confirmar a compra, o sistema gera automaticamente a **Chave de Ativação Digital (`XXXX-YYYY-ZZZZ-WWWW`)**, permitindo revelar a key, copiá-la para a área de transferência e abrir a página de ativação da Steam.
 
 ### 2. 🏆 Rank de Caçador e Sistema de Gamificação (`GamificationWidget`)
-- **Progressão Real de Nível e XP:** A barra de XP e o nível do Caçador evoluem em tempo real conforme você interage com o sistema (adicionando Keys ao carrinho, criando alertas de preço, resgatando jogos grátis ou completando missões).
-- **Conquistas, Missões Diárias e Recompensas VIP:** Clique sobre qualquer conquista ou no cabeçalho do Rank para resgatar XP, concluir missões diárias e desbloquear cupons exclusivos por nível.
+Abra o troféu para consultar missões, resgatar bônus de conquistas e ver os cupons do carrinho simulado. Cada 200 XP concedem um nível.
+
+| Atividade | XP | Limite diário |
+| --- | ---: | ---: |
+| Encontrar um título pela busca com pelo menos três caracteres | 20 | 5 |
+| Adicionar um jogo ao carrinho | 35 | 5 |
+| Abrir o link de uma oferta em uma loja | 25 | 5 |
+| Salvar uma meta de preço | 50 | 3 |
+| Comparar um jogo com score de 80 ou mais | 30 | 3 |
+| Abrir uma seleção de jogos gratuitos | 20 | 3 |
+| Fazer check-in pelo troféu | 15 | 1 |
+
+O progresso fica neste navegador e é separado por conta e visitante. A mesma ação no mesmo jogo pontua uma vez ao dia. Para links, cada combinação de jogo e loja conta uma vez. O GameHunter observa o clique de saída, sem validar a visita ou a compra em outro site.
+
+O sino dá boas-vindas ao visitante e permite abrir o cadastro. A caixa guarda confirmações de alertas, mudanças de nível e metas atingidas informadas pela API. Os avisos lidos ou descartados mantêm esse estado no navegador.
 
 ### 3. 🔐 Sistema de Login Flexível (Com ou Sem Login Obrigatório)
 - **Modo Visitante Completo:** Visitantes podem pesquisar jogos, comparar preços, subir de nível no Rank de Caçador, adicionar itens ao carrinho, finalizar compras, criar alertas e favoritar jogos sem obrigatoriedade de login.
