@@ -1,5 +1,7 @@
 # Testes do GameHunter com Cypress
 
+O [experimento com Impeccable](execucoes/2026-12-27-impeccable/README.md) reúne os casos EXP-01 a EXP-07 da vitrine 3D e dos pedidos em telas pequenas, com capturas e resultados da regressão.
+
 ## Primeira execução
 
 O [relatório inicial](execucoes/2026-12-26/README.md) associa os dez primeiros casos às capturas e ao código da época. O [primeiro ciclo de TDD](execucoes/2026-12-26-tdd/README.md) cobre busca, câmbio e checkout. O [ciclo das lojas](execucoes/2026-12-27-lojas/README.md) acrescenta 67 cenários de integração.
@@ -27,7 +29,7 @@ Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a a
 | `npm run cy:smoke` | Executa as verificações rápidas de Sobre e painel |
 | `npm run cy:api` | Executa os testes HTTP do catálogo e de acesso sem sessão |
 | `npm run cy:lojas` | Executa CT-018 a CT-084 no Chrome e grava o resumo em JSON |
-| `npm run cy:regressao` | Executa todos os 84 cenários Cypress e grava o resumo em JSON |
+| `npm run cy:regressao` | Executa os 91 cenários Cypress desta branch e grava o resumo em JSON |
 | `npm run cy:run -- --browser chrome` | Executa todos os testes no Chrome sem abrir a interface |
 | `npm run cy:evidencias` | Executa a suíte no Chrome, salva as capturas e grava o resumo em JSON |
 | `npm run cy:types` | Verifica o TypeScript do Cypress sem precisar de servidor |

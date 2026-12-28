@@ -30,11 +30,13 @@ A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`pub
 
 ## Qualidade de software e testes automatizados
 
+Nesta branch, a [vitrine 3D e a tela de pedidos](docs/qa/execucoes/2026-12-27-impeccable/README.md) acrescentam sete cenários à suíte. O relatório inclui capturas em desktop, tablet e celular e as instruções para voltar à versão anterior.
+
 [Guia de execução](docs/qa/README.md) · [TDD das lojas](docs/qa/execucoes/2026-12-27-lojas/README.md) · [TDD de busca, câmbio e checkout](docs/qa/execucoes/2026-12-26-tdd/README.md) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
 
 ### O que os testes verificam
 
-Na regressão local de 27/12/2026, **97 de 97 casos passaram**. O [Cypress executou 84 cenários](docs/qa/execucoes/2026-12-27-lojas/regressao.json) e o [Node.js executou 13 testes unitários](docs/qa/execucoes/2026-12-27-lojas/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
+Na regressão local da branch experimental em 27/12/2026, **104 de 104 casos passaram**. O [Cypress executou 91 cenários](docs/qa/execucoes/2026-12-27-impeccable/regressao.json) e o [Node.js executou 13 testes unitários](docs/qa/execucoes/2026-12-27-impeccable/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
 
 | Camada | Casos | Fluxos e regras |
 | --- | ---: | --- |
@@ -42,6 +44,7 @@ Na regressão local de 27/12/2026, **97 de 97 casos passaram**. O [Cypress execu
 | [Integração de lojas com Cypress](cypress/e2e/integracao/lojas.cy.ts) | 67 | Adaptadores reais de Steam, GOG, Green Man Gaming e GamersGate com respostas HTTP simuladas |
 | [API com Cypress](cypress/e2e/api/) | 6 | Catálogo, busca vazia, sessão de visitante e acesso a alertas e wishlist |
 | [Navegação](cypress/e2e/smoke/) e [compras simuladas](cypress/e2e/jogos/) | 11 | Painel, celular, busca, comparador, cupons, carrinho, checkout e biblioteca |
+| [Vitrine e pedidos](cypress/e2e/jogos/vitrine.cy.ts) | 7 | Preço atual, grade, teclado, arraste, chaves, pagamento e catálogo integrado |
 
 No ciclo de **desenvolvimento orientado por testes (TDD)**, reproduzimos três problemas antes de alterar a aplicação. Uma busca só com espaços retornava dez jogos, o conversor aceitava taxas inválidas e o checkout gravava frações de centavo. O [relatório](docs/qa/execucoes/2026-12-26-tdd/README.md) reúne os commits das falhas e correções, as capturas e os resultados de cada execução.
 
