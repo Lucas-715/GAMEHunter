@@ -1,39 +1,54 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Logo from "./Logo";
 import styles from "./SplashScreen.module.css";
 
 export default function SplashScreen() {
-  const [show, setShow] = useState(false);
+  const [phase, setPhase] = useState<'initial' | 'playing' | 'done'>('initial');
 
   useEffect(() => {
-    if (typeof navigator !== "undefined" && navigator.webdriver) return;
-    const alreadyShown = sessionStorage.getItem("gh_splash_shown");
-    if (alreadyShown) return;
-    sessionStorage.setItem("gh_splash_shown", "1");
-    setShow(true);
+    if (phase === 'done') return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+    if (phase === 'initial') {
+      try {
+        if (sessionStorage.getItem("gh_splash_shown")) return;
+      } catch {
+        return;
+      }
+      const frame = requestAnimationFrame(() => {
+        try {
+          sessionStorage.setItem("gh_splash_shown", "1");
+          setPhase('playing');
+        } catch {
+          return;
+        }
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    const dismiss = () => setPhase('done');
+    const events = ["keydown", "pointerdown", "wheel", "focusin"];
+    for (const event of events) window.addEventListener(event, dismiss);
+    reduced.addEventListener("change", dismiss);
+    const fallback = window.setTimeout(dismiss, 1500);
+    return () => {
+      window.clearTimeout(fallback);
+      for (const event of events) window.removeEventListener(event, dismiss);
+      reduced.removeEventListener("change", dismiss);
+    };
+  }, [phase]);
 
-    const timer = setTimeout(() => {
-      setShow(false);
-    }, 850);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!show) return null;
+  if (phase !== 'playing') return null;
 
   return (
-    <div className={styles.splashContainer} role="alert" aria-busy="true" aria-label="Carregando GameHunter">
-      <div className="flex flex-col items-center gap-4 animate-in zoom-in-95 duration-300">
-        <Logo size={115} />
-        <h1 className="text-3xl font-black tracking-widest text-foreground font-mono mt-2">
-          GAME<span className="text-primary">HUNTER</span>
-        </h1>
-        <p className="text-xs uppercase tracking-widest text-emerald-400/80 font-semibold">
-          Predador de Ofertas & Keys Digitais
-        </p>
+    <div className={styles.splash} aria-hidden="true" data-cy="abertura"
+      onAnimationEnd={event => {
+        if (event.target === event.currentTarget) setPhase('done');
+      }}>
+      <div className={styles.target}>
+        <img src="/logo.png" width={112} height={112} alt="" />
       </div>
+      <strong>Game<span>Hunter</span></strong>
     </div>
   );
 }

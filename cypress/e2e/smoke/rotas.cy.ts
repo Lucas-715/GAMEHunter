@@ -1,0 +1,114 @@
+import painel from "../../fixtures/painel.json";
+
+const abertura = '[data-cy="abertura"]';
+
+describe("Abertura, páginas públicas e ferramentas do visitante", () => {
+  beforeEach(() => {
+    cy.intercept("GET", "/api/games/dashboard", { fixture: "painel.json" });
+  });
+
+  it("SITE-01 revela a marca uma vez por aba sem capturar cliques", () => {
+    cy.viewport(390, 844);
+    cy.visit("/");
+    cy.get(abertura).should("have.css", "pointer-events", "none");
+    cy.get(abertura + " img").should(img => expect((img[0] as HTMLImageElement).naturalWidth).to.be.greaterThan(0));
+    cy.get(abertura).should("not.exist");
+    cy.reload();
+    cy.contains("main h1", "Aventura de Teste");
+    cy.window().its("sessionStorage.gh_splash_shown").should("eq", "1");
+    cy.get(abertura).should("not.exist");
+  });
+
+  it("SITE-02 pula a abertura para quem prefere movimento reduzido", () => {
+    cy.viewport(390, 844);
+    cy.visit("/", { onBeforeLoad(win) {
+      const media = win.matchMedia.bind(win);
+      cy.stub(win, "matchMedia").callsFake((q: string) => media(q.includes("prefers-reduced-motion") ? "all" : q));
+    } });
+    cy.contains("main h1", "Aventura de Teste");
+    cy.get(abertura).should("not.exist");
+    cy.window().then(win => expect(win.sessionStorage.getItem("gh_splash_shown")).to.eq(null));
+    if (Cypress.expose("relatorio")) cy.screenshot("sem-movimento", { capture: "viewport", overwrite: true });
+  });
+
+  it("SITE-03 abre privacidade no celular e volta ao início", () => {
+    cy.viewport(360, 800);
+    cy.visit("/privacy");
+    cy.contains("h1", "Privacidade e Diretrizes").should("be.visible");
+    cy.get('nav [aria-label="GameHunter, início"]').click();
+    cy.location("pathname").should("eq", "/");
+  });
+
+  it("SITE-04 exercita o formulário demonstrativo de contato e o limpa", () => {
+    cy.visit("/contact");
+    cy.get("form input").first().type("Hunter QA");
+    cy.get("form input").last().type("Interface de teste");
+    cy.get("form textarea").type("Teste local sem envio externo.");
+    cy.get("form button[type=submit]").click();
+    cy.contains("Mensagem Enviada!").should("be.visible");
+    cy.contains("button", "Enviar Outra Mensagem").click();
+    cy.get("form textarea").should("have.value", "");
+  });
+
+  it("SITE-05 vota, favorita, abre histórico e volta à loja no link direto", () => {
+    cy.intercept("GET", "/api/games/jogo-qa", { body: { game: painel.games[0] } });
+    cy.visit("/game/jogo-qa");
+    cy.get('[title="Recomendar preço"]').click().should("contain", "143");
+    cy.get('[title="Ainda não vale a pena"]').click().should("contain", "7");
+    cy.get('[title="Recomendar preço"]').should("contain", "142");
+    cy.get('[title="Favoritar Jogo"]').click();
+    cy.contains("button", "Histórico de Preços").click();
+    cy.get('[title="Visitar oferta em Steam"]').should("not.exist");
+    cy.contains("button", "Lojas & Cotações").click();
+    cy.get('[title="Visitar oferta em Steam"]').should("have.attr", "href", "https://example.org/oferta");
+    cy.reload();
+    cy.get('[title="Remover dos Favoritos"]').click();
+    cy.get('[title="Favoritar Jogo"]').should("exist");
+  });
+
+  it("SITE-06 oferece retorno ao início quando o jogo não existe", () => {
+    cy.intercept("GET", "/api/games/ausente", { statusCode: 404, body: {} });
+    cy.visit("/game/ausente");
+    cy.contains("h2", "Jogo não encontrado");
+    cy.get("main button").click();
+    cy.location("pathname").should("eq", "/");
+  });
+
+  it("SITE-07 marca os avisos como lidos e esvazia a caixa", () => {
+    cy.visit("/");
+    cy.get('nav [data-link="notifications"]').click();
+    cy.get('[title="Marcar todas como lidas"]').click();
+    cy.get('nav [data-link="notifications"]').should("have.attr", "title", "Notificações");
+    cy.contains("button", "Limpar todas as notificações").click();
+    cy.contains("Nenhuma notificação no momento.").should("be.visible");
+  });
+
+  it("SITE-08 abre e fecha economia e percorre missões e recompensas", () => {
+    cy.visit("/");
+    cy.get('[title="Ver métricas de economia acumulada"]').click();
+    cy.contains("Relatório de Economia").should("be.visible");
+    cy.contains("button", "Continuar Caçando").click();
+    cy.get('[title^="Clique para abrir Missões"]').click();
+    cy.contains("Central do Rank de Caçador").should("be.visible");
+    cy.contains("button", "Missões (+XP)").click();
+    cy.contains("Complete as tarefas de monitoramento").should("be.visible");
+    cy.contains("button", "Recompensas VIP").click();
+    cy.contains("libera cupons exclusivos").should("be.visible");
+  });
+
+  it("SITE-09 cria e apaga alerta de visitante pelo detalhe e pela página de alertas", () => {
+    cy.intercept("GET", "/api/games/jogo-qa", { body: { game: painel.games[0] } });
+    cy.visit("/game/jogo-qa");
+    cy.contains("button", "Definir Alerta de Preço").click();
+    cy.get('[placeholder="50,00"]').clear().type("49.90");
+    cy.contains("button", "Ativar Monitoramento").click();
+    cy.contains("Alerta Ativo com Sucesso!").should("be.visible");
+    cy.visit("/wishlist");
+    cy.contains("main", "R$ 49,90").should("be.visible");
+    cy.get('[title="Pausar Alerta"]').click();
+    cy.get('[title="Retomar Monitoramento"]').should("be.visible");
+    cy.get('[title="Excluir Alerta"]').click();
+    cy.contains("Nenhum alerta cadastrado").should("be.visible");
+    cy.window().then(win => expect(win.localStorage.getItem("gamehunter_local_alerts")).to.eq("[]"));
+  });
+});

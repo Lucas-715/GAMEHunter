@@ -81,12 +81,12 @@
 .actions button { min-height: 50px; padding-inline: clamp(14px, 1.6vw, 26px); white-space: nowrap; }
 .actions button:first-child { background: var(--accent); color: #062514; }
 .actions button:last-child { background: #ffffff0c; border: 1px solid #ffffff4a; }
-.paging { grid-area: paging; gap: 4px; }
-.paging button { color: #c2cac5; }
-.paging button svg { width: 19px; }
-.counter { font-size: .94rem; font-weight: 650; min-width: 65px; text-align: center; }
-.counter small { font-size: inherit; color: #a9b3af; }
-.paging .flip { margin-left: 10px; font-size: .875rem; }
+.paging { grid-area: paging; justify-self: start; gap: 0; color: #84918c; }
+.paging button { color: #687873; }
+.paging button svg { width: 17px; stroke-width: 1.6; }
+.counter { font-size: .8rem; font-variant-numeric: tabular-nums; font-weight: 500; min-width: 54px; text-align: center; }
+.counter small { font-size: inherit; }
+.paging:is(:focus-within, :hover, :active), .paging button:is(:focus-visible, :active) { color: #e1ebe6; }
 .shelf button:disabled { opacity: .45; cursor: default; }
 .modes { grid-area: modes; justify-self: center; gap: 4px; }
 .modes button { color: #8e9e99; }
@@ -180,7 +180,6 @@
   .shelf { grid-template-columns: 46fr 54fr; }
   .actions { gap: 7px; }
   .actions button { font-size: .84rem; padding: 0 12px; }
-  .paging { gap: 0; }
   .back { padding: 5%; }
   .back span { padding-block: 4%; }
 }
@@ -212,8 +211,7 @@
   .back svg { display: none; }
   .paging, .modes { gap: 0; }
   .paging { margin-left: -6px; }
-  .paging .flip { margin: 0; }
-  .paging .flip span, .meta { display: none; }
+  .meta { display: none; }
   .modes { margin-right: -6px; }
   .details { min-width: 0; margin-top: 8px; }
   .details h1 { font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.1; letter-spacing: -.03em; }
@@ -226,7 +224,7 @@
   .actions button:first-child { flex: 1.18; }
 }
 @media (max-width: 394px) {
-  .counter { display: none; }
+  .counter { min-width: 45px; font-size: .75rem; }
   .paging { margin-left: -10px; }
   .modes { margin-right: -10px; }
 }

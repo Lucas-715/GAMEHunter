@@ -50,9 +50,9 @@ describe("Vitrine interativa e pedidos", () => {
     cy.press(Cypress.Keyboard.Keys.RIGHT);
     cy.get("h1").should("have.text", "Aventura 2");
     cy.press(Cypress.Keyboard.Keys.ENTER);
-    cy.contains("button", /^Ver capa$/).should("be.visible");
+    cy.get('#cover-prices').should("have.attr", "aria-hidden", "false");
     cy.press(Cypress.Keyboard.Keys.ESC);
-    cy.contains("button", /^Virar capa$/).should("be.visible");
+    cy.get('#cover-prices').should("have.attr", "aria-hidden", "true");
   });
 
   it("EXP-04 arrasta na horizontal e preserva a rolagem vertical", () => {
@@ -123,11 +123,13 @@ describe("Reprodução e navegação móvel", () => {
     cy.get("h1").should("have.text", "Aventura 1");
     cy.get(vitrine + ' [aria-live="off"]').should("exist");
     cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 2");
-    cy.get('button[aria-label="Pausar carrossel"]').click({ scrollBehavior: false });
+    cy.get('[data-play], button[title="Virar capa"], button[aria-label$="carrossel"]').should("not.exist");
+    cy.get(palco).focus();
+    cy.get(vitrine + ' [aria-live="polite"]').should("exist");
     // A seleção deve permanecer parada por mais de um ciclo real de 6,5 segundos.
     cy.wait(7000);
     cy.get("h1").should("have.text", "Aventura 2");
-    cy.get('button[aria-label="Reproduzir carrossel"]').click({ scrollBehavior: false });
+    cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.get(vitrine + ' [aria-live="off"]').should("exist");
     cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 3");
     cy.get('button[aria-label="Grade"]').click({ scrollBehavior: false });
@@ -144,7 +146,7 @@ describe("Reprodução e navegação móvel", () => {
           original(query === "(prefers-reduced-motion: reduce)" ? "all" : query));
       },
     });
-    cy.get('button[aria-label="Reproduzir carrossel"]').should("be.visible");
+    cy.get(vitrine + ' [aria-live="polite"]').should("exist");
     cy.get('button[aria-label="Próximo jogo"]').click();
     cy.get("h1").should("have.text", "Aventura 2");
   });
@@ -190,9 +192,11 @@ describe("Reprodução e navegação móvel", () => {
 describe("Vitrine com o catálogo integrado", () => {
   it("EXP-07 mostra jogos do painel em três formatos sem ultrapassar a tela", () => {
     cy.viewport(1440, 960);
-    cy.visit("/");
+    // SITE-01 testa a primeira visita. Para fotografar só o catálogo, use uma aba que já viu a logo.
+    cy.visit("/", { onBeforeLoad(win) { win.sessionStorage.setItem("gh_splash_shown", "1"); } });
     cy.get(vitrine + " h1").should("not.be.empty");
     const conferir = (nome: string) => {
+      cy.get('[data-cy="abertura"]').should("not.exist");
       cy.scrollTo("top");
       semCorte("html, nav");
       cy.get(palco + " button").filter('[aria-current="true"]').should("be.visible");
@@ -215,7 +219,8 @@ describe("Vitrine com o catálogo integrado", () => {
     cy.viewport(390, 844);
     cy.get('button[aria-label="Leque"]').click();
     conferir("leque-mobile");
-    cy.get('button[title="Virar capa"]').click();
+    cy.get(palco + ' button[aria-current="true"]').click({ scrollBehavior: false });
+    cy.get('#cover-prices').should("have.attr", "aria-hidden", "false");
     conferir("verso-mobile");
   });
 });

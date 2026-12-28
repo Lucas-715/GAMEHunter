@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, ArrowRightLeft, GalleryHorizontal, Layers, LayoutGrid, Pause, Play, RotateCw, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowRightLeft, GalleryHorizontal, Layers, LayoutGrid, RotateCw, ShoppingCart } from 'lucide-react';
 import type { GameItem } from '../lib/types';
 import styles from './GameShelf.module.css';
 
@@ -124,10 +124,10 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
   return (
     <section className={styles.shelf} aria-label="Vitrine de jogos" data-mode={mode}
       onFocus={event => {
-        if (event.target.matches(':focus-visible') && !event.target.closest('[data-play]')) setPaused(true);
+        if (event.target.matches(':focus-visible')) setPaused(true);
       }}
       onPointerOver={event => {
-        if (event.pointerType === 'mouse') setHovered(!!(event.target as HTMLElement).closest('button:not([data-play]), [data-dragging]'));
+        if (event.pointerType === 'mouse') setHovered(!!(event.target as HTMLElement).closest('button, [data-dragging]'));
       }}
       onPointerLeave={() => setHovered(false)}>
       <div className={styles.scene} aria-hidden="true">
@@ -169,7 +169,8 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
       </div>
 
       <div className={styles.gallery}>
-        <div ref={stage} role="group" tabIndex={0} aria-label="Capas. Use as setas para navegar e Enter para virar."
+        <div ref={stage} role="group" tabIndex={0} aria-label="Capas. Use as setas para navegar, Enter para virar e espaço para pausar ou retomar."
+          aria-keyshortcuts="ArrowLeft ArrowRight Enter Space Escape"
           className={styles.stage} data-mode={mode}
           onKeyDown={event => {
             if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -177,6 +178,9 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
               pick(index + (event.key === 'ArrowRight' ? 1 : -1));
             } else if (event.key === 'Enter' && event.target === event.currentTarget && mode !== 'grid') {
               setFlipped(!flipped);
+            } else if (event.key === ' ' && event.target === event.currentTarget && canPlay) {
+              event.preventDefault();
+              if (!event.repeat) setPaused(value => !value);
             } else if (event.key === 'Escape') setFlipped(false);
           }}
           onPointerDown={begin} onPointerMove={move} onPointerUp={event => finish(event)}
@@ -227,13 +231,6 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
         <button type="button" aria-label="Jogo anterior" disabled={count < 2} onClick={() => pick(index - 1)}><ArrowLeft /></button>
         <span className={styles.counter}>{number(index + 1)} <small>/ {number(count)}</small></span>
         <button type="button" aria-label="Próximo jogo" disabled={count < 2} onClick={() => pick(index + 1)}><ArrowRight /></button>
-        {canPlay && <button type="button" data-play aria-label={paused ? 'Reproduzir carrossel' : 'Pausar carrossel'}
-          title={paused ? 'Reproduzir carrossel' : 'Pausar carrossel'} onClick={() => setPaused(!paused)}>
-          {paused ? <Play size={17} /> : <Pause size={17} />}
-        </button>}
-        {mode !== 'grid' && <button type="button" className={styles.flip} aria-label={flipped ? 'Ver capa' : 'Virar capa'} title={flipped ? 'Ver capa' : 'Virar capa'} onClick={() => setFlipped(!flipped)}>
-          <RotateCw size={18} /><span>{flipped ? 'Ver capa' : 'Virar capa'}</span>
-        </button>}
       </div>
       <div className={styles.modes} role="group" aria-label="Organizar capas">
         {arrangements.map(({ id, label, Icon }) =>
