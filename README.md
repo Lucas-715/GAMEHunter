@@ -30,7 +30,9 @@ A abertura revela a marca **Green Skull Headset** (`public/logo.png`) uma vez po
 
 ## Qualidade de software e testes automatizados
 
-A [avaliação de qualidade, pagamentos e alertas](docs/qa/execucoes/2026-12-28-sonar/README.md) reúne os testes com Resend simulado e as capturas das três etapas do SonarJS local. A análise no SonarCloud aguarda importação.
+A [primeira análise oficial do SonarCloud](docs/qa/execucoes/2026-12-28-sonarcloud/README.md) registrou 77 apontamentos na `master` em `28dd70c`. Consulte o [painel atual](https://sonarcloud.io/summary/overall?id=Lucas-715_GAMEHunter&branch=master) para acompanhar novas revisões.
+
+A [avaliação de qualidade, pagamentos e alertas](docs/qa/execucoes/2026-12-28-sonar/README.md) reúne os testes com Resend simulado e as capturas das três etapas do SonarJS local.
 
 A [revisão de interface e rank](docs/qa/execucoes/2026-12-28-design/README.md) reúne a nova navegação, os testes de XP e os avisos da conta, com seis capturas de tela.
 
@@ -42,13 +44,14 @@ Veja a [validação dos preços e do carrossel automático](docs/qa/execucoes/20
 
 ### O que os testes verificam
 
-Na regressão local da branch experimental em 28/12/2026, **160 de 160 casos passaram**. O [Cypress executou 126 cenários](docs/qa/execucoes/2026-12-28-sonar/regressao.json) e o [Node.js executou 34 testes](docs/qa/execucoes/2026-12-28-sonar/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
+Na regressão local da branch experimental em 28/12/2026, **164 de 164 casos passaram**. O [Cypress executou 130 cenários](docs/qa/execucoes/2026-12-28-sonarcloud/depois/regressao.json) e o [Node.js executou 34 testes](docs/qa/execucoes/2026-12-28-sonarcloud/depois/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
 
 | Camada | Casos | Fluxos e regras |
 | --- | ---: | --- |
 | [Navegação e rank](cypress/e2e/jogos/hunter.cy.ts) | 8 | Convite, cadastro, check-in, XP, sino, filtros, troca de perfil e alerta em 320 px |
 | [Progressão no Node.js](tests/hunter.test.ts) | 5 | Limite diário, bônus, nível e deduplicação de avisos |
 | [Conta local e alertas](cypress/e2e/conta/conta.cy.ts) | 13 | Cadastro, sessão, perfil, lista, alertas, checkout, importação simulada e conta demo |
+| [Acessibilidade dos formulários](cypress/e2e/smoke/acessibilidade.cy.ts) | 4 | Foco no cadastro e nas preferências, estado selecionado no desconto e no pagamento simulado |
 | [Páginas e ferramentas](cypress/e2e/smoke/rotas.cy.ts) | 9 | Abertura, privacidade, contato, detalhes, votos, favoritos, avisos, economia, rank e login obrigatório para alertas |
 | [Rotinas do servidor](tests/rotinas.test.ts) | 6 | Lote vazio, catálogo sem duplicação e avanço da coleta até o 11º jogo em SQLite temporário, aceite e falha de e-mail |
 | [Preços e cache com Node.js](tests/prices.test.ts) | 10 | Validação em BRL, dados de referência, correspondência, lote, expiração, HTTP 429 e concorrência |

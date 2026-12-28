@@ -1,32 +1,42 @@
 // Reconstrói a lista a partir das respostas da Web API, sem usuário, token ou código-fonte.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const folder = 'cypress/screenshots/cloud-audit';
 const read = name => JSON.parse(readFileSync(join(folder, name + '.json'), 'utf8'));
 const out = join(folder, 'relatorio');
 mkdirSync(out, {recursive:true});
-const source = read('issues');
-const analysis = read('project_analyses').analyses[0];
-const project = read('measures').component;
-const metrics = Object.fromEntries(project.measures.map(m => [m.metric, m.value]));
-const gate = read('qualitygates').projectStatus;
-const hotspots = read('hotspots');
-const order = ['VULNERABILITY', 'BUG', 'CODE_SMELL'];
-const issues = source.issues.map(i => {
-  assert.equal(i.project, project.key);
-  assert.equal(i.lastChangeAnalysisUuid, analysis.key);
-  const {key, type, impacts, severity, rule, line, message, effort, issueStatus} = i;
-  const file = i.component.slice(project.key.length+1);
-  return {key,type,impacts,severity,rule,file,line,message,effort,issueStatus};
-}).sort((a,b) => order.indexOf(a.type)-order.indexOf(b.type) ||
-  a.rule.localeCompare(b.rule) || a.file.localeCompare(b.file) || a.line-b.line);
-assert.equal(issues.length, source.paging.total);
-assert.equal(new Set(issues.map(i => i.key)).size, Number(metrics.violations));
-assert.equal(hotspots.paging.total, hotspots.hotspots.length);
-const report = {project:project.key, branch:'master', revision:analysis.revision,
-  analysis:analysis.key, date:analysis.date, metrics, gate, hotspots:hotspots.hotspots, issues};
+function fromApi() {
+  const source = read('issues');
+  const analysis = read('project_analyses').analyses[0];
+  const project = read('measures').component;
+  const metrics = Object.fromEntries(project.measures.map(m => [m.metric, m.value]));
+  const gate = read('qualitygates').projectStatus;
+  const hotspots = read('hotspots');
+  const order = ['VULNERABILITY', 'BUG', 'CODE_SMELL'];
+  const issues = source.issues.map(i => {
+    assert.equal(i.project, project.key);
+    assert.equal(i.lastChangeAnalysisUuid, analysis.key);
+    const {key, type, impacts, severity, rule, line, message, effort, issueStatus} = i;
+    const file = i.component.slice(project.key.length+1);
+    return {key,type,impacts,severity,rule,file,line,message,effort,issueStatus};
+  }).sort((a,b) => order.indexOf(a.type)-order.indexOf(b.type) ||
+    a.rule.localeCompare(b.rule) || a.file.localeCompare(b.file) || a.line-b.line);
+  assert.equal(issues.length, source.paging.total);
+  assert.equal(new Set(issues.map(i => i.key)).size, Number(metrics.violations));
+  assert.equal(hotspots.paging.total, hotspots.hotspots.length);
+  return {project:project.key, branch:'master', revision:analysis.revision,
+    analysis:analysis.key, date:analysis.date, metrics, gate, hotspots:hotspots.hotspots, issues};
+}
+const report = process.argv.includes('--api')
+  ? fromApi()
+  : JSON.parse(readFileSync(fileURLToPath(new URL('./antes/analise.json', import.meta.url)), 'utf8'));
+const {issues, date, revision} = report;
+const analysis = {date, revision};
+const project = {key:report.project};
+assert.equal(issues.length, Number(report.metrics.violations));
 writeFileSync(join(out,'analise.json'), JSON.stringify(report,null,2)+'\n');
 const md = ['# Apontamentos da primeira análise', '',
   'SonarQube Cloud · ' + project.key + ' · master · ' + analysis.revision + ' · ' + analysis.date,'',

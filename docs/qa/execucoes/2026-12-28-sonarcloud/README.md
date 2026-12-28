@@ -38,3 +38,43 @@ Os dois prints do painel público foram obtidos pelo Cypress sem sessão autenti
 A [análise local com SonarJS](../2026-12-28-sonar/README.md) usou outro perfil, com 57 ocorrências para a mesma revisão da master. A sequência local de 69, 67 e 27 corresponde a outras revisões da branch experimental. As contagens de ferramentas ou revisões diferentes não medem diretamente quantos itens o Cloud encerrou.
 
 Na branch experimental, antes desta rodada, as duas rotas já usavam [criação de usuário sem senha provisória](../../../../lib/account-records.ts). O acesso à loja em [app/page.tsx](../../../../app/page.tsx) já usava `noopener,noreferrer`. O [carrinho](../../../../components/CartModal.tsx) e a [carga de dados de exemplo](../../../../prisma/seed.ts) já tinham substituído as quatro chamadas identificadas. A confirmação oficial depende da análise da revisão correspondente.
+
+## Primeiro lote de correções · 1608f58
+
+O commit `4bd2b87` preservou as evidências da master antes de mudar a aplicação. No ambiente de QA em `127.0.0.1:3100`, escrevemos [quatro testes de acessibilidade](../../../../cypress/e2e/smoke/acessibilidade.cy.ts) e registramos as [quatro falhas iniciais](tdd/falhas.json). A sessão, as ofertas e os dados do perfil desses casos são simulados. Após a correção, os quatro testes passaram na regressão completa.
+
+| Caso | Comportamento verificado | Falha no Cypress | Tela após a correção |
+| --- | --- | --- | --- |
+| A11Y-01 | Clicar no rótulo leva o foco ao nome, e-mail ou senha | [Antes](tdd/01.png) | [Cadastro](depois/cadastro.png) |
+| A11Y-02 | Clicar em moeda e região leva o foco ao seletor correspondente | [Antes](tdd/02.png) | [Preferências](depois/preferencias.png) |
+| A11Y-03 | O grupo de descontos tem legenda e o botão selecionado informa seu estado | [Antes](tdd/03.png) | [Importação de demonstração](depois/desconto.png) |
+| A11Y-04 | O grupo de formas de pagamento tem legenda e expõe a opção ativa | [Antes](tdd/04.png) | [Simulação](depois/simulacao.png) |
+
+As capturas mostram a tela. Os testes verificam o foco e o atributo `aria-pressed`, que não podem ser confirmados só pela aparência. O GameHunter está em desenvolvimento e não realiza transações bancárias reais.
+
+Também substituímos áreas clicáveis por controles nativos, removemos o foco automático dos campos apontados e identificamos o campo de preço alvo. A seleção de um jogo na importação usa a própria caixa de seleção. As conversões restantes usam os métodos de `Number`. O encerramento da sessão trata falhas, e os dois scripts de diagnóstico retornam código de erro em caso de rejeição. A consulta de detalhes mantém tratamento de erro interno e explicita que roda em segundo plano.
+
+### Validação
+
+- [130 cenários no Chrome](depois/regressao.json) em 13 arquivos e [34 testes no Node.js](depois/unitarios.tap) aprovados. Sem falhas ou casos ignorados. Os dois testes do painel externo ficam separados dessa soma.
+- Compilação do Next.js, tipos do Cypress e ESLint dos arquivos alterados aprovados.
+- [SonarJS local](depois/sonarjs-local.json) registrou 27 ocorrências em 101 arquivos. São 18 condicionais aninhadas e nove funções complexas. O perfil local não cobre todas as regras da análise automática.
+- A revisão das correções pelo SonarCloud ainda depende de uma nova análise. A lista pública da master permanece como referência. Nenhum item foi marcado manualmente como resolvido.
+
+### Reprodução
+
+Com as dependências do projeto instaladas, rode na raiz do repositório. O primeiro comando recria a lista Markdown, o JSON e as páginas HTML em `cypress/screenshots/cloud-audit/relatorio` a partir da cópia preservada. O segundo inicia o servidor de QA com envio de e-mail desabilitado.
+
+```powershell
+node docs/qa/execucoes/2026-12-28-sonarcloud/relatorio.mjs
+npm.cmd run cy:server
+```
+
+Em outro terminal, execute a suíte do Node.js e o Cypress em uma pasta separada. Os testes de integração usam respostas controladas para as lojas. Uma busca integrada pode consultar APIs externas.
+
+```powershell
+npm.cmd test
+npm.cmd run cy:regressao -- --config screenshotsFolder=cypress/screenshots/regressao-local,trashAssetsBeforeRuns=false
+```
+
+O [teste do painel público](painel.cy.js) registra a primeira revisão e a contagem inicial. É uma evidência histórica, fora da suíte regular. O painel pode mudar após novos envios.

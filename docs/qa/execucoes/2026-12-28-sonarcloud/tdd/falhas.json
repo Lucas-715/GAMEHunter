@@ -1,0 +1,38 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-28T17:46:31.851Z",
+  "endedAt": "2026-12-28T17:46:50.992Z",
+  "durationMs": 19141,
+  "passed": 0,
+  "failed": 4,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/e2e/smoke/acessibilidade.cy.ts",
+      "title": "Acessibilidade dos formulários / A11Y-01 liga nome, e-mail e senha aos campos de cadastro",
+      "state": "failed",
+      "durationMs": 6191
+    },
+    {
+      "spec": "cypress/e2e/smoke/acessibilidade.cy.ts",
+      "title": "Acessibilidade dos formulários / A11Y-02 liga os rótulos aos seletores de região e moeda",
+      "state": "failed",
+      "durationMs": 4474
+    },
+    {
+      "spec": "cypress/e2e/smoke/acessibilidade.cy.ts",
+      "title": "Acessibilidade dos formulários / A11Y-03 informa o desconto selecionado na importação",
+      "state": "failed",
+      "durationMs": 3926
+    },
+    {
+      "spec": "cypress/e2e/smoke/acessibilidade.cy.ts",
+      "title": "Acessibilidade dos formulários / A11Y-04 expõe a forma selecionada sem depender da cor do botão",
+      "state": "failed",
+      "durationMs": 4321
+    }
+  ]
+}

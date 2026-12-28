@@ -94,14 +94,4 @@ Abra os HTML numerados no Chrome. As capturas desta execução usaram uma janela
 
 ## SonarQube Cloud
 
-**Organização `lucas-715` conectada pelo GitHub. Importação pendente.** O painel informou que `GAMEHunter` seria criado como projeto público. Ainda não há resultado de Quality Gate, cobertura ou classificação oficial do projeto. As regras e o escopo do serviço podem diferir do plugin local.
-
-1. [Importar via GitHub](https://docs.sonarsource.com/sonarqube-cloud/getting-started/github) apenas `Lucas-715/GAMEHunter`. Conferir a organização, a região e a chave atribuída ao projeto.
-2. Para comparar o código local, usar o modo de análise por scanner, com `SONAR_TOKEN` no ambiente privado do processo. A análise automática da branch remota não inclui essas mudanças locais.
-3. Rodar o [scanner npm](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-for-npm/using) com o mesmo [escopo](../../../../sonar-project.properties), perfil e projeto, primeiro numa árvore de trabalho de `2e28a07` e depois na versão corrigida. Copiar o arquivo de configuração para a árvore inicial. Aguardar o processamento e salvar a lista de ocorrências, a visão geral e o Quality Gate antes de iniciar a próxima análise.
-
-Exemplo para a região europeia, após definir as variáveis no PowerShell. Para a região americana, usar `-Dsonar.region=us` conforme o painel.
-
-```powershell
-npx.cmd --yes @sonar/scan@5.1.0 "-Dsonar.organization=$env:SONAR_ORGANIZATION" "-Dsonar.projectKey=$env:SONAR_PROJECT_KEY" "-Dsonar.host.url=https://sonarcloud.io"
-```
+A importação pública foi concluída após esta rodada. A [primeira análise oficial](../2026-12-28-sonarcloud/README.md) avaliou a `master` em `28dd70c`. O projeto usa análise automática via GitHub. Para comparar futuras revisões, confira o commit no [painel](https://sonarcloud.io/summary/overall?id=Lucas-715_GAMEHunter&branch=master) antes de interpretar os resultados. O [arquivo de configuração do scanner](../../../../sonar-project.properties) fica reservado para uma possível migração para análise por CI.
