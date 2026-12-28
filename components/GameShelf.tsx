@@ -163,7 +163,7 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
             <ArrowRightLeft size={17} />Comparar Lojas
           </button>
           <button type="button" disabled={!store || game.priceSource === 'reference'} onClick={() => onQuickBuy(game)}>
-            <ShoppingCart size={18} />Comprar Key
+            <ShoppingCart size={18} />Simular compra
           </button>
         </div>
       </div>

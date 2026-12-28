@@ -20,6 +20,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [error, setError] = useState('');
   const router = useRouter();
 
+  const submitText = isLogin ? 'Entrar' : 'Registrar';
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -124,7 +125,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           </div>
 
           <button type="submit" className={styles.submitBtn} disabled={loading}>
-            {loading ? <Loader2 className={styles.spinner} size={18} /> : (isLogin ? 'Entrar' : 'Registrar')}
+            {loading ? <Loader2 className={styles.spinner} size={18} /> : submitText}
           </button>
         </form>
 

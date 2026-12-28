@@ -59,7 +59,7 @@ describe("Steam | integridade da busca e dos detalhes", () => {
   ] as const) {
     it(`CT-${id} recusa detalhes com ${reason}`, async () => {
       respond = () => Response.json({ 42: { success: true, data: { price_overview: overview } } });
-      expect(await steam.getPriceByIdentifier("42")).to.equal(null);
+      assert.isNull(await steam.getPriceByIdentifier("42"));
       expect(calls[0].searchParams.get("appids")).to.equal("42");
     });
   }
@@ -77,7 +77,7 @@ describe("Steam | integridade da busca e dos detalhes", () => {
 
   it("CT-032 preserva caracteres especiais e a região brasileira na consulta", async () => {
     respond = () => Response.json({ items: [{ ...game, price: 4599 }] });
-    expect((await steam.searchByTitle("Água & Fogo + 2"))[0].price).to.equal(45.99);
+    expect((await steam.searchByTitle("Água & Fogo + 2"))[0].price).to.be.closeTo(45.99, 1e-10);
     expect(calls[0].searchParams.get("term")).to.equal("Água & Fogo + 2");
     expect(calls[0].searchParams.get("cc")).to.equal("BR");
   });
@@ -111,19 +111,20 @@ describe("GOG | catálogo e seleção por ID", () => {
   ] as const) {
     it(`CT-${id} rejeita ${reason} na consulta por identificador`, async () => {
       respond = () => Response.json({ products: [{ ...product, price }] });
-      expect(await gog.getPriceByIdentifier("42")).to.equal(null);
+      assert.isNull(await gog.getPriceByIdentifier("42"));
       expect(calls[0].searchParams.get("id")).to.equal("42");
     });
   }
 
   it("CT-046 localiza o ID solicitado mesmo que outro jogo venha antes", async () => {
     respond = () => Response.json({ products: [{ ...validGog, id: 7, price: money("70") }, validGog] });
-    expect((await gog.getPriceByIdentifier("42"))?.price).to.equal(19.99);
+    expect((await gog.getPriceByIdentifier("42"))?.price).to.be.closeTo(19.99, 1e-10);
   });
 
   it("CT-047 não atribui o preço de outro ID ao jogo solicitado", async () => {
     respond = () => Response.json({ products: [validGog] });
-    expect(await gog.getPriceByIdentifier("7")).to.equal(null);
+    assert.isNull(await gog.getPriceByIdentifier("7"));
+    expect(calls[0].searchParams.get("id")).to.eq("7");
   });
 
   it("CT-048 remove espaços do ID e constrói um link quando a loja o omite", async () => {
@@ -160,19 +161,19 @@ const requestsToStore = () => calls.filter((url) => url.hostname === "www.cheaps
 describe("CheapShark | consulta, detalhes, conversão e link da loja", () => {
   it("CT-049 interrompe a busca ao receber HTTP 429 mesmo com JSON preenchido", async () => {
     cheapShark({ searchStatus: 429 });
-    expect(await gmg.getPriceByIdentifier(title)).to.equal(null);
+    assert.isNull(await gmg.getPriceByIdentifier(title));
     expect(calls).to.have.length(1);
   });
 
   it("CT-050 descarta uma página de detalhes com HTTP 503", async () => {
     cheapShark({ detailsStatus: 503 });
-    expect(await gmg.getPriceByIdentifier(title)).to.equal(null);
+    assert.isNull(await gmg.getPriceByIdentifier(title));
     expect(calls).to.have.length(2);
   });
 
   it("CT-051 evita chamadas para identificador vazio", async () => {
     cheapShark();
-    expect(await gate.getPriceByIdentifier(" ")).to.equal(null);
+    assert.isNull(await gate.getPriceByIdentifier(" "));
     expect(calls).to.have.length(0);
   });
 
@@ -184,13 +185,13 @@ describe("CheapShark | consulta, detalhes, conversão e link da loja", () => {
 
   it("CT-053 não requisita detalhes sem gameID", async () => {
     cheapShark({ hits: [{ external: title }] });
-    expect(await gmg.getPriceByIdentifier(title)).to.equal(null);
+    assert.isNull(await gmg.getPriceByIdentifier(title));
     expect(requestsToStore()).to.have.length(1);
   });
 
   it("CT-054 descarta ID malformado sem criar parâmetros adicionais", async () => {
     cheapShark({ hits: [{ ...gameHit, gameID: "42&extra=7" }] });
-    expect(await gmg.getPriceByIdentifier(title)).to.equal(null);
+    assert.isNull(await gmg.getPriceByIdentifier(title));
     expect(requestsToStore()).to.have.length(1);
   });
 
@@ -208,7 +209,7 @@ describe("CheapShark | consulta, detalhes, conversão e link da loja", () => {
 
   it("CT-057 não consulta detalhes de título sem correspondência", async () => {
     cheapShark({ hits: [{ ...gameHit, external: "Oceano" }] });
-    expect(await gmg.getPriceByIdentifier(title)).to.equal(null);
+    assert.isNull(await gmg.getPriceByIdentifier(title));
     expect(requestsToStore()).to.have.length(1);
   });
 
@@ -222,7 +223,7 @@ describe("CheapShark | consulta, detalhes, conversão e link da loja", () => {
   ] as const) {
     it(`CT-${id} não publica ${reason} na Green Man Gaming`, async () => {
       cheapShark({ deals: [invalid] });
-      expect(await gmg.getPriceByIdentifier(title)).to.equal(null);
+      assert.isNull(await gmg.getPriceByIdentifier(title));
       expect(calls).to.have.length(2);
     });
   }
@@ -274,7 +275,7 @@ describe("Identidade do jogo | correspondência entre lojas", () => {
   ] as const) {
     it(`CT-${id} impede cotar “${other}” no lugar de “${query}”`, async () => {
       respond = () => Response.json({ items: [{ ...game, name: other }] });
-      expect(await steam.getPriceByIdentifier(query)).to.equal(null);
+      assert.isNull(await steam.getPriceByIdentifier(query));
       expect(calls).to.have.length(1);
     });
   }
@@ -283,7 +284,7 @@ describe("Identidade do jogo | correspondência entre lojas", () => {
     respond = () => Response.json({ products: [
       { ...validGog, id: 3, title: title + " Deluxe Edition", price: money("70") }, validGog,
     ] });
-    expect((await gog.getPriceByIdentifier(title))?.price).to.equal(19.99);
+    expect((await gog.getPriceByIdentifier(title))?.price).to.be.closeTo(19.99, 1e-10);
   });
 
   it("CT-082 preserva acentos na identificação do jogo e no link escolhido", async () => {
@@ -295,7 +296,8 @@ describe("Identidade do jogo | correspondência entre lojas", () => {
 
   it("CT-083 recusa um título GOG incompatível mesmo com preço válido", async () => {
     respond = () => Response.json({ products: [validGog] });
-    expect(await gog.getPriceByIdentifier("Ventos")).to.equal(null);
+    assert.isNull(await gog.getPriceByIdentifier("Ventos"));
+    expect(calls[0].searchParams.get("query")).to.eq("like:Ventos");
   });
 
   it("CT-084 prioriza o título correto entre nomes em alfabetos não latinos", async () => {

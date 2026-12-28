@@ -63,7 +63,7 @@ export function CartProvider({ children }: {children: React.ReactNode}) {
       price: finalPrice,
       storeName: finalStore,
       coverImageUrl: game.coverImageUrl,
-      platform: finalStore.toLowerCase().includes('gog') ? 'GOG DRM-Free Key' : 'Chave Steam Oficial',
+      platform: 'Chave de demonstração',
     };
 
     const exists = cart.some(i => i.gameId === game.id);

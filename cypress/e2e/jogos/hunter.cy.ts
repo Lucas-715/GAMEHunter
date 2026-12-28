@@ -169,14 +169,19 @@ describe("Descoberta e progresso do caçador", () => {
     points(20);
   });
 
-  it("UX-08 confirma alerta local, pontos e economia potencial em 320 px", () => {
+  it("UX-08 confirma alerta da conta, pontos e economia potencial em 320 px", () => {
     cy.viewport(320, 740);
+    cy.intercept("GET", "/api/auth/session", { body: { user: { id: "conta-qa", name: "Luz", email: "qa@example.invalid" } } });
+    cy.intercept("GET", "/api/alerts", { body: { alerts: [] } }).as("alertas");
+    cy.intercept("POST", "/api/alerts", { statusCode: 201, body: { alert: { id: "alerta-teste" }, emailConfigured: true } }).as("salvar");
     visit();
+    cy.wait("@alertas");
     cy.contains("button", "Comparar Lojas").click();
     cy.contains("button", "Definir Alerta de Preço").click();
     cy.get('input[placeholder="50,00"]').clear().type("45.00");
     cy.contains("button", "Ativar Monitoramento").click();
-    cy.contains("Salva neste navegador.").should("be.visible");
+    cy.contains("O aviso irá para qa@example.invalid").should("be.visible");
+    cy.wait("@salvar").its("request.body").should("deep.equal", { gameId: game.id, conditionValue: 45 });
     cy.contains("Alerta Ativo com Sucesso!").should("not.exist");
     points(80);
     cy.get(bell).click();

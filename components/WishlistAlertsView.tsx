@@ -47,23 +47,14 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
     setActionLoading(id);
     setSaveError(false);
     try {
-      if (id.startsWith('local-')) {
-        const local: WishlistAlert[] = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-        const updated = change ? local.map(item => item.id !== id ? item : {
-          ...item,
-          ...('status' in change ? { active: change.status === 'ACTIVE' } : { targetPrice: change.conditionValue }),
-        }) : local.filter(item => item.id !== id);
-        localStorage.setItem('gamehunter_local_alerts', JSON.stringify(updated));
-      } else {
-        const response = change
-          ? await fetch('/api/alerts', {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id, ...change }),
-            })
-          : await fetch('/api/alerts?id=' + encodeURIComponent(id), { method: 'DELETE' });
-        if (!response.ok) throw new Error();
-      }
+      const response = change
+        ? await fetch('/api/alerts', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, ...change }),
+          })
+        : await fetch('/api/alerts?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      if (!response.ok) throw new Error();
       setEditingAlertId(null);
       onRefreshAlerts();
     } catch {
@@ -108,7 +99,7 @@ export const WishlistAlertsView: React.FC<WishlistAlertsViewProps> = ({
             <Bell className="text-primary hidden sm:block" size={30} /> Meus Alertas de Preço
           </h1>
           <p className="text-muted-foreground text-sm">
-            Confira suas metas a cada atualização de preços.
+            Os alertas exigem login e usam o e-mail da sua conta.
           </p>
         </div>
 

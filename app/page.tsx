@@ -173,11 +173,8 @@ function Shop() {
             onClaimFreeGame={(id) => {
               const game = mockFreeGames.find(g => g.id === id);
               if (game) earn('free', game.id, 'Seleção gratuita');
-              if (game && game.claimUrl && game.claimUrl !== '#') {
-                window.open(game.claimUrl, '_blank', 'noopener,noreferrer');
-              } else {
-                window.open('https://store.epicgames.com/pt-BR/free-games', '_blank');
-              }
+              const url = game?.claimUrl && game.claimUrl !== '#' ? game.claimUrl : 'https://store.epicgames.com/pt-BR/free-games';
+              window.open(url, '_blank', 'noopener,noreferrer');
             }}
             onQuickBuy={(game) => handleAddToCart(game)}
             isLoading={isLoading}

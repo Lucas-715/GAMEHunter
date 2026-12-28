@@ -51,7 +51,7 @@ export function GameList({ games, onSelectGame, onAddToCart }: {
               e.stopPropagation(); onSelectGame(game.id);
             }}>Ver lojas <ChevronRight size={16} /></button>
             {onAddToCart && <button disabled={!store || game.priceSource === 'reference' || free}
-              title="Adicionar Key ao Carrinho" aria-label={'Adicionar ' + game.name + ' ao carrinho'}
+              title="Adicionar à simulação" aria-label={'Adicionar ' + game.name + ' ao carrinho'}
               onClick={e => { e.stopPropagation(); onAddToCart(game); }}><ShoppingCart size={18} /></button>}
           </td>
         </tr>;

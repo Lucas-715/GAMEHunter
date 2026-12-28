@@ -4,7 +4,6 @@ import { GameItem, WishlistAlert } from '../lib/types';
 import { ArrowLeft, Star, ExternalLink, ThumbsUp, ThumbsDown, Zap, Tag, Clock, ShieldCheck, Heart, Loader2, Check, ShoppingCart } from 'lucide-react';
 import { useHunter } from './HunterProvider';
 import { useSession } from 'next-auth/react';
-import AuthModal from './AuthModal';
 import { NewAlertModal } from './NewAlertModal';
 
 interface GameDetailViewProps {
@@ -17,7 +16,9 @@ interface GameDetailViewProps {
 export function GameDetailView(props: GameDetailViewProps) {
   const { data, status } = useSession();
   const account = data?.user?.email;
+  const [alertGame, setAlertGame] = useState<string | null>(null);
   return <GameDetails key={JSON.stringify([props.game.id, account])} {...props}
+    alertOpen={alertGame === props.game.id} setAlertOpen={open => setAlertGame(open ? props.game.id : null)}
     signedIn={!!account} checking={status === 'loading'} />;
 }
 
@@ -25,10 +26,8 @@ function readLocal(key: string) {
   return typeof window === 'undefined' ? null : localStorage.getItem(key);
 }
 
-const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking: boolean }> = ({ game, onBack, onAddToCart, onAlertCreated, signedIn, checking }) => {
+const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking: boolean; alertOpen: boolean; setAlertOpen: (open: boolean) => void }> = ({ game, onBack, onAddToCart, onAlertCreated, signedIn, checking, alertOpen, setAlertOpen }) => {
   const [activeTab, setActiveTab] = useState<'prices' | 'history'>('prices');
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isNewAlertModalOpen, setIsNewAlertModalOpen] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState<boolean | null>(() =>
     signedIn ? null : readLocal('gamehunter_wish_' + game.id) === 'true');
@@ -279,9 +278,9 @@ const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking:
                           <button
                             onClick={() => onAddToCart(game, store.name, store.price)}
                             className={`btn-sm min-h-11 py-2 px-2 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${isBest ? 'btn-primary shadow-lg shadow-primary/20' : 'btn-secondary'}`}
-                            title="Comprar Key diretamente no GameHunter"
+                            title="Simular compra diretamente no GameHunter"
                           >
-                            <ShoppingCart size={14} /> Comprar Key
+                            <ShoppingCart size={14} /> Simular compra
                           </button>
                         )}
                         <a 
@@ -345,13 +344,13 @@ const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking:
                   onClick={() => onAddToCart(game, game.stores?.[0]?.name || 'Steam', bestPrice)}
                 >
                   <ShoppingCart size={16} />
-                  Comprar Key Agora (R$ {bestPrice.toFixed(2).replace('.', ',')})
+                  Simular compra (R$ {bestPrice.toFixed(2).replace('.', ',')})
                 </button>
               )}
 
               <button 
                 className="w-full btn-secondary py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 text-xs border border-primary/30 text-primary hover:bg-primary/10"
-                onClick={() => setIsNewAlertModalOpen(true)}
+                onClick={() => setAlertOpen(true)}
               >
                 <Star size={16} />
                 Definir Alerta de Preço
@@ -382,10 +381,9 @@ const GameDetails: React.FC<GameDetailViewProps & { signedIn: boolean; checking:
 
       </div>
 
-      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
-      {isNewAlertModalOpen && <NewAlertModal
+      {alertOpen && <NewAlertModal
         isOpen
-        onClose={() => setIsNewAlertModalOpen(false)} 
+        onClose={() => setAlertOpen(false)}
         initialGame={game}
         onAlertCreated={alert => {
           if (signedIn) {

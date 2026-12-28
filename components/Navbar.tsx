@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Search, Bell, X, Store, Heart, ShoppingCart, KeyRound, User, Trophy } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { DevelopmentNotice } from './DevelopmentNotice';
 import { Logo } from './Logo';
 import { ProfileModal } from './ProfileModal';
 import { NotificationModal } from './NotificationModal';
@@ -90,7 +91,7 @@ export function Navbar({ currentView, onNavigate, onSearch, query }: NavbarProps
             aria-label={'Rank de Caçador, nível ' + level} title="Clique para abrir Missões, Conquistas e Recompensas do Caçador">
             <Trophy /><span>Rank</span><strong>Nv. {level}</strong>
           </button>
-          <button data-link="orders" title="Minhas Keys Compradas" aria-label="Pedidos e Minhas Keys"
+          <button data-link="orders" title="Meus pedidos simulados" aria-label="Pedidos e Minhas Keys"
             onClick={() => cart.open('library')}><KeyRound /><span>Pedidos</span></button>
           <button data-link="profile" onClick={() => setPanel('profile')}
             title={name ? 'Logado como ' + name : 'Modo Visitante (Clique para Entrar ou Criar Conta)'}>
@@ -105,6 +106,7 @@ export function Navbar({ currentView, onNavigate, onSearch, query }: NavbarProps
         <button className={styles.icon} title="Carrinho de Compras" aria-label={'Carrinho de Compras, ' + cart.count + ' itens'}
           onClick={() => cart.open('cart')}><ShoppingCart />{cart.count > 0 && <b>{cart.count}</b>}</button>
       </div>
+      <DevelopmentNotice />
     </nav>
     {panel === 'rank' && <GamificationWidget onClose={() => setPanel(null)} />}
     {panel === 'inbox' && <NotificationModal onClose={() => setPanel(null)}

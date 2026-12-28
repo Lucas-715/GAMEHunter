@@ -19,7 +19,7 @@ type AccountAlert = {
 };
 
 async function readAlerts(signedIn: boolean, triggered: (alert: AccountAlert) => void): Promise<WishlistAlert[]> {
-  if (!signedIn) return JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
+  if (!signedIn) return [];
   const res = await fetch('/api/alerts');
   if (!res.ok) throw new Error('Falha ao carregar os alertas');
   const { alerts }: { alerts: AccountAlert[] } = await res.json();

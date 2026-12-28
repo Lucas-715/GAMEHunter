@@ -7,10 +7,11 @@ import { Logo } from './Logo';
 interface ProfileModalProps {
   isOpen: boolean;
   register?: boolean;
+  forAlert?: boolean;
   onClose: () => void;
 }
 
-export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, register = false }) => {
+export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, register = false, forAlert = false }) => {
   const { data: session, status } = useSession();
   const [isLoginView, setIsLoginView] = useState(!register);
   const [email, setEmail] = useState('');
@@ -25,7 +26,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
   // Estados reais de preferências do usuário
   const [currency, setCurrency] = useState('BRL');
   const [region, setRegion] = useState('BR');
-  const [emailAlerts, setEmailAlerts] = useState(true);
   const [pushAlerts, setPushAlerts] = useState(true);
   const [freeGamesAlerts, setFreeGamesAlerts] = useState(true);
   const [connectedStores, setConnectedStores] = useState<Record<string, boolean>>({
@@ -35,6 +35,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
   });
   const [savedFeedback, setSavedFeedback] = useState(false);
 
+  const submitLabel = isLoginView ? 'Entrar na Conta' : 'Concluir Cadastro';
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -51,9 +52,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
 
       if (res?.error) {
         setError(res.error);
-      } else {
-        onClose();
-      }
+      } else if (!forAlert) onClose();
     } else {
       try {
         const res = await fetch('/api/auth/register', {
@@ -72,9 +71,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
             password,
             redirect: false,
           });
-          if (!loginRes?.error) {
-            onClose();
-          }
+          if (loginRes?.error) setError('Entre com a nova conta para continuar.');
+          else if (!forAlert) onClose();
         }
       } catch {
         setError('Erro ao criar conta');
@@ -126,6 +124,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
             </p>
           </div>
 
+          {forAlert && <p className="mb-4 text-sm text-center text-primary">
+            Entre com seu e-mail para criar alertas. O aviso vai para o endereço da sua conta quando o preço atingir sua meta.
+          </p>}
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLoginView && (
               <div>
@@ -174,11 +175,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
               disabled={loading}
               className="w-full btn-primary py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25 mt-2"
             >
-              {loading ? <Loader2 className="animate-spin" size={18} /> : (isLoginView ? 'Entrar na Conta' : 'Concluir Cadastro')}
+              {loading ? <Loader2 className="animate-spin" size={18} /> : submitLabel}
             </button>
           </form>
 
-          {isLoginView && (
+          {isLoginView && !forAlert && (
             <div className="mt-4 pt-4 border-t border-border space-y-2">
               <button
                 type="button"
@@ -351,18 +352,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, reg
                 <button onClick={() => setActiveTab('main')} className="text-xs text-primary hover:underline">Voltar</button>
               </div>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
-                <div className="text-xs">
-                  <div className="font-bold text-foreground">Alerta de Preço Alvo</div>
-                  <div className="text-muted-foreground text-[11px]">Enviar e-mail imediatamente quando atingir a meta</div>
-                </div>
-                <input 
-                  type="checkbox" 
-                  checked={emailAlerts} 
-                  onChange={(e) => setEmailAlerts(e.target.checked)}
-                  className="rounded accent-primary w-4 h-4 cursor-pointer" 
-                />
-              </label>
+              <p className="rounded-xl bg-secondary/20 p-3 text-sm">
+                Os avisos de preço usam o e-mail da conta. Para interromper os avisos de um jogo, pause ou exclua a meta em Alertas.
+              </p>
 
               <label className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
                 <div className="text-xs">

@@ -36,7 +36,8 @@
 .game h4 { line-height: 1.3; }
 .game span { font-size: .875rem; color: #bbc6c3; }
 .item code { display: block; padding: 10px; text-align: center; background: #ffffff0d; border-radius: 8px; user-select: all; }
-.tools { display: flex; gap: 12px; }
+.tools { display: flex; align-items: center; gap: 12px; }
+.tools > span { max-width: 135px; }
 .tools :is(button,a) { padding-inline: 14px; border-radius: 8px; gap: 6px; font-weight: 650; font-size: .875rem; }
 .tools button { background: var(--mint); color: #062514; }
 .tools a { border: 1px solid #ffffff40; }

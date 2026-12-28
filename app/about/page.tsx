@@ -36,7 +36,7 @@ export default function AboutPage() {
           <div className="grid gap-2 md:grid-cols-[15rem_1fr] md:gap-8 py-6">
             <h2 className="font-bold text-lg text-foreground">Alertas de preço</h2>
             <p className="text-base text-muted-foreground leading-relaxed text-pretty">
-              Entre na conta para salvar sua meta e acompanhar as atualizações no sino. Como visitante, sua lista fica neste navegador.
+              Entre com seu e-mail para criar um alerta de preço. Quando uma atualização encontrar uma oferta dentro da meta, o GameHunter solicita o envio do aviso ao e-mail da conta.
             </p>
           </div>
 

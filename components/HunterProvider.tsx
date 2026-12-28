@@ -65,7 +65,8 @@ export function useHunter() {
 export function HunterProvider({children}: {children: React.ReactNode}) {
   const { data, status } = useSession();
   const user = data?.user as { id?: string; email?: string } | undefined;
-  const key = status === "loading" ? "" : user ? "gh:hunter:user:" + (user.id || user.email) : guest;
+  const identity = user ? "gh:hunter:user:" + (user.id || user.email) : guest;
+  const key = status === "loading" ? "" : identity;
   const raw = useSyncExternalStore(subscribe, () => read(key), () => null);
   const state = useMemo(() => parse(raw) ?? empty, [raw]);
   const [gain, setGain] = useState<{ key: string; text: string }>();
@@ -108,8 +109,11 @@ export function HunterProvider({children}: {children: React.ReactNode}) {
   const editInbox = useCallback<Activity["editInbox"]>((action, id) => {
     if (!key) return;
     const h = load(key);
-    write(key, { ...h, notices: action === "clear" ? [] : action === "remove" ?
-      h.notices.filter(n => n.id !== id) : h.notices.map(n => ({ ...n, read: true })) });
+    let notices = h.notices;
+    if (action === "clear") notices = [];
+    if (action === "remove") notices = notices.filter(n => n.id !== id);
+    if (action === "read") notices = notices.map(n => ({ ...n, read: true }));
+    write(key, { ...h, notices });
   }, [key]);
 
   const feedback = gain?.key === key ? gain.text : "";

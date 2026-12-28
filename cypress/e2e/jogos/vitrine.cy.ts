@@ -2,7 +2,7 @@ import painel from "../../fixtures/painel.json";
 
 const vitrine = 'section[aria-label="Vitrine de jogos"]';
 const palco = '[role="group"][aria-label^="Capas"]';
-const pedidos = 'nav button[title="Minhas Keys Compradas"]';
+const pedidos = 'nav button[title="Meus pedidos simulados"]';
 const jogos = Array.from({ length: 11 }, (_, i) => ({
   ...painel.games[0],
   id: "teste-" + i,
@@ -28,7 +28,7 @@ describe("Vitrine interativa e pedidos", () => {
   it("EXP-01 separa o mínimo histórico do preço cobrado", () => {
     cy.contains(vitrine + " p", "Mínimo histórico R$ 20,00");
     cy.contains(vitrine + " strong", "R$ 80,00").should("be.visible");
-    cy.contains("button", "Comprar Key").click();
+    cy.contains("button", "Simular compra").click();
     cy.contains("dialog span", /^Total$/).siblings().should("have.text", "R$ 80,00");
   });
 
@@ -82,8 +82,8 @@ describe("Vitrine interativa e pedidos", () => {
     });
     cy.get(pedidos).click();
     cy.contains("dialog h3", "Pedido #GH-102030").should("be.visible");
-    cy.contains("dialog a", "Ativar na GOG").should("have.attr", "href", "https://www.gog.com/redeem");
-    cy.contains("dialog a", "Ativar na Steam").should("have.attr", "href", "https://store.steampowered.com/account/registerkey");
+    cy.get("dialog a").should("not.exist");
+    cy.contains("dialog", "Chave fictícia, sem ativação.");
     semCorte("dialog, dialog article, dialog section, dialog code");
     cy.get("dialog button, dialog a").each(el => {
       expect(el.outerHeight()).to.be.at.least(44);
@@ -102,10 +102,10 @@ describe("Vitrine interativa e pedidos", () => {
 
   it("EXP-06 mantém carrinho e pagamento acessíveis em 360 px", () => {
     cy.viewport(360, 740);
-    cy.contains("button", "Comprar Key").click();
+    cy.contains("button", "Simular compra").click();
     semCorte("dialog, dialog form, dialog input");
-    cy.contains("button", "Avançar para Pagamento").click();
-    cy.contains("button", "Cartão de Crédito").click();
+    cy.contains("button", "Simular pagamento").click();
+    cy.contains("button", "Cartão simulado").click();
     semCorte("dialog, dialog form, dialog select");
     cy.get("#order-email").should("be.visible");
     cy.get('button[aria-label="Fechar"]').click();
@@ -119,22 +119,23 @@ describe("Reprodução e navegação móvel", () => {
   });
 
   it("EXP-08 avança sozinho, pausa por comando e conserva a seleção na grade", () => {
-    cy.visit("/");
+    cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
+    cy.visit("/", { onBeforeLoad(win) { win.sessionStorage.setItem("gh_splash_shown", "1"); } });
     cy.get("h1").should("have.text", "Aventura 1");
     cy.get(vitrine + ' [aria-live="off"]').should("exist");
+    cy.tick(6500);
     cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 2");
     cy.get('[data-play], button[title="Virar capa"], button[aria-label$="carrossel"]').should("not.exist");
     cy.get(palco).focus();
     cy.get(vitrine + ' [aria-live="polite"]').should("exist");
-    // A seleção deve permanecer parada por mais de um ciclo real de 6,5 segundos.
-    cy.wait(7000);
+    cy.tick(7000);
     cy.get("h1").should("have.text", "Aventura 2");
     cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.get(vitrine + ' [aria-live="off"]').should("exist");
+    cy.tick(6500);
     cy.get("h1", { timeout: 10500 }).should("have.text", "Aventura 3");
     cy.get('button[aria-label="Grade"]').click({ scrollBehavior: false });
-    // A seleção deve permanecer parada por mais de um ciclo real de 6,5 segundos.
-    cy.wait(7000);
+    cy.tick(7000);
     cy.get("h1").should("have.text", "Aventura 3");
   });
 
@@ -168,7 +169,7 @@ describe("Reprodução e navegação móvel", () => {
     if (Cypress.expose("relatorio")) cy.screenshot("comparador-360", { capture: "viewport", overwrite: true });
     cy.contains("button", "Voltar").click();
     cy.contains(vitrine + " strong", "R$ 49,95").should("be.visible");
-    cy.contains("button", "Comprar Key").click();
+    cy.contains("button", "Simular compra").click();
     cy.contains("dialog span", /^Total$/).siblings().should("have.text", "R$ 49,95");
   });
 

@@ -123,3 +123,23 @@ body:has(dialog[open]) { overflow: hidden; }
   :root { --dock: calc(65px + env(safe-area-inset-bottom)); }
   body { padding-bottom: var(--dock); }
 }
+
+
+.development-notice {
+  color: #ffe1af;
+  background: #292218;
+  text-align: center;
+  font-size: .8125rem;
+  line-height: 1.4;
+  padding: 6px 12px;
+  flex-shrink: 0;
+  text-wrap: balance;
+}
+@media (max-width: 480px) {
+  .development-notice { font-size: .75rem; }
+  .development-notice strong { display: block; }
+}
+@media (max-height: 480px) {
+  .development-notice { padding-block: 3px; font-size: .75rem; }
+  .development-notice strong { display: inline; }
+}

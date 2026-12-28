@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, X, Bell, Loader2, ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import type { GameItem, WishlistAlert } from '@/lib/types';
 import { useHunter } from './HunterProvider';
-import { useSession } from 'next-auth/react';
+import { AlertAccess } from './AlertAccess';
 
 interface NewAlertModalProps {
   isOpen: boolean;
@@ -13,17 +13,20 @@ interface NewAlertModalProps {
 }
 
 export function NewAlertModal(props: NewAlertModalProps) {
-  return props.isOpen ? <AlertForm key={props.initialGame?.id} {...props} /> : null;
+  if (!props.isOpen) return null;
+  return <AlertAccess onClose={props.onClose}>
+    {email => <AlertForm key={email + '/' + props.initialGame?.id} {...props} email={email} />}
+  </AlertAccess>;
 }
 
-function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps) {
-  const { data: session, status } = useSession();
+function AlertForm({ onClose, initialGame, onAlertCreated, email }: NewAlertModalProps & { email: string }) {
+  const [deliveryEnabled, setDeliveryEnabled] = useState(false);
   const { earn, inform } = useHunter();
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<GameItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  
+
   // Jogo selecionado para configurar o alerta
   const [selectedGame, setSelectedGame] = useState<GameItem | null>(initialGame || null);
   const [targetPrice, setTargetPrice] = useState(() => initialGame ? ((initialGame.stores?.[0]?.price ?? 100) * 0.8).toFixed(2) : '');
@@ -31,6 +34,8 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const formTitle = selectedGame ? 'Definir Preço Alvo' : 'Criar Novo Alerta';
+  const searchHint = hasSearched ? 'Resultados encontrados (' + results.length + ')' : 'Digite pelo menos 3 letras para pesquisar';
   const finish = React.useEffectEvent(onClose);
   useEffect(() => {
     if (!success) return;
@@ -83,8 +88,8 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
   const handleSaveAlert = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
-    
-    if (!selectedGame || status === 'loading') return;
+
+    if (!selectedGame || saving) return;
     const parsedPrice = Number(targetPrice.replace(',', '.'));
     if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
       setErrorMessage('Por favor, informe um preço alvo válido.');
@@ -93,29 +98,23 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
 
     setSaving(true);
     try {
-      let id = 'local-' + Date.now();
-      if (session) {
-        const res = await fetch('/api/alerts', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ gameId: selectedGame.id, conditionValue: parsedPrice, notificationChannel: 'EMAIL' }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.alert?.id) throw new Error();
-        id = data.alert.id;
-      }
+      const res = await fetch('/api/alerts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gameId: selectedGame.id, conditionValue: parsedPrice }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.alert?.id) throw new Error();
+      const id = data.alert.id;
+      setDeliveryEnabled(data.emailConfigured === true);
       const alert: WishlistAlert = {
         id, gameId: selectedGame.id, gameName: selectedGame.name, targetPrice: parsedPrice,
         currentPrice: selectedGame.stores?.[0]?.price ?? 0, store: selectedGame.stores?.[0]?.name || 'Sem cotação',
         image: selectedGame.coverImageUrl || '', active: true,
       };
-      if (!session) {
-        const existing = JSON.parse(localStorage.getItem('gamehunter_local_alerts') || '[]');
-        localStorage.setItem('gamehunter_local_alerts', JSON.stringify([...existing, alert]));
-      }
       earn('alert', selectedGame.id, 'Preço alvo definido');
       inform({ id: 'alert-' + id + '-' + parsedPrice, title: 'Alerta de preço salvo', at: Date.now(),
         text: selectedGame.name + ' por até ' + parsedPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) +
-          (session ? '.' : '. Salvo neste navegador.') });
+          (data.emailConfigured ? '. O aviso será enviado ao seu e-mail.' : '. Envio de e-mail indisponível neste ambiente.') });
       setSuccess(true);
       onAlertCreated?.(alert);
     } catch {
@@ -128,15 +127,15 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-      
+
       <div className="relative w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh] overflow-hidden">
-        
+
         {/* Header do Modal */}
         <div className="flex items-center justify-between p-5 border-b border-border bg-card">
           <div className="flex items-center gap-2.5">
             {selectedGame && !initialGame && !success && (
-              <button 
-                onClick={() => setSelectedGame(null)} 
+              <button
+                onClick={() => setSelectedGame(null)}
                 className="p-1 rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors mr-1"
                 title="Voltar para busca"
               >
@@ -148,7 +147,7 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
             </div>
             <div>
               <h2 className="text-lg font-bold">
-                {success ? 'Alerta Configurado!' : selectedGame ? 'Definir Preço Alvo' : 'Criar Novo Alerta'}
+                {success ? 'Alerta Configurado!' : formTitle}
               </h2>
               <p className="text-xs text-muted-foreground">
                 {selectedGame ? selectedGame.name : 'Selecione um jogo para monitorar o menor preço'}
@@ -169,15 +168,16 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
               </div>
               <h3 className="text-xl font-bold text-foreground">Alerta Ativo com Sucesso!</h3>
               <p className="text-sm text-muted-foreground max-w-sm">
-                Meta de <strong>R$ {targetPrice.replace('.', ',')}</strong> para {selectedGame?.name}. {session ? 'Salva na sua conta.' : 'Salva neste navegador.'}
+                Meta de <strong>R$ {targetPrice.replace('.', ',')}</strong> para {selectedGame?.name}. {deliveryEnabled ? 'O aviso irá para ' + email + '.' : 'Meta salva. Envio de e-mail indisponível neste ambiente.'}
               </p>
             </div>
-          ) : !selectedGame ? (
+          ) : null}
+          {!success && !selectedGame && (
             /* Passo 1: Busca de Jogo */
             <div className="space-y-4">
               <div className="relative">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                <input 
+                <input
                   type="text"
                   placeholder="Digite o nome do jogo (ex: Cyberpunk, Resident Evil)..."
                   value={search}
@@ -188,7 +188,7 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
               </div>
 
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground pt-1">
-                {loading ? 'Consultando catálogo de lojas...' : hasSearched ? `Resultados encontrados (${results.length})` : 'Digite pelo menos 3 letras para pesquisar'}
+                {loading ? 'Consultando catálogo de lojas...' : searchHint}
               </div>
 
               {errorMessage && <p role="alert">{errorMessage}</p>}
@@ -204,15 +204,15 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
                   {results.map((game) => {
                     const price = game.stores?.[0]?.price;
                     return (
-                      <div 
-                        key={game.id} 
+                      <div
+                        key={game.id}
                         onClick={() => handleSelectGame(game)}
                         className="flex items-center gap-3.5 p-3 rounded-xl border border-border bg-secondary/20 hover:bg-secondary/60 hover:border-primary/50 cursor-pointer transition-all group"
                       >
-                        <img 
-                          src={game.coverImageUrl || '/placeholder.jpg'} 
-                          alt={game.name} 
-                          className="w-14 h-14 bg-secondary rounded-lg object-cover flex-shrink-0 border border-border" 
+                        <img
+                          src={game.coverImageUrl || '/placeholder.jpg'}
+                          alt={game.name}
+                          className="w-14 h-14 bg-secondary rounded-lg object-cover flex-shrink-0 border border-border"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">
@@ -223,7 +223,7 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
                             {game.stores?.[0]?.name && ` na ${game.stores[0].name}`}
                           </div>
                         </div>
-                        <button 
+                        <button
                           type="button"
                           className="btn-primary text-xs py-1.5 px-3.5 rounded-lg shrink-0 pointer-events-none group-hover:bg-primary/90"
                         >
@@ -241,13 +241,14 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
                 </div>
               )}
             </div>
-          ) : (
+          )}
+          {!success && selectedGame && (
             /* Passo 2: Formulário de Configuração do Alerta */
             <form onSubmit={handleSaveAlert} className="space-y-5 animate-in fade-in">
               <div className="flex items-center gap-4 p-3.5 bg-secondary/30 rounded-xl border border-border">
-                <img 
-                  src={selectedGame.coverImageUrl || '/placeholder.jpg'} 
-                  alt={selectedGame.name} 
+                <img
+                  src={selectedGame.coverImageUrl || '/placeholder.jpg'}
+                  alt={selectedGame.name}
                   className="w-16 h-16 rounded-lg object-cover border border-border"
                 />
                 <div className="flex-1">
@@ -267,7 +268,7 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-muted-foreground text-sm">R$</span>
-                  <input 
+                  <input
                     type="number"
                     step="0.01"
                     min="1"
@@ -282,30 +283,30 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
 
                 {/* Botões de sugestão rápida */}
                 <div className="flex flex-wrap gap-2 mt-2.5">
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => handleApplyQuickDiscount(20)}
                     className="text-xs px-2.5 py-1 bg-secondary rounded-lg border border-border hover:border-primary/50 transition-colors text-muted-foreground hover:text-foreground"
                   >
                     -20% off
                   </button>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => handleApplyQuickDiscount(30)}
                     className="text-xs px-2.5 py-1 bg-secondary rounded-lg border border-border hover:border-primary/50 transition-colors text-muted-foreground hover:text-foreground"
                   >
                     -30% off
                   </button>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => handleApplyQuickDiscount(50)}
                     className="text-xs px-2.5 py-1 bg-secondary rounded-lg border border-border hover:border-primary/50 transition-colors text-muted-foreground hover:text-foreground"
                   >
                     -50% off
                   </button>
                   {selectedGame.allTimeLow?.price && (
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={handleApplyHistoricalLow}
                       className="text-xs px-2.5 py-1 bg-primary/10 text-primary rounded-lg border border-primary/20 hover:bg-primary/20 transition-colors flex items-center gap-1 font-medium"
                     >
@@ -316,8 +317,7 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
               </div>
 
               <p className="text-sm text-muted-foreground break-words">
-                {session ? 'Alertas da conta são verificados a cada atualização de preços. E-mail cadastrado: ' + session.user?.email :
-                  'Seu alerta fica neste navegador. Entre na conta antes de salvar para acompanhar em outros dispositivos.'}
+                O alerta usa o e-mail da sua conta, <strong>{email}</strong>. O envio depende da atualização das lojas e do serviço de e-mail.
               </p>
 
               {errorMessage && (
@@ -327,9 +327,9 @@ function AlertForm({ onClose, initialGame, onAlertCreated }: NewAlertModalProps)
               )}
 
               <div className="pt-2">
-                <button 
-                  type="submit" 
-                  disabled={saving || status === 'loading'}
+                <button
+                  type="submit"
+                  disabled={saving}
                   className="w-full btn-primary py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25"
                 >
                   {saving ? (

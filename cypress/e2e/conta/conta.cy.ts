@@ -64,7 +64,7 @@ describe("Conta local de QA", () => {
     cy.contains("button", "Salvar Preferências").click();
     cy.contains("button", "USD • US").should("be.visible");
     cy.contains("button", "Preferências de Notificação").click();
-    cy.contains('label', 'Alerta de Preço Alvo').find('input').uncheck().should("not.be.checked");
+    cy.contains("Os avisos de preço usam o e-mail da conta").should("be.visible");
     cy.contains("button", "Voltar").click();
     cy.contains("button", "Lojas Conectadas").click();
     cy.contains("Epic Games Store").should("be.visible");
@@ -89,6 +89,7 @@ describe("Conta local de QA", () => {
     cy.get('input[placeholder="50,00"]').clear().type("39.90");
     cy.contains("button", "Ativar Monitoramento").click();
     cy.contains("Alerta Ativo com Sucesso!").should("be.visible");
+    cy.contains("Envio de e-mail indisponível neste ambiente").should("be.visible");
     cy.contains("Alerta Ativo com Sucesso!").should("not.exist");
     lista(jogo.id, true);
     cy.contains("button", "Salvo na Wishlist").should("be.visible");
@@ -162,15 +163,13 @@ describe("Conta local de QA", () => {
   it("CON-08 conclui um pedido local com cartão fictício e sessão ativa", () => {
     cy.visit("/");
     cy.get(perfil).should("contain", "Hunter QA");
-    cy.contains("button", "Comprar Key").click();
-    cy.contains("button", "Avançar para Pagamento").click();
+    cy.contains("button", "Simular compra").click();
+    cy.contains("button", "Simular pagamento").click();
     cy.get("#order-email").should("not.exist");
-    cy.contains("button", "Cartão de Crédito").click();
-    cy.get('[placeholder="0000 0000 0000 0000"]').type("0000000000000000");
-    cy.get("#order-expiry").type("12/30");
-    cy.get("#order-cvv").type("000");
-    cy.get('[placeholder="NOME COMPLETO"]').type("HUNTER QA");
-    cy.contains("button", "Confirmar e Liberar Keys").click();
+    cy.contains("button", "Cartão simulado").click();
+    cy.get("dialog input").should("not.exist");
+    cy.get("dialog [role=note]").should("contain", "sem transações bancárias reais");
+    cy.contains("button", "Concluir simulação").click();
     cy.contains("h2", "Minhas Keys & Biblioteca").should("be.visible");
     cy.window().then(win => {
       const [pedido] = JSON.parse(win.localStorage.getItem("gamehunter_orders") || "[]");
@@ -210,7 +209,38 @@ describe("Conta local de QA", () => {
     });
   });
 
-  it("CON-11 separa os alertas do visitante ao entrar com a conta demo", () => {
+  it("MAIL-01 impede disparos manuais e mantém a conta como destinatária", () => {
+    cy.request("POST", "/api/alerts", {
+      gameId: "440", conditionValue: 15, notificationChannel: "PUSH", email: "outro@example.invalid",
+    }).then(({body}) => {
+      expect(body.alert).to.include({ notificationChannel: "EMAIL", status: "ACTIVE" });
+      expect(body.emailConfigured).to.eq(false);
+      cy.request({ method: "PATCH", url: "/api/alerts", failOnStatusCode: false,
+        body: { id: body.alert.id, status: "TRIGGERED" },
+      }).its("status").should("eq", 400);
+      cy.request({ method: "PATCH", url: "/api/alerts", failOnStatusCode: false,
+        body: { id: body.alert.id, conditionValue: -1 },
+      }).its("status").should("eq", 400);
+      cy.request("DELETE", "/api/alerts?id=" + body.alert.id).its("status").should("eq", 200);
+    });
+  });
+
+  it("MAIL-02 retoma o mesmo jogo depois do login iniciado pelo alerta", () => {
+    cy.clearCookies();
+    abrirJogo("620");
+    cy.contains("button", "Definir Alerta de Preço").click();
+    cy.contains("Entre com seu e-mail para criar alertas");
+    preencherLogin();
+    cy.contains("O alerta usa o e-mail da sua conta").should("contain", email);
+    cy.get('[placeholder="50,00"]').should("be.visible");
+    cy.intercept("POST", "/api/alerts", { statusCode: 503, body: {} });
+    cy.contains("button", "Ativar Monitoramento").click();
+    cy.contains("Não foi possível salvar o alerta").should("be.visible");
+    cy.contains("Alerta Ativo com Sucesso!").should("not.exist");
+    cy.window().then(win => expect(win.localStorage.getItem("gamehunter_local_alerts")).to.be.null);
+  });
+
+  it("CON-11 não reativa alertas locais antigos ao entrar ou sair da conta demo", () => {
     cy.clearCookies();
     cy.visit("/wishlist", { onBeforeLoad(win) {
       win.localStorage.setItem("gamehunter_local_alerts", JSON.stringify([{
@@ -218,13 +248,13 @@ describe("Conta local de QA", () => {
         targetPrice: 10, active: true, store: "Steam", image: "/fantasy.jpg",
       }]));
     } });
-    cy.contains("main", "Jogo só do visitante").should("be.visible");
+    cy.contains("main", "Jogo só do visitante").should("not.exist");
     cy.get(perfil).click();
     cy.contains("button", "Entrar com Conta Demo").click();
     cy.get(perfil).should("contain", "Caçador Demo");
     cy.contains("main", "Jogo só do visitante").should("not.exist");
     cy.get(perfil).click();
     cy.contains("button", "Encerrar Sessão").click();
-    cy.contains("main", "Jogo só do visitante").should("be.visible");
+    cy.contains("main", "Jogo só do visitante").should("not.exist");
   });
 });

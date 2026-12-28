@@ -38,7 +38,7 @@ export default function PrivacyPage() {
 
           <section className="space-y-2">
             <h2 className="text-base font-bold text-foreground">4. Neste navegador</h2>
-            <p>O navegador guarda o carrinho, os pedidos simulados e os alertas de visitante. O XP e os avisos também ficam neste dispositivo, separados por perfil. Limpar os dados do site apaga esse progresso local.</p>
+            <p>O navegador guarda o carrinho e os pedidos simulados. Os alertas de preço ficam na conta. O XP e os avisos também ficam neste dispositivo, separados por perfil. Limpar os dados do site apaga esse progresso local.</p>
           </section>
           <section className="space-y-2">
             <h2 className="text-base font-bold text-foreground">5. Lojas de Terceiros e Afiliados</h2>

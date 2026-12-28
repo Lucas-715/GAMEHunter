@@ -1,4 +1,6 @@
 'use client';
+import type { GameItem } from '@/lib/types';
+import { AlertAccess } from './AlertAccess';
 import React, { useState } from 'react';
 import { X, Import, Loader2, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 
@@ -8,15 +10,22 @@ interface SteamImportModalProps {
   onImportSuccess?: (importedCount: number) => void;
 }
 
-export const SteamImportModal: React.FC<SteamImportModalProps> = ({ isOpen, onClose, onImportSuccess }) => {
+export function SteamImportModal(props: SteamImportModalProps) {
+  if (!props.isOpen) return null;
+  return <AlertAccess onClose={props.onClose}>
+    {email => <ImportForm key={email} {...props} />}
+  </AlertAccess>;
+}
+
+function ImportForm({ onClose, onImportSuccess }: SteamImportModalProps) {
   const [steamInput, setSteamInput] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'preview' | 'success' | 'error'>('idle');
   const [discountTarget, setDiscountTarget] = useState<number>(30); // 30% default target discount
-  const [detectedGames, setDetectedGames] = useState<any[]>([]);
+  const [detectedGames, setDetectedGames] = useState<GameItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
 
-  if (!isOpen) return null;
+
 
   const handleStartImport = async () => {
     if (!steamInput.trim()) return;
@@ -28,14 +37,14 @@ export const SteamImportModal: React.FC<SteamImportModalProps> = ({ isOpen, onCl
       const res = await fetch(`/api/games/search?q=popular`);
       const data = await res.json();
       
-      const sampleGames = (data.games || []).slice(0, 8);
+      const sampleGames: GameItem[] = (data.games || []).slice(0, 8);
 
       if (sampleGames.length === 0) {
         throw new Error("Não foi possível carregar os jogos do catálogo. Tente novamente.");
       }
 
       setDetectedGames(sampleGames);
-      setSelectedIds(sampleGames.map((g: any) => g.id));
+      setSelectedIds(sampleGames.map(g => g.id));
       setStatus('preview');
     } catch {
       setStatus('error');
@@ -245,7 +254,7 @@ export const SteamImportModal: React.FC<SteamImportModalProps> = ({ isOpen, onCl
               </div>
               <h3 className="font-bold text-xl text-foreground">Importação Concluída com Sucesso!</h3>
               <p className="text-xs text-muted-foreground max-w-sm">
-                Os alertas foram cadastrados e estão ativos. Você será notificado por e-mail ou no dashboard assim que as ofertas forem ao ar.
+                As metas foram salvas na sua conta. Os avisos dependem da atualização de preços e da configuração do e-mail.
               </p>
             </div>
           )}
@@ -272,4 +281,4 @@ export const SteamImportModal: React.FC<SteamImportModalProps> = ({ isOpen, onCl
       </div>
     </div>
   );
-};
+}

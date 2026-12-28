@@ -30,8 +30,13 @@ export interface Hunter {
 
 const dayOf = (ms: number) => new Date(ms).toLocaleDateString("sv-SE");
 export const levelOf = (xp: number) => Math.floor(xp / 200) + 1;
-export const rankOf = (level: number) => level >= 18 ? "Lenda cósmica" : level >= 15 ? "Predador esmeralda"
-  : level >= 12 ? "Caçador de elite" : level >= 5 ? "Explorador de lojas" : "Rastreador de ofertas";
+export function rankOf(level: number) {
+  if (level >= 18) return "Lenda cósmica";
+  if (level >= 15) return "Predador esmeralda";
+  if (level >= 12) return "Caçador de elite";
+  if (level >= 5) return "Explorador de lojas";
+  return "Rastreador de ofertas";
+}
 
 export function createHunter(guest: boolean, at: number, xp = 0): Hunter {
   return {

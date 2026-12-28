@@ -27,7 +27,7 @@ describe("Abertura, páginas públicas e ferramentas do visitante", () => {
     } });
     cy.contains("main h1", "Aventura de Teste");
     cy.get(abertura).should("not.exist");
-    cy.window().then(win => expect(win.sessionStorage.getItem("gh_splash_shown")).to.eq(null));
+    cy.window().then(win => expect(win.sessionStorage.getItem("gh_splash_shown")).to.be.null);
     if (Cypress.expose("relatorio")) cy.screenshot("sem-movimento", { capture: "viewport", overwrite: true });
   });
 
@@ -97,19 +97,25 @@ describe("Abertura, páginas públicas e ferramentas do visitante", () => {
     cy.contains("10% de desconto").should("be.visible");
   });
 
-  it("SITE-09 cria e apaga alerta de visitante pelo detalhe e pela página de alertas", () => {
+  it("SITE-09 exige login para alertas no detalhe, na lista e na importação", () => {
     cy.intercept("GET", "/api/games/jogo-qa", { body: { game: painel.games[0] } });
+    cy.intercept("POST", "/api/alerts").as("gravar");
     cy.visit("/game/jogo-qa");
     cy.contains("button", "Definir Alerta de Preço").click();
-    cy.get('[placeholder="50,00"]').clear().type("49.90");
-    cy.contains("button", "Ativar Monitoramento").click();
-    cy.contains("Alerta Ativo com Sucesso!").should("be.visible");
+    cy.contains("Entre com seu e-mail para criar alertas").should("be.visible");
+    cy.get('[placeholder="50,00"]').should("not.exist");
+    if (Cypress.expose("relatorio")) cy.screenshot("alerta-depois", { capture: "viewport", overwrite: true });
+    cy.get('[aria-label="Fechar perfil"]').click();
     cy.visit("/wishlist");
-    cy.contains("main", "R$ 49,90").should("be.visible");
-    cy.get('[title="Pausar Alerta"]').click();
-    cy.get('[title="Retomar Monitoramento"]').should("be.visible");
-    cy.get('[title="Excluir Alerta"]').click();
-    cy.contains("Nenhum alerta cadastrado").should("be.visible");
-    cy.window().then(win => expect(win.localStorage.getItem("gamehunter_local_alerts")).to.eq("[]"));
+    for (const label of ["Criar Novo Alerta", "Importar Steam"]) {
+      cy.contains("button", label).click();
+      cy.contains("Entre com seu e-mail para criar alertas").should("be.visible");
+      cy.get('[aria-label="Fechar perfil"]').click();
+    }
+    cy.get("@gravar.all").should("have.length", 0);
+    cy.window().then(win => expect(win.localStorage.getItem("gamehunter_local_alerts")).to.be.null);
+    cy.request({ method: "POST", url: "/api/alerts", failOnStatusCode: false,
+      body: { gameId: "jogo-qa", conditionValue: 40, email: "qa@example.invalid" },
+    }).its("status").should("eq", 401);
   });
 });

@@ -2,12 +2,12 @@ describe("Oferta com preço controlado", () => {
   const cupom = 'input[placeholder^="Cupom de desconto"]';
 
   function abrirCarrinho() {
-    cy.contains("main button", "Comprar Key").click();
+    cy.contains("main button", "Simular compra").click();
     cy.contains("h2", "Carrinho de Compras").should("be.visible");
   }
 
   function conferirTotal(valor: string, checkout = false) {
-    cy.contains("span", checkout ? /^Total a Pagar$/ : /^Total$/)
+    cy.contains("span", checkout ? /^Total simulado$/ : /^Total$/)
       .siblings("span").should("have.text", valor);
   }
 
@@ -68,15 +68,15 @@ describe("Oferta com preço controlado", () => {
     abrirCarrinho();
     cy.get(cupom).type("HUNTER20{enter}");
     conferirTotal("R$ 64,00");
-    cy.contains("button", "Avançar para Pagamento").click();
+    cy.contains("button", "Simular pagamento").click();
     cy.contains("span", "Desconto PIX (5%)").siblings("span").should("have.text", "- R$ 3,20");
     conferirTotal("R$ 60,80", true);
-    cy.contains("button", "Cartão de Crédito").click();
+    cy.contains("button", "Cartão simulado").click();
     cy.contains("Desconto PIX (5%)").should("not.exist");
     conferirTotal("R$ 64,00", true);
-    cy.contains("button", "PIX Instantâneo").click();
+    cy.contains("button", "PIX simulado").click();
     conferirTotal("R$ 60,80", true);
-    cy.contains("span", "Total a Pagar").scrollIntoView();
+    cy.contains("span", "Total simulado").scrollIntoView();
     cy.evidencia("ct-014-pix");
   });
 
