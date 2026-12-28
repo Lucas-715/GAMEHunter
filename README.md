@@ -20,7 +20,7 @@
 
 ---
 
-O **GameHunter** é uma plataforma para comercialização de chaves digitais (*Keys*), comparação de preços em tempo real entre lojas oficiais, gamificação de caçadores de ofertas e monitoramento inteligente de descontos para jogos de PC.
+O **GameHunter** é uma plataforma para comercialização de chaves digitais (*Keys*), comparação de preços entre lojas, gamificação de caçadores de ofertas e monitoramento inteligente de descontos para jogos de PC.
 
 A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`public/logo.png`), acompanhada de **efeitos interativos de Universo no fundo** (nebulosas cósmicas, campo estelar 3D com paralaxe ao mover o mouse, constelações dinâmicas, poeira estelar e estrelas cadentes).
 
@@ -30,21 +30,22 @@ A identidade visual do projeto traz a logo oficial **Green Skull Headset** (`pub
 
 ## Qualidade de software e testes automatizados
 
-Nesta branch, a [vitrine 3D e a tela de pedidos](docs/qa/execucoes/2026-12-27-impeccable/README.md) acrescentam sete cenários à suíte. O relatório inclui capturas em desktop, tablet e celular e as instruções para voltar à versão anterior.
+Veja a [validação dos preços e do carrossel automático](docs/qa/execucoes/2026-12-27-precos/README.md), com a comparação dos dez jogos da Steam, e a [primeira versão da vitrine](docs/qa/execucoes/2026-12-27-impeccable/README.md).
 
 [Guia de execução](docs/qa/README.md) · [TDD das lojas](docs/qa/execucoes/2026-12-27-lojas/README.md) · [TDD de busca, câmbio e checkout](docs/qa/execucoes/2026-12-26-tdd/README.md) · [Relatório inicial com 11 capturas](docs/qa/execucoes/2026-12-26/README.md)
 
 ### O que os testes verificam
 
-Na regressão local da branch experimental em 27/12/2026, **104 de 104 casos passaram**. O [Cypress executou 91 cenários](docs/qa/execucoes/2026-12-27-impeccable/regressao.json) e o [Node.js executou 13 testes unitários](docs/qa/execucoes/2026-12-27-impeccable/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
+Na regressão local da branch experimental em 27/12/2026, **118 de 118 casos passaram**. O [Cypress executou 95 cenários](docs/qa/execucoes/2026-12-27-precos/regressao.json) e o [Node.js executou 23 testes](docs/qa/execucoes/2026-12-27-precos/unitarios.tap). No ciclo de integração das lojas, 64 dos 67 novos casos falharam antes da correção. Depois, os 67 passaram. A [matriz de resultados](docs/qa/execucoes/2026-12-27-lojas/matriz.md) permite conferir cada cenário e os três controles que já passavam.
 
 | Camada | Casos | Fluxos e regras |
 | --- | ---: | --- |
-| [Unitários](tests/) | 13 | Cotação USD/BRL, validade do cache, contingência, arredondamento de cupom e PIX |
+| [Preços e cache com Node.js](tests/prices.test.ts) | 10 | Validação em BRL, dados de referência, correspondência, lote, expiração, HTTP 429 e concorrência |
+| [Câmbio e carrinho](tests/) | 13 | Cotação USD/BRL, validade do cache, contingência, arredondamento de cupom e PIX |
 | [Integração de lojas com Cypress](cypress/e2e/integracao/lojas.cy.ts) | 67 | Adaptadores reais de Steam, GOG, Green Man Gaming e GamersGate com respostas HTTP simuladas |
 | [API com Cypress](cypress/e2e/api/) | 6 | Catálogo, busca vazia, sessão de visitante e acesso a alertas e wishlist |
 | [Navegação](cypress/e2e/smoke/) e [compras simuladas](cypress/e2e/jogos/) | 11 | Painel, celular, busca, comparador, cupons, carrinho, checkout e biblioteca |
-| [Vitrine e pedidos](cypress/e2e/jogos/vitrine.cy.ts) | 7 | Preço atual, grade, teclado, arraste, chaves, pagamento e catálogo integrado |
+| [Vitrine e pedidos](cypress/e2e/jogos/vitrine.cy.ts) | 11 | Preço, grade, teclado, arraste, chaves, pagamento, catálogo, reprodução automática, movimento reduzido e navegação no celular |
 
 No ciclo de **desenvolvimento orientado por testes (TDD)**, reproduzimos três problemas antes de alterar a aplicação. Uma busca só com espaços retornava dez jogos, o conversor aceitava taxas inválidas e o checkout gravava frações de centavo. O [relatório](docs/qa/execucoes/2026-12-26-tdd/README.md) reúne os commits das falhas e correções, as capturas e os resultados de cada execução.
 
@@ -67,8 +68,8 @@ O Cypress foi executado separadamente das verificações de implantação. As co
 
 ## 📸 Imagens do Sistema Atualizado em Execução
 
-### 1. Visão Geral da Plataforma (Dashboard Atualizado, Logo Oficial & Fundo de Universo)
-![Dashboard Atualizado do Sistema GameHunter](public/screenshots/dashboard-atual.png)
+### 1. Vitrine com preços da Steam e comparação por loja
+![Vitrine com preço atual, preço cheio e data da consulta](docs/qa/execucoes/2026-12-27-precos/desktop.png)
 
 ### 2. Comparador de Preços entre Lojas, Histórico e Compra de Key
 ![Comparador de Lojas e Detalhes do Jogo](public/screenshots/comparador-lojas.png)
@@ -92,27 +93,19 @@ Este projeto foi idealizado, estruturado e desenvolvido pelo desenvolvedor respo
 
 ---
 
-## ⚠️ Nota Técnica: Funcionamento do Sistema vs. Instabilidade das APIs Externas
+## Como o GameHunter consulta os preços
 
-> As consultas de preços dependem da disponibilidade, das cotas e do tempo de resposta de cada fornecedor.
+A vitrine e a busca por populares consultam a Steam em BRL por lote. O servidor reutiliza o resultado por duas horas. Ao abrir **Comparar Lojas**, o sistema consulta as fontes disponíveis para o título e mostra as ofertas encontradas. O desconto sobre o preço cheio da Steam e o mínimo observado em consultas anteriores são informações distintas.
 
-### Por que algumas cotações ou links de APIs externas de jogos apresentam limitações?
-O projeto implementa o consumo real de múltiplas APIs públicas do mercado de jogos (`lib/prices/adapters/` e `lib/search-engine/`), porém **essas APIs externas possuem bloqueios e limites que não dependem do nosso código**:
+| Fonte | Uso e limites |
+| --- | --- |
+| Steam | O painel usa `appdetails` por AppID. A busca usa `storesearch`. O lote respeita o prazo de cache e o aviso de espera da loja em caso de HTTP 429. |
+| GOG | O comparador pesquisa pelo título e pede preços brasileiros em BRL. |
+| CheapShark | GMG e GamersGate dependem da disponibilidade de ofertas. O [conversor](lib/currency.ts) usa a AwesomeAPI e uma taxa de referência se o serviço falhar. |
+| Nuuvem | O [coletor](lib/scrapers/nuuvem.ts) depende dos produtos presentes no HTML. Bloqueios e páginas sem produtos válidos deixam essa loja fora da comparação. |
+| RAWG | Metadados opcionais quando há chave configurada. |
 
-1. **Steam Storefront API (`store.steampowered.com/api/storesearch` e `appdetails`):**
-   - Não é uma API comercial aberta para agregadores; a Valve aplica *rate-limiting* severo por IP e bloqueia frequentemente requisições automatizadas.
-2. **Nuuvem (`nuuvem.com/br-pt/catalog/search`):**
-   - Não disponibiliza API pública aberta. O coletor (`lib/scrapers/nuuvem.ts`) utiliza *web scraping* com `cheerio`, porém o firewall da **Cloudflare** na Nuuvem bloqueia requisições automatizadas com erro `HTTP 403 Forbidden`.
-3. **CheapShark API (`cheapshark.com/api/1.0/games`):**
-   - Os adaptadores da *Green Man Gaming* e da *GamersGate* convertem preços em USD para BRL com a cotação da AwesomeAPI em [lib/currency.ts](lib/currency.ts).
-4. **GOG Catalog API (`catalog.gog.com/v1/catalog`) & RAWG API (`api.rawg.io`):**
-   - Sofrem oscilações de latência e exigem chaves de API com limite restrito de requisições mensais.
-
-### 🛡️ Solução de Contingência Implementada:
-Para garantir que o sistema funcione perfeitamente mesmo quando uma API externa falha ou bloqueia a requisição, implementamos uma **Arquitetura de Contingência Multi-Camadas**:
-- Todas as chamadas às APIs externas são executadas com `AbortController` (timeout controlado por adaptador).
-- Quando uma API externa responde normalmente, os preços e metadados ao vivo são exibidos e salvos no histórico do banco (`Prisma`).
-- Caso a API externa falhe, demore ou bloqueie a conexão, o `PriceAggregator` e o `SearchEngine` acionam automaticamente o **Fallback Resiliente** (usando os dados persistidos no banco SQLite/Prisma e no catálogo local estruturado), gerando URLs diretas e funcionais para cada loja (`Steam`, `Nuuvem`, `GOG`, `Green Man Gaming` e `GamersGate`).
+Quando uma fonte falha, o sistema pode exibir a última cotação com data ou um preço de referência identificado. A compra simulada fica desabilitada para referências. A ausência de uma loja não gera descontos calculados. O [diagnóstico de preços](scripts/check-prices.mjs) permite comparar a resposta local com o lote público da Steam.
 
 ---
 
@@ -137,7 +130,7 @@ Para garantir que o sistema funcione perfeitamente mesmo quando uma API externa 
   - **Botão "Entrar com Conta Demo (1 Clique)"** no modal de perfil (`demo@gamehunter.com` / `123456`) para testes imediatos.
 
 ### 4. 📊 Comparador de Preços, Score Hunter & Alertas
-- **Score Hunter (0 a 100):** Algoritmo que avalia o quão vantajosa é a oferta atual em relação ao menor preço histórico (*Historical Low*) e ao preço cheio de tabela.
+- **Score Hunter (0 a 100)** compara o preço atual com o menor valor registrado pelo GameHunter. O índice aparece a partir da segunda observação.
 - **Gerenciador de Alertas & Importador da Steam:** Crie alertas personalizados por preço alvo, filtre por *Todos*, *Ativos* ou *Atingidos*, edite valores inline e importe sua Wishlist da Steam.
 
 ---

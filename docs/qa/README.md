@@ -2,11 +2,13 @@
 
 O [experimento com Impeccable](execucoes/2026-12-27-impeccable/README.md) reúne os casos EXP-01 a EXP-07 da vitrine 3D e dos pedidos em telas pequenas, com capturas e resultados da regressão.
 
+O [relatório de preços e navegação móvel](execucoes/2026-12-27-precos/README.md) inclui os casos EXP-08 a EXP-11, dez testes da integração de preços e a comparação direta de dez títulos com a Steam. A última execução da branch experimental passou nos 95 cenários Cypress e nos 23 testes do Node.js.
+
 ## Primeira execução
 
 O [relatório inicial](execucoes/2026-12-26/README.md) associa os dez primeiros casos às capturas e ao código da época. O [primeiro ciclo de TDD](execucoes/2026-12-26-tdd/README.md) cobre busca, câmbio e checkout. O [ciclo das lojas](execucoes/2026-12-27-lojas/README.md) acrescenta 67 cenários de integração.
 
-Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Execute `npm test` para testar o câmbio e os totais do carrinho sem iniciar o servidor. Para o Cypress, execute na raiz do projeto os dois comandos abaixo.
+Em um clone novo, use Node.js 24 e instale as dependências com `npm ci`. Execute `npm test` para testar preços, cache, câmbio e totais do carrinho sem iniciar o servidor. Para o Cypress, execute na raiz do projeto os dois comandos abaixo.
 
 ```sh
 npm run build
@@ -23,13 +25,14 @@ Para encerrar o servidor, use Ctrl+C no primeiro terminal. Depois de alterar a a
 
 | Comando | O que faz |
 | --- | --- |
+| `node scripts/check-prices.mjs` | Com o servidor de QA ativo, consulta as APIs e compara o painel com a Steam. Requer internet |
 | `npm test` | Executa os testes unitários com Node.js e tsx, com relógio e respostas HTTP simulados |
 | `npm run cy:server` | Prepara o SQLite de testes e inicia o build local na porta 3100 |
 | `npm run cy:open` | Abre o Cypress no modo interativo |
 | `npm run cy:smoke` | Executa as verificações rápidas de Sobre e painel |
 | `npm run cy:api` | Executa os testes HTTP do catálogo e de acesso sem sessão |
 | `npm run cy:lojas` | Executa CT-018 a CT-084 no Chrome e grava o resumo em JSON |
-| `npm run cy:regressao` | Executa os 91 cenários Cypress desta branch e grava o resumo em JSON |
+| `npm run cy:regressao` | Executa os 95 cenários Cypress desta branch e grava o resumo em JSON |
 | `npm run cy:run -- --browser chrome` | Executa todos os testes no Chrome sem abrir a interface |
 | `npm run cy:evidencias` | Executa a suíte no Chrome, salva as capturas e grava o resumo em JSON |
 | `npm run cy:types` | Verifica o TypeScript do Cypress sem precisar de servidor |

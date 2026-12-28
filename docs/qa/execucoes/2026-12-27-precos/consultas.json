@@ -1,0 +1,139 @@
+{
+  "at": "2026-12-28T01:37:53.133Z",
+  "checks": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3100/api/games/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://store.steampowered.com/api/appdetails?appids=1245620,1091500,1086940,1174180,292030,2358720,2050650,1593500,367520,553850&cc=br&filters=price_overview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3100/api/games/search?q=Cyberpunk%202077",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3100/api/games/1091500",
+      "status": 200
+    }
+  ],
+  "rows": [
+    {
+      "id": "1245620",
+      "name": "Elden Ring",
+      "api": 178.42,
+      "listed": 178.42,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.737Z",
+      "match": true
+    },
+    {
+      "id": "1091500",
+      "name": "Cyberpunk 2077",
+      "api": 59.97,
+      "listed": 59.97,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "1086940",
+      "name": "Baldur's Gate 3",
+      "api": 129.99,
+      "listed": 129.99,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "1174180",
+      "name": "Red Dead Redemption 2",
+      "api": 74.97,
+      "listed": 74.97,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "292030",
+      "name": "The Witcher 3: Wild Hunt",
+      "api": 63.99,
+      "listed": 63.99,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "2358720",
+      "name": "Black Myth: Wukong",
+      "api": 160.99,
+      "listed": 160.99,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "2050650",
+      "name": "Resident Evil 4",
+      "api": 42.25,
+      "listed": 42.25,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "1593500",
+      "name": "God of War",
+      "api": 79.96,
+      "listed": 79.96,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "367520",
+      "name": "Hollow Knight",
+      "api": 23.49,
+      "listed": 23.49,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    },
+    {
+      "id": "553850",
+      "name": "HELLDIVERS 2",
+      "api": 149.62,
+      "listed": 149.62,
+      "source": "live",
+      "at": "2026-12-28T01:37:51.738Z",
+      "match": true
+    }
+  ],
+  "search": {
+    "source": "live",
+    "offers": [
+      {
+        "name": "Steam",
+        "price": 59.97
+      }
+    ]
+  },
+  "detail": {
+    "source": "live",
+    "offers": [
+      {
+        "name": "GOG",
+        "price": 59.95
+      },
+      {
+        "name": "Steam",
+        "price": 59.97
+      }
+    ]
+  }
+}
