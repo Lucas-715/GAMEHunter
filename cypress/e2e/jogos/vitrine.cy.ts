@@ -167,6 +167,7 @@ describe("Reprodução e navegação móvel", () => {
     cy.contains("main", "R$ 49,95").should("be.visible");
     semCorte("main");
     cy.scrollTo("top");
+    cy.get('output[role="status"]').should("be.empty");
     if (Cypress.expose("relatorio")) cy.screenshot("comparador-360", { capture: "viewport", overwrite: true });
     cy.contains("button", "Voltar").click();
     cy.contains(vitrine + " strong", "R$ 49,95").should("be.visible");

@@ -178,6 +178,9 @@ export default function GameShelf({ games, onQuickBuy, onSelectGame }: Props) {
               const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
               pick(next);
               requestAnimationFrame(() => stage.current?.querySelector<HTMLButtonElement>('button[aria-current]')?.focus({ preventScroll: true }));
+            } else if (event.key === 'Enter' && mode !== 'grid') {
+              event.preventDefault();
+              if (!event.repeat) setFlipped(value => !value);
             } else if (event.key === ' ' && canPlay) {
               event.preventDefault();
               if (!event.repeat) setPaused(value => !value);
