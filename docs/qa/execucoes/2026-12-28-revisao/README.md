@@ -4,6 +4,41 @@
 
 O GameHunter está em desenvolvimento. O checkout é uma simulação sem transações bancárias reais. Usamos o banco de QA, contas de teste e envio de e-mail desabilitado.
 
+## A tela inicial no começo da branch e hoje
+
+| Antes · catálogo e rank na mesma tela | Depois · preço, origem e comparação |
+| --- | --- |
+| [![Tela inicial antiga com banner de Elden Ring e rank ao lado das ofertas](antes/inicio-1440.png)](antes/inicio-1440.png) | [![Vitrine de capas com horário da cotação e lista de preços](depois/inicio-1366.png)](depois/inicio-1366.png) |
+| [Abrir imagem original](antes/inicio-1440.png) | [Abrir imagem atual](depois/inicio-1366.png) · [Versão móvel](depois/inicio-390.png) |
+
+A primeira imagem é a [captura que já fazia parte do repositório em 05bedd1](https://github.com/Lucas-715/GAMEHunter/blob/05bedd1/public/screenshots/dashboard-atual.png), ponto de partida da branch `experiment/impeccable`. A segunda vem da [auditoria de 28/12](depois/telas.json). Ambas mostram Elden Ring. O destaque antigo cita Nuuvem e o novo cita Steam. **As imagens comparam a interface.** Para comparar preços, usamos a mesma loja e o mesmo jogo.
+
+No [painel antigo](https://github.com/Lucas-715/GAMEHunter/blob/05bedd1/components/DashboardView.tsx), o banner usava o mínimo histórico como valor em destaque em alguns casos. O rank ocupava uma coluna ao lado da lista. Na [nova vitrine](../../../../components/GameShelf.tsx), as capas giram com arraste ou teclado, e o preço atual aparece com a loja e o horário da coleta. A [lista móvel](depois/lista-390.png) deixa o preço e o desconto ao lado do jogo. O [Rank](depois/rank-mobile.png) abre pela navegação.
+
+## Por que a oferta podia mudar ao abrir a loja
+
+A [busca popular antiga](https://github.com/Lucas-715/GAMEHunter/blob/05bedd1/lib/search-engine/index.ts) partia de um catálogo fixo. Um registro da Steam para Cyberpunk 2077 trazia R$ 199,90. Na [comparação de 27/12](../2026-12-27-precos/README.md), a Steam e o painel corrigido indicavam R$ 59,97. A diferença de R$ 139,93 mede a divergência entre fontes. Não há evidência de que o preço tenha caído esse valor durante o teste.
+
+A [consulta de detalhe de 28/12](detalhe.json) devolveu o AppID 1091500, Steam a R$ 59,97 e GOG a R$ 59,95. Esses dois centavos são uma diferença entre lojas na mesma consulta. O painel mostra a Steam e o comparador pode encontrar outra oferta. Esses valores pertencem à coleta registrada.
+
+Agora o painel consulta a Steam em lote, reutiliza a resposta por duas horas e distingue uma cotação anterior de uma referência de catálogo. A compra simulada fica indisponível para referências. Na [rodada TDD das lojas](../2026-12-27-lojas/README.md), CT-046 expôs outro risco. Com dados controlados, a primeira opção custava R$ 70,00 e o ID solicitado custava R$ 19,99. Depois da correção o adaptador escolheu o produto pedido. A mesma bateria passou de 3 para 67 aprovações em 67 cenários, incluindo variações parametrizadas. Essa rodada precedeu a criação da branch de design.
+
+## O que foi verificado em cada rota
+
+As seis páginas e os nove arquivos de rota da API têm verificações em níveis diferentes. A tabela associa cada grupo a uma evidência. Os testes usam navegador, requisições locais, respostas controladas e chamadas diretas a funções de servidor. A matriz não mede cobertura de linhas, todos os métodos HTTP possíveis ou a disponibilidade permanente dos provedores.
+
+| Rota | Como foi verificada |
+| --- | --- |
+| `/`, `/game/[id]`, `/wishlist`, `/about`, `/contact`, `/privacy` | [14 verificações visuais](depois/telas.json), [navegação e formulários](../../../../cypress/e2e/smoke/rotas.cy.ts) e [página Sobre](../../../../cypress/e2e/smoke/sobre.cy.ts) |
+| `/api/games/dashboard` | [Resposta local e amostra de dez preços](apis.json) |
+| `/api/games/search` | [Busca popular e vazia](../../../../cypress/e2e/api/catalogo.cy.ts) e [consulta em branco](../../../../cypress/e2e/api/visitante.cy.ts) |
+| `/api/games/[id]` | [GET real no servidor de QA](detalhe.json) e [tratamento de falha com resposta controlada](../../../../cypress/e2e/jogos/ofertas.cy.ts) |
+| `/api/auth/register` e `/api/auth/[...nextauth]` | [Cadastro, login, recarga, saída e sessão de uma conta fictícia](../../../../cypress/e2e/conta/conta.cy.ts) e [limite de tentativas](antes/cadastro-429.png) |
+| `/api/alerts` e `/api/wishlist` | [Visitante sem sessão](../../../../cypress/e2e/api/catalogo.cy.ts) e [alterações persistidas na conta de QA](depois/regressao.json) |
+| `/api/admin/sync-catalog` e `/api/cron/update-prices` | [Funções GET chamadas pelo Node.js](../../../../tests/rotinas.test.ts) com banco de teste e integrações controladas, sem acionar a produção |
+
+Usei **API Request Builder** para organizar as consultas e conferir as respostas. **Impeccable** e **Frontend Design** orientaram a revisão de hierarquia e a leitura das capturas. O TDD transformou falhas em casos reproduzíveis. O Cypress repetiu as interações e o SonarCloud apontou problemas no código. A inspeção humana das imagens revelou falhas que as verificações de largura e visibilidade deixaram passar.
+
 ## O avatar escondia o nome
 
 O nome existia na página e o teste de visibilidade passava. O avatar posicionado de forma absoluta cobria parte da caixa do título. Antes de alterar o componente, escrevemos [seis cenários do perfil](../../../../cypress/e2e/conta/perfil.cy.ts) e registramos as [seis falhas](antes/perfil.json) e a [captura do Cypress](antes/cypress.png). Cinco mediram sobreposição. O sexto mostrou que desconectar a Steam mantinha o nome dela no resumo.
