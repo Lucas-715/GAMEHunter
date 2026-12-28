@@ -28,7 +28,7 @@ export function Navbar({ currentView, onNavigate, onSearch, query }: NavbarProps
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const { data: session } = useSession();
-  const { state } = useHunter();
+  const { state, feedback } = useHunter();
   const cart = useShopping();
   const unread = state.notices.filter(n => !n.read).length;
   const level = levelOf(state.xp);
@@ -89,7 +89,9 @@ export function Navbar({ currentView, onNavigate, onSearch, query }: NavbarProps
             onClick={() => navigate('wishlist')}><Heart /><span>Alertas</span></button>
           <button data-link="rank" onClick={() => setPanel('rank')} aria-haspopup="dialog"
             aria-label={'Rank de Caçador, nível ' + level} title="Clique para abrir Missões, Conquistas e Recompensas do Caçador">
-            <Trophy /><span>Rank</span><strong>Nv. {level}</strong>
+            <Trophy />
+            {feedback && <b aria-hidden="true" className={styles.gain}>{feedback.split(' · ')[0]}</b>}
+            <span>Rank</span><strong>Nv. {level}</strong>
           </button>
           <button data-link="orders" title="Meus pedidos simulados" aria-label="Pedidos e Minhas Keys"
             onClick={() => cart.open('library')}><KeyRound /><span>Pedidos</span></button>

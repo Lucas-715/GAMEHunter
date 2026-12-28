@@ -10,7 +10,7 @@ describe("Revisão de telas", () => {
     for (const [label,route,selector] of [
       ['inicio','/','main h1'],
       ['lista','/','main table tbody tr'],
-      ['jogo','/game/1091500','[title="Recomendar preço"]'],
+      ['jogo','/game','[title="Recomendar preço"]'],
       ['alertas','/wishlist','main button'],
       ['sobre','/about','h1'],
       ['contato','/contact','main form'],
@@ -18,13 +18,31 @@ describe("Revisão de telas", () => {
     ]) {
       it(label + ' em ' + width, () => {
         cy.viewport(width,height);
-        const game = painel.games.find(g => g.steamAppId === '1091500');
-        expect(game).to.exist;
+        let path = route;
         cy.intercept('GET','/api/games/dashboard',{body:painel});
-        cy.intercept('GET','/api/games/1091500',{body:{game}});
-        cy.visit(route, {onBeforeLoad(win) {win.sessionStorage.setItem('gh_splash_shown','1');}});
+        // A evidência do ganho de XP requer uma oferta com score de pelo menos 80.
+        if (label === 'jogo') {
+          const offers = painel.games.filter(g => g.priceSource !== 'reference' && g.opportunityScore >= 80);
+          const game = offers.find(g => g.steamAppId === '1091500') ?? offers[0];
+          expect(game, 'oferta elegível no painel').to.exist;
+          path = '/game/' + encodeURIComponent(game.id);
+          cy.intercept('GET','/api/games/' + encodeURIComponent(game.id),{body:{game}});
+        }
+        cy.visit(path, {onBeforeLoad(win) {win.sessionStorage.setItem('gh_splash_shown','1');}});
         cy.get(selector).first().should('be.visible');
         if (label === 'lista') cy.get(selector).first().scrollIntoView({offset:{top:-160,left:0}});
+        if (label === 'jogo') {
+          cy.contains('output[role="status"]', '+30 XP');
+          if (width === 390) {
+            cy.screenshot('xp-mobile', {capture:'viewport',overwrite:true});
+            cy.contains('nav [data-link="rank"]', '+30 XP').should('be.visible');
+            cy.get('output[role="status"]').should($text => {
+              expect($text[0].getBoundingClientRect().width, 'área do aviso sobre o conteúdo').to.be.at.most(1);
+            });
+          }
+          cy.get('output[role="status"]').should('be.empty');
+          cy.get('nav [data-link="rank"] svg').should('be.visible');
+        }
         cy.document().then(doc => doc.fonts.ready);
         cy.get('main').should($main => {
           const images = [...$main[0].querySelectorAll('img')];

@@ -24,6 +24,7 @@
 .menu button { padding-inline: clamp(8px, .8vw, 15px); }
 .menu [aria-current] { color: var(--mint); background: #5ce8a010; }
 .menu [data-link="rank"] svg { color: var(--gold); }
+.gain { display: none; }
 .menu strong { color: var(--gold); font-weight: 600; font-size: .75rem; }
 .menu [data-link="profile"] { border: 1px solid var(--rule); margin-inline: 5px; color: var(--paper); }
 .menu [data-link="profile"] span { max-width: 95px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
@@ -97,6 +98,18 @@
   .menu [aria-current] { color: var(--mint); }
   .menu [data-link="rank"] { color: var(--gold); }
   .menu [data-link="rank"] svg { width: 25px; height: 25px; }
+  .menu [data-link="rank"]:has(.gain) svg { display: none; }
+  .gain {
+    display: grid;
+    place-items: center;
+    height: 25px;
+    padding-inline: 4px;
+    background: var(--gold);
+    color: #241908;
+    font-size: .72rem;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
   .search { display: none; margin: 0; }
   .navBar[data-expanded=true] .search { display: flex; grid-row: 2; grid-column: 1/-1; margin-block: 6px; }
   .search input { font-size: 1rem; }
