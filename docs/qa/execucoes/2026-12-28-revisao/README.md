@@ -15,6 +15,14 @@ A primeira imagem é a [captura que já fazia parte do repositório em 05bedd1](
 
 No [painel antigo](https://github.com/Lucas-715/GAMEHunter/blob/05bedd1/components/DashboardView.tsx), o banner usava o mínimo histórico como valor em destaque em alguns casos. O rank ocupava uma coluna ao lado da lista. Na [nova vitrine](../../../../components/GameShelf.tsx), as capas giram com arraste ou teclado, e o preço atual aparece com a loja e o horário da coleta. A [lista móvel](depois/lista-390.png) deixa o preço e o desconto ao lado do jogo. O [Rank](depois/rank-mobile.png) abre pela navegação.
 
+### A mesma vitrine no celular
+
+| Antes · 390 × 844 | Depois · 390 × 844 |
+| --- | --- |
+| [![Elden Ring com o preço quebrado em duas linhas e o Rank abaixo do banner](../2026-12-27-impeccable/antes-mobile.png)](../2026-12-27-impeccable/antes-mobile.png) | [![Preço em uma linha com loja e horário, primeira oferta visível e Rank na navegação](depois/inicio-390.png)](depois/inicio-390.png) |
+
+Na [captura inicial do experimento](../2026-12-27-impeccable/README.md), a seta encostava no título e o Rank ocupava o espaço logo abaixo do destaque. Na revisão, a primeira oferta já aparece sem rolar a tela. O Rank abre pela barra inferior.
+
 ## Por que a oferta podia mudar ao abrir a loja
 
 A [busca popular antiga](https://github.com/Lucas-715/GAMEHunter/blob/05bedd1/lib/search-engine/index.ts) partia de um catálogo fixo. Um registro da Steam para Cyberpunk 2077 trazia R$ 199,90. Na [comparação de 27/12](../2026-12-27-precos/README.md), a Steam e o painel corrigido indicavam R$ 59,97. A diferença de R$ 139,93 mede a divergência entre fontes. Não há evidência de que o preço tenha caído esse valor durante o teste.
