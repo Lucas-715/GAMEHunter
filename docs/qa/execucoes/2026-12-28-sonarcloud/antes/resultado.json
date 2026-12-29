@@ -1,0 +1,26 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-28T17:44:13.049Z",
+  "endedAt": "2026-12-28T17:44:26.754Z",
+  "durationMs": 13705,
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/screenshots/cloud-audit/cloud.cy.js",
+      "title": "SonarQube Cloud público / confere a revisão e captura o painel da master",
+      "state": "passed",
+      "durationMs": 8483
+    },
+    {
+      "spec": "cypress/screenshots/cloud-audit/cloud.cy.js",
+      "title": "SonarQube Cloud público / confere a lista de apontamentos",
+      "state": "passed",
+      "durationMs": 5182
+    }
+  ]
+}

@@ -6,13 +6,12 @@ async function main() {
   console.log('Start seeding...')
   
   // 1. Create User
-  const user = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: { email: 'test@example.com' },
     update: {},
     create: {
       name: 'Test User',
       email: 'test@example.com',
-      passwordHash: 'hashed_password', // mock
     },
   })
   
@@ -114,9 +113,9 @@ async function main() {
     const availableStoreNames = storeAvailability[game.name] || ['Steam']
     const storesForGame = createdStores.filter(s => availableStoreNames.includes(s.name))
 
-    for (const store of storesForGame) {
+    for (const [storeIndex, store] of storesForGame.entries()) {
       // Create a current price
-      const isDiscounted = Math.random() > 0.6
+      const isDiscounted = (idx + storeIndex) % 3 === 0
       const currentPrice = isDiscounted ? gameInfo.basePrice * 0.75 : gameInfo.basePrice // 25% off or full price
 
       await prisma.priceHistory.create({
@@ -135,12 +134,14 @@ async function main() {
         const pastDate = new Date()
         pastDate.setDate(pastDate.getDate() - (i * 9))
         
-        const historicalPrice = gameInfo.basePrice * (1 - (Math.random() * 0.5))
+        // Dados reproduzíveis para gráficos locais.
+        const discount = ((idx + storeIndex + i) % 6) / 10
+        const historicalPrice = gameInfo.basePrice * (1 - discount)
         await prisma.priceHistory.create({
           data: {
             gameId: game.id,
             storeId: store.id,
-            price: parseFloat(historicalPrice.toFixed(2)),
+            price: Number.parseFloat(historicalPrice.toFixed(2)),
             currency: 'BRL',
             region: 'BR',
             collectionDate: pastDate,

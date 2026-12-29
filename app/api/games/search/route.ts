@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
-    const query = url.searchParams.get('q');
+    const query = url.searchParams.get('q')?.trim();
     
     if (!query) {
       return NextResponse.json({ games: [] });

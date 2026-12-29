@@ -1,0 +1,65 @@
+{
+    "branch":  "experiment/impeccable",
+    "base":  "master",
+    "sha":  "f3cb37c4f3433b120d45e549e2d1c661ced36476",
+    "date":  "2026-12-28T18:22:52+0000",
+    "status":  {
+                   "qualityGateStatus":  "OK",
+                   "bugs":  0,
+                   "vulnerabilities":  0,
+                   "codeSmells":  0
+               },
+    "gate":  {
+                 "status":  "OK",
+                 "conditions":  [
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_reliability_rating",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "1",
+                                        "actualValue":  "1"
+                                    },
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_security_rating",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "1",
+                                        "actualValue":  "1"
+                                    },
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_maintainability_rating",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "1",
+                                        "actualValue":  "1"
+                                    },
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_duplicated_lines_density",
+                                        "comparator":  "GT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "3",
+                                        "actualValue":  "0.4"
+                                    },
+                                    {
+                                        "status":  "OK",
+                                        "metricKey":  "new_security_hotspots_reviewed",
+                                        "comparator":  "LT",
+                                        "periodIndex":  1,
+                                        "errorThreshold":  "100",
+                                        "actualValue":  "100.0"
+                                    }
+                                ],
+                 "periods":  [
+
+                             ],
+                 "ignoredConditions":  false
+             },
+    "total":  0,
+    "issues":  [
+
+               ]
+}

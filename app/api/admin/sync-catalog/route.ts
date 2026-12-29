@@ -34,7 +34,7 @@ export async function GET(req: Request) {
     // We only process a chunk to prevent massive DB lock or timeout in serverless
     // In a real scenario, this would be a queued background job, but for now we take a limit
     const limitParam = url.searchParams.get('limit');
-    const limit = limitParam ? parseInt(limitParam) : 500;
+    const limit = limitParam ? Number.parseInt(limitParam, 10) : 500;
     
     // Reverse to get the latest games first, or process randomly
     const appsToProcess = apps.reverse().slice(0, limit);
@@ -72,7 +72,7 @@ export async function GET(req: Request) {
           newGames++;
         }
         processed++;
-      } catch (err) {
+      } catch {
         // Silently ignore individual insert errors (e.g. duplicate slug edge cases)
       }
     }

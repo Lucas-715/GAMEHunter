@@ -13,4 +13,7 @@ async function test() {
   }
 }
 
-test();
+test().catch(error => {
+  console.error('Falha na consulta ao CheapShark.', error);
+  process.exitCode = 1;
+});

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import styles from './Header.module.css';
-import { Search, Star, Bell, User, LogOut, Heart } from 'lucide-react';
+import { Search, Bell, User, LogOut, Heart } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import { useState } from 'react';
 import { Logo } from './Logo';

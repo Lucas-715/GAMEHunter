@@ -1,0 +1,518 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-27T17:19:30.613Z",
+  "endedAt": "2026-12-27T17:22:10.589Z",
+  "durationMs": 98177,
+  "passed": 84,
+  "failed": 0,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-004 retorna jogos populares com lojas e preços válidos",
+      "state": "passed",
+      "durationMs": 12596
+    },
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-005 retorna uma lista vazia quando a busca não recebe q",
+      "state": "passed",
+      "durationMs": 1078
+    },
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-006 exige sessão para consultar /api/alerts",
+      "state": "passed",
+      "durationMs": 2644
+    },
+    {
+      "spec": "cypress/e2e/api/catalogo.cy.ts",
+      "title": "API do catálogo / CT-007 exige sessão para consultar /api/wishlist",
+      "state": "passed",
+      "durationMs": 543
+    },
+    {
+      "spec": "cypress/e2e/api/visitante.cy.ts",
+      "title": "Consultas públicas do visitante / CT-011 trata uma busca só com espaços como uma consulta vazia",
+      "state": "passed",
+      "durationMs": 527
+    },
+    {
+      "spec": "cypress/e2e/api/visitante.cy.ts",
+      "title": "Consultas públicas do visitante / CT-012 retorna uma sessão vazia para o visitante",
+      "state": "passed",
+      "durationMs": 451
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-018 preserva a oferta vizinha quando recebe linha nula",
+      "state": "passed",
+      "durationMs": 526
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-019 preserva a oferta vizinha quando recebe AppID ausente",
+      "state": "passed",
+      "durationMs": 232
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-020 preserva a oferta vizinha quando recebe AppID não numérico",
+      "state": "passed",
+      "durationMs": 271
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-021 preserva a oferta vizinha quando recebe nome em branco",
+      "state": "passed",
+      "durationMs": 246
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-022 preserva a oferta vizinha quando recebe nome fora do tipo texto",
+      "state": "passed",
+      "durationMs": 263
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-023 preserva a oferta vizinha quando recebe centavos negativos",
+      "state": "passed",
+      "durationMs": 332
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-024 preserva a oferta vizinha quando recebe valor final fracionário em centavos",
+      "state": "passed",
+      "durationMs": 377
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-025 preserva a oferta vizinha quando recebe preço explícito em outra moeda",
+      "state": "passed",
+      "durationMs": 448
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-026 recusa detalhes com valor final negativo",
+      "state": "passed",
+      "durationMs": 417
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-027 recusa detalhes com meio centavo no total",
+      "state": "passed",
+      "durationMs": 543
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-028 recusa detalhes com moeda diferente de BRL",
+      "state": "passed",
+      "durationMs": 267
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-029 recusa detalhes com total acima da precisão inteira",
+      "state": "passed",
+      "durationMs": 354
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-030 não consulta o catálogo para uma busca em branco",
+      "state": "passed",
+      "durationMs": 306
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-031 mantém a gratuidade declarada mesmo sem price_overview",
+      "state": "passed",
+      "durationMs": 282
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Steam | integridade da busca e dos detalhes / CT-032 preserva caracteres especiais e a região brasileira na consulta",
+      "state": "passed",
+      "durationMs": 252
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-033 isola produto nulo sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 200
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-034 isola produto sem ID sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 185
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-035 isola identificador em branco sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 204
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-036 isola título ausente sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 255
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-037 isola nome vazio sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 230
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-038 isola preço com texto residual sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 200
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-039 isola separador decimal ambíguo sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 210
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-040 isola cotação de outra moeda sem perder o produto válido",
+      "state": "passed",
+      "durationMs": 182
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-041 rejeita texto sem valor na consulta por identificador",
+      "state": "passed",
+      "durationMs": 264
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-042 rejeita preço infinito na consulta por identificador",
+      "state": "passed",
+      "durationMs": 344
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-043 rejeita lista no lugar do preço na consulta por identificador",
+      "state": "passed",
+      "durationMs": 284
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-044 rejeita preço truncável na consulta por identificador",
+      "state": "passed",
+      "durationMs": 251
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-045 rejeita moeda estrangeira na consulta por identificador",
+      "state": "passed",
+      "durationMs": 247
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-046 localiza o ID solicitado mesmo que outro jogo venha antes",
+      "state": "passed",
+      "durationMs": 246
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-047 não atribui o preço de outro ID ao jogo solicitado",
+      "state": "passed",
+      "durationMs": 201
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "GOG | catálogo e seleção por ID / CT-048 remove espaços do ID e constrói um link quando a loja o omite",
+      "state": "passed",
+      "durationMs": 202
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-049 interrompe a busca ao receber HTTP 429 mesmo com JSON preenchido",
+      "state": "passed",
+      "durationMs": 263
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-050 descarta uma página de detalhes com HTTP 503",
+      "state": "passed",
+      "durationMs": 253
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-051 evita chamadas para identificador vazio",
+      "state": "passed",
+      "durationMs": 247
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-052 normaliza espaços antes de pesquisar um jogo",
+      "state": "passed",
+      "durationMs": 266
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-053 não requisita detalhes sem gameID",
+      "state": "passed",
+      "durationMs": 251
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-054 descarta ID malformado sem criar parâmetros adicionais",
+      "state": "passed",
+      "durationMs": 311
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-055 pula uma linha nula e aceita o ID da próxima correspondência",
+      "state": "passed",
+      "durationMs": 248
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-056 prefere a correspondência exata sobre o primeiro resultado",
+      "state": "passed",
+      "durationMs": 241
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-057 não consulta detalhes de título sem correspondência",
+      "state": "passed",
+      "durationMs": 277
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-058 não publica preço negativo na Green Man Gaming",
+      "state": "passed",
+      "durationMs": 231
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-059 não publica valor com sufixo na Green Man Gaming",
+      "state": "passed",
+      "durationMs": 199
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-060 não publica preço não finito na Green Man Gaming",
+      "state": "passed",
+      "durationMs": 244
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-061 não publica preço em lista na Green Man Gaming",
+      "state": "passed",
+      "durationMs": 362
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-062 não publica oferta sem código de redirecionamento na Green Man Gaming",
+      "state": "passed",
+      "durationMs": 281
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-063 não publica código de oferta em branco na Green Man Gaming",
+      "state": "passed",
+      "durationMs": 279
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-064 recupera a oferta GamersGate depois de uma linha nula",
+      "state": "passed",
+      "durationMs": 287
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-065 pula o primeiro preço inválido da própria loja",
+      "state": "passed",
+      "durationMs": 282
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-066 seleciona a oferta mais barata sem misturar lojas",
+      "state": "passed",
+      "durationMs": 436
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-067 mantém o código com sinais reservados em um único parâmetro",
+      "state": "passed",
+      "durationMs": 278
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "CheapShark | consulta, detalhes, conversão e link da loja / CT-068 evita dupla codificação na URL de uma oferta já escapada",
+      "state": "passed",
+      "durationMs": 293
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-069 impede cotar “Caminhos do Sul” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 417
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-070 impede cotar “Aventura Espacial 3” no lugar de “Aventura Espacial 2”",
+      "state": "passed",
+      "durationMs": 321
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-071 impede cotar “Aventura Espacial 2” no lugar de “Aventura Espacial”",
+      "state": "passed",
+      "durationMs": 407
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-072 impede cotar “Aventura Espacial” no lugar de “Aventura Espacial 2”",
+      "state": "passed",
+      "durationMs": 302
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-073 impede cotar “Aventura Espacial III” no lugar de “Aventura Espacial II”",
+      "state": "passed",
+      "durationMs": 265
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-074 impede cotar “Luz do Norte Demo” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 306
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-075 impede cotar “Luz do Norte Soundtrack” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 260
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-076 impede cotar “Luz do Norte DLC” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 568
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-077 impede cotar “Luz do Norte Season Pass” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 467
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-078 impede cotar “Luz do Norte Playtest” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 269
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-079 impede cotar “Luz do Norte Artbook” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 260
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-080 impede cotar “Luz do Norte Bundle” no lugar de “Luz do Norte”",
+      "state": "passed",
+      "durationMs": 257
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-081 não troca a edição exata pela primeira edição encontrada",
+      "state": "passed",
+      "durationMs": 236
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-082 preserva acentos na identificação do jogo e no link escolhido",
+      "state": "passed",
+      "durationMs": 248
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-083 recusa um título GOG incompatível mesmo com preço válido",
+      "state": "passed",
+      "durationMs": 286
+    },
+    {
+      "spec": "cypress/e2e/integracao/lojas.cy.ts",
+      "title": "Identidade do jogo | correspondência entre lojas / CT-084 prioriza o título correto entre nomes em alfabetos não latinos",
+      "state": "passed",
+      "durationMs": 183
+    },
+    {
+      "spec": "cypress/e2e/jogos/busca.cy.ts",
+      "title": "Busca integrada / CT-008 encontra um jogo do catálogo e volta ao painel ao limpar a busca",
+      "state": "passed",
+      "durationMs": 11149
+    },
+    {
+      "spec": "cypress/e2e/jogos/checkout.cy.ts",
+      "title": "Checkout simulado do visitante / CT-016 salva em centavos o total exibido e mantém o pedido após recarregar",
+      "state": "passed",
+      "durationMs": 18235
+    },
+    {
+      "spec": "cypress/e2e/jogos/checkout.cy.ts",
+      "title": "Checkout simulado do visitante / CT-017 exige e-mail válido antes de liberar o pedido",
+      "state": "passed",
+      "durationMs": 3391
+    },
+    {
+      "spec": "cypress/e2e/jogos/ofertas.cy.ts",
+      "title": "Oferta com preço controlado / CT-009 mantém a oferta do painel quando a atualização dos detalhes falha",
+      "state": "passed",
+      "durationMs": 8841
+    },
+    {
+      "spec": "cypress/e2e/jogos/ofertas.cy.ts",
+      "title": "Oferta com preço controlado / CT-010 valida cupons, mantém o jogo após recarregar e permite removê-lo",
+      "state": "passed",
+      "durationMs": 8916
+    },
+    {
+      "spec": "cypress/e2e/jogos/ofertas.cy.ts",
+      "title": "Oferta com preço controlado / CT-013 normaliza, substitui e remove cupons sem acumular descontos",
+      "state": "passed",
+      "durationMs": 1013
+    },
+    {
+      "spec": "cypress/e2e/jogos/ofertas.cy.ts",
+      "title": "Oferta com preço controlado / CT-014 aplica o PIX após o cupom e recalcula ao alternar o pagamento",
+      "state": "passed",
+      "durationMs": 1318
+    },
+    {
+      "spec": "cypress/e2e/jogos/ofertas.cy.ts",
+      "title": "Oferta com preço controlado / CT-015 mantém o carrinho vazio após limpar e recarregar",
+      "state": "passed",
+      "durationMs": 810
+    },
+    {
+      "spec": "cypress/e2e/smoke/dashboard.cy.ts",
+      "title": "Painel de ofertas / CT-003 mostra na tabela os jogos recebidos da API, ordenados por score",
+      "state": "passed",
+      "durationMs": 1837
+    },
+    {
+      "spec": "cypress/e2e/smoke/sobre.cy.ts",
+      "title": "Sobre o GameHunter / CT-001 explica o score, as lojas e os alertas",
+      "state": "passed",
+      "durationMs": 428
+    },
+    {
+      "spec": "cypress/e2e/smoke/sobre.cy.ts",
+      "title": "Sobre o GameHunter / CT-002 permite voltar ao painel pelo rodapé no celular",
+      "state": "passed",
+      "durationMs": 533
+    }
+  ]
+}

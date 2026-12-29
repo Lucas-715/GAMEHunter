@@ -1,17 +1,28 @@
 'use client';
 import React, { useState } from 'react';
-import { X, User, Settings, LogOut, Link2, BellRing, Loader2, Check, Globe, Shield, RefreshCw } from 'lucide-react';
+import { ChevronRight, X, Settings, LogOut, Link2, BellRing, Loader2, Check } from 'lucide-react';
 import { useSession, signIn, signOut } from 'next-auth/react';
 import { Logo } from './Logo';
+import { ModalSurface } from './HunterDialog';
+import styles from './ProfileModal.module.css';
+
+const stores = [
+  { key: 'steam', short: 'Steam', name: 'Steam Community', desc: 'Sincronização de Wishlist' },
+  { key: 'nuuvem', short: 'Nuuvem', name: 'Nuuvem Games', desc: 'Ativação de Chaves Oficiais' },
+  { key: 'epic', short: 'Epic', name: 'Epic Games Store', desc: 'Rastreador de Jogos Semanais' },
+];
 
 interface ProfileModalProps {
   isOpen: boolean;
+  register?: boolean;
+  forAlert?: boolean;
   onClose: () => void;
 }
 
-export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) => {
+export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, register = false, forAlert = false }) => {
   const { data: session, status } = useSession();
-  const [isLoginView, setIsLoginView] = useState(true);
+  const formId = React.useId();
+  const [isLoginView, setIsLoginView] = useState(!register);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -21,10 +32,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   // Sub-abas quando logado
   const [activeTab, setActiveTab] = useState<'main' | 'settings' | 'notifications' | 'stores'>('main');
 
-  // Estados reais de preferências do usuário
+  // Simulação local enquanto o perfil estiver aberto
   const [currency, setCurrency] = useState('BRL');
   const [region, setRegion] = useState('BR');
-  const [emailAlerts, setEmailAlerts] = useState(true);
   const [pushAlerts, setPushAlerts] = useState(true);
   const [freeGamesAlerts, setFreeGamesAlerts] = useState(true);
   const [connectedStores, setConnectedStores] = useState<Record<string, boolean>>({
@@ -34,6 +44,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   });
   const [savedFeedback, setSavedFeedback] = useState(false);
 
+  const submitLabel = isLoginView ? 'Entrar na Conta' : 'Concluir Cadastro';
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,9 +61,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
 
       if (res?.error) {
         setError(res.error);
-      } else {
-        onClose();
-      }
+      } else if (!forAlert) onClose();
     } else {
       try {
         const res = await fetch('/api/auth/register', {
@@ -60,9 +69,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, email, password }),
         });
-        
+
         const data = await res.json();
-        
+
         if (!res.ok) {
           setError(data.message || 'Erro ao criar conta');
         } else {
@@ -71,11 +80,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             password,
             redirect: false,
           });
-          if (!loginRes?.error) {
-            onClose();
-          }
+          if (loginRes?.error) setError('Entre com a nova conta para continuar.');
+          else if (!forAlert) onClose();
         }
-      } catch (err) {
+      } catch {
         setError('Erro ao criar conta');
       }
     }
@@ -105,11 +113,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   if (!session) {
     return (
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-        
-        <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden p-8">
-          <button 
-            onClick={onClose} 
+        <button type="button" tabIndex={-1} aria-label="Fechar janela" className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
+
+        <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto p-5 sm:p-8">
+          <button
+            onClick={onClose} aria-label="Fechar perfil"
             className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
           >
             <X size={18} />
@@ -125,13 +133,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             </p>
           </div>
 
+          {forAlert && <p className="mb-4 text-sm text-center text-primary">
+            Entre com seu e-mail para criar alertas. O aviso vai para o endereço da sua conta quando o preço atingir sua meta.
+          </p>}
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLoginView && (
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Nome Gamer</label>
-                <input 
-                  type="text" 
-                  required 
+                <label htmlFor={formId + '-name'} className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Nome Gamer</label>
+                <input id={formId + '-name'}
+                  type="text"
+                  required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full bg-secondary/60 border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 text-foreground"
@@ -140,10 +151,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
               </div>
             )}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">E-mail</label>
-              <input 
-                type="email" 
-                required 
+              <label htmlFor={formId + '-email'} className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">E-mail</label>
+              <input id={formId + '-email'}
+                type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-secondary/60 border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 text-foreground"
@@ -151,10 +162,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Senha</label>
-              <input 
-                type="password" 
-                required 
+              <label htmlFor={formId + '-password'} className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Senha</label>
+              <input id={formId + '-password'}
+                type="password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-secondary/60 border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 text-foreground"
@@ -168,16 +179,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
               </div>
             )}
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loading}
               className="w-full btn-primary py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25 mt-2"
             >
-              {loading ? <Loader2 className="animate-spin" size={18} /> : (isLoginView ? 'Entrar na Conta' : 'Concluir Cadastro')}
+              {loading ? <Loader2 className="animate-spin" size={18} /> : submitLabel}
             </button>
           </form>
 
-          {isLoginView && (
+          {isLoginView && !forAlert && (
             <div className="mt-4 pt-4 border-t border-border space-y-2">
               <button
                 type="button"
@@ -211,8 +222,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             <span className="text-muted-foreground">
               {isLoginView ? 'Não possui conta ainda?' : 'Já possui cadastro?'}
             </span>
-            <button 
-              onClick={() => { setIsLoginView(!isLoginView); setError(''); }} 
+            <button
+              onClick={() => { setIsLoginView(!isLoginView); setError(''); }}
               className="ml-2 text-primary font-bold hover:underline"
             >
               {isLoginView ? 'Criar conta grátis' : 'Fazer login'}
@@ -223,78 +234,40 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
     );
   }
 
-  // Usuário Logado
+  const connections = stores.filter(store => connectedStores[store.key]).map(store => store.short);
+  const options = [
+    { id: 'settings', icon: Settings, label: 'Configurações Regionais', value: currency + ' • ' + region },
+    { id: 'notifications', icon: BellRing, label: 'Preferências de Notificação', value: pushAlerts || freeGamesAlerts ? 'Ativo' : 'Inativo' },
+    { id: 'stores', icon: Link2, label: 'Lojas Conectadas', value: connections.join(' • ') || 'Nenhuma' },
+  ] as const;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-      
-      <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden">
-        
-        {/* Header com Capa */}
-        <div className="h-24 bg-gradient-to-r from-primary/25 via-emerald-900/30 to-blue-900/30 relative flex items-center justify-between px-6 border-b border-border">
-          <div className="flex items-center gap-2 text-primary">
-            <Logo size={24} />
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">Perfil do Caçador</span>
-          </div>
-          <button 
-            onClick={onClose} 
-            className="p-1.5 rounded-lg bg-black/40 text-white hover:bg-black/60 transition-colors backdrop-blur-sm"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <div className="px-6 pb-6 relative">
-          {/* Avatar & Detalhes Principais */}
-          <div className="w-16 h-16 bg-card border-2 border-primary rounded-2xl flex items-center justify-center absolute -top-8 shadow-xl text-primary font-black text-2xl">
-            {session.user?.name?.[0]?.toUpperCase() || 'H'}
-          </div>
-          
-          <div className="mt-10 flex justify-between items-start">
+    <ModalSurface className={styles.dialog} onClose={onClose} labelledBy={formId}>
+      <div className={styles.sheet}>
+        <header>
+          <Logo size={24} />
+          <h1 id={formId}>Perfil do Caçador</h1>
+          <button type="button" onClick={onClose} aria-label="Fechar perfil"><X size={20} /></button>
+        </header>
+        <div>
+          <div className={styles.identity}>
+            <span data-cy="profile-avatar" aria-hidden="true">{session.user?.name?.[0]?.toUpperCase() || 'H'}</span>
             <div>
-              <h2 className="text-lg font-bold text-foreground">{session.user?.name || 'Caçador de Ofertas'}</h2>
-              <p className="text-xs text-muted-foreground">{session.user?.email}</p>
+              <h2>{session.user?.name || 'Caçador de Ofertas'}</h2>
+              <p>{session.user?.email}</p>
+              <small>Plano Hunter Free</small>
             </div>
-            <span className="px-2.5 py-1 bg-primary/10 text-primary border border-primary/25 rounded-full text-[10px] font-bold uppercase tracking-wider">
-              Plano Hunter Free
-            </span>
           </div>
-
-          {/* Abas Internas */}
+          <p className={styles.note}>Região, canais e conexões com lojas são uma demonstração nesta tela.</p>
           {activeTab === 'main' && (
-            <div className="mt-6 space-y-2 animate-in fade-in">
-              <button 
-                onClick={() => setActiveTab('settings')}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-secondary/30 hover:bg-secondary/60 border border-border transition-colors text-sm font-medium text-foreground text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <Settings size={18} className="text-primary" />
-                  <span>Configurações Regionais</span>
-                </div>
-                <span className="text-xs text-muted-foreground">{currency} • {region}</span>
-              </button>
-
-              <button 
-                onClick={() => setActiveTab('notifications')}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-secondary/30 hover:bg-secondary/60 border border-border transition-colors text-sm font-medium text-foreground text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <BellRing size={18} className="text-primary" />
-                  <span>Preferências de Notificação</span>
-                </div>
-                <span className="text-xs text-primary font-semibold">Ativo</span>
-              </button>
-
-              <button 
-                onClick={() => setActiveTab('stores')}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-secondary/30 hover:bg-secondary/60 border border-border transition-colors text-sm font-medium text-foreground text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <Link2 size={18} className="text-primary" />
-                  <span>Lojas Conectadas</span>
-                </div>
-                <span className="text-xs text-muted-foreground">Steam • Nuuvem</span>
-              </button>
+            <div className={styles.menu}>
+              {options.map(({ id, icon: Icon, label, value }) => (
+                <button type="button" key={id} onClick={() => setActiveTab(id)}>
+                  <Icon size={19} />
+                  <span>{label}</span>
+                  <small>{value}</small>
+                  <ChevronRight size={17} />
+                </button>
+              ))}
             </div>
           )}
 
@@ -307,9 +280,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Moeda Principal</label>
-                <select 
-                  value={currency} 
+                <label htmlFor={formId + '-currency'} className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Moeda Principal</label>
+                <select id={formId + '-currency'}
+                  value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                   className="w-full bg-secondary/60 border border-border rounded-xl p-2.5 text-sm text-foreground focus:outline-none focus:border-primary"
                 >
@@ -320,9 +293,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Região Padrão</label>
-                <select 
-                  value={region} 
+                <label htmlFor={formId + '-region'} className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">Região Padrão</label>
+                <select id={formId + '-region'}
+                  value={region}
                   onChange={(e) => setRegion(e.target.value)}
                   className="w-full bg-secondary/60 border border-border rounded-xl p-2.5 text-sm text-foreground focus:outline-none focus:border-primary"
                 >
@@ -332,7 +305,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                 </select>
               </div>
 
-              <button 
+              <button
                 onClick={handleSavePreferences}
                 className="w-full btn-primary py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
               >
@@ -349,46 +322,33 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                 <button onClick={() => setActiveTab('main')} className="text-xs text-primary hover:underline">Voltar</button>
               </div>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
-                <div className="text-xs">
-                  <div className="font-bold text-foreground">Alerta de Preço Alvo</div>
-                  <div className="text-muted-foreground text-[11px]">Enviar e-mail imediatamente quando atingir a meta</div>
-                </div>
-                <input 
-                  type="checkbox" 
-                  checked={emailAlerts} 
-                  onChange={(e) => setEmailAlerts(e.target.checked)}
-                  className="rounded accent-primary w-4 h-4 cursor-pointer" 
-                />
-              </label>
+              <p className="rounded-xl bg-secondary/20 p-3 text-sm">
+                Os avisos de preço usam o e-mail da conta. Para interromper os avisos de um jogo, pause ou exclua a meta em Alertas.
+              </p>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
-                <div className="text-xs">
-                  <div className="font-bold text-foreground">Mínimo Histórico</div>
-                  <div className="text-muted-foreground text-[11px]">Notificar quando um jogo da wishlist bater recorde histórico</div>
-                </div>
-                <input 
-                  type="checkbox" 
-                  checked={pushAlerts} 
+              <label htmlFor={formId + '-low'} className={styles.preference}>
+                Mínimo Histórico
+                <span>Notificar quando um jogo da wishlist bater recorde histórico</span>
+                <input id={formId + '-low'}
+                  type="checkbox"
+                  checked={pushAlerts}
                   onChange={(e) => setPushAlerts(e.target.checked)}
-                  className="rounded accent-primary w-4 h-4 cursor-pointer" 
+                  className="rounded accent-primary w-4 h-4 cursor-pointer"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border cursor-pointer">
-                <div className="text-xs">
-                  <div className="font-bold text-foreground">Jogos Grátis Semanais</div>
-                  <div className="text-muted-foreground text-[11px]">Aviso semanal com os jogos grátis da Epic e Steam</div>
-                </div>
-                <input 
-                  type="checkbox" 
-                  checked={freeGamesAlerts} 
+              <label htmlFor={formId + '-free'} className={styles.preference}>
+                Jogos Grátis Semanais
+                <span>Aviso semanal com os jogos grátis da Epic e Steam</span>
+                <input id={formId + '-free'}
+                  type="checkbox"
+                  checked={freeGamesAlerts}
                   onChange={(e) => setFreeGamesAlerts(e.target.checked)}
-                  className="rounded accent-primary w-4 h-4 cursor-pointer" 
+                  className="rounded accent-primary w-4 h-4 cursor-pointer"
                 />
               </label>
 
-              <button 
+              <button
                 onClick={handleSavePreferences}
                 className="w-full btn-primary py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 mt-2"
               >
@@ -405,17 +365,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                 <button onClick={() => setActiveTab('main')} className="text-xs text-primary hover:underline">Voltar</button>
               </div>
 
-              {[
-                { key: 'steam', name: 'Steam Community', desc: 'Sincronização de Wishlist' },
-                { key: 'nuuvem', name: 'Nuuvem Games', desc: 'Ativação de Chaves Oficiais' },
-                { key: 'epic', name: 'Epic Games Store', desc: 'Rastreador de Jogos Semanais' },
-              ].map(store => (
+              {stores.map(store => (
                 <div key={store.key} className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 border border-border">
                   <div>
                     <div className="text-xs font-bold text-foreground">{store.name}</div>
                     <div className="text-[11px] text-muted-foreground">{store.desc}</div>
                   </div>
-                  <button 
+                  <button
+                    aria-pressed={connectedStores[store.key]}
                     onClick={() => toggleStore(store.key)}
                     className={`text-xs px-2.5 py-1 rounded-lg font-bold border transition-all ${connectedStores[store.key] ? 'border-primary/40 text-primary bg-primary/10' : 'border-border text-muted-foreground hover:bg-secondary'}`}
                   >
@@ -427,11 +384,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           )}
 
           {/* Logout */}
-          <div className="mt-6 pt-4 border-t border-border">
-            <button 
-              onClick={() => {
-                signOut();
-                onClose();
+          <div className="mt-3 pt-2">
+            {error && <p role="alert" className="text-danger text-sm">{error}</p>}
+            <button
+              disabled={loading}
+              onClick={async () => {
+                setLoading(true);
+                try {
+                  await signOut();
+                  onClose();
+                } catch {
+                  setError('Não foi possível encerrar a sessão. Tente novamente.');
+                } finally {
+                  setLoading(false);
+                }
               }}
               className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl text-danger hover:bg-danger/10 transition-colors text-xs font-bold"
             >
@@ -441,6 +407,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
 
         </div>
       </div>
-    </div>
+    </ModalSurface>
   );
 };

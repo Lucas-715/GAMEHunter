@@ -14,7 +14,7 @@ describe("Painel de ofertas", () => {
       }));
       cy.get<HTMLTableRowElement>("main tbody tr").should(($rows) => {
         const displayed = $rows.toArray().map((row) => ({
-          name: row.cells[0].innerText.trim(),
+          name: row.cells[0].querySelector("h3 button")!.textContent!.trim(),
           score: Number(row.cells[1].innerText),
         }));
         expect(displayed).to.have.deep.members(expected);

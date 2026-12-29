@@ -1,0 +1,227 @@
+{
+  "tool": "eslint-plugin-sonarjs",
+  "version": "4.2.3",
+  "phase": "depois",
+  "commit": "1608f58",
+  "dirty": false,
+  "files": 101,
+  "total": 27,
+  "issues": [
+    {
+      "file": "components/DashboardView.tsx",
+      "line": 36,
+      "column": 5,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/DashboardView.tsx",
+      "line": 73,
+      "column": 15,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 29,
+      "column": 247,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 166,
+      "column": 17,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 233,
+      "column": 81,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 367,
+      "column": 21,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameDetailView.tsx",
+      "line": 367,
+      "column": 68,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameList.tsx",
+      "line": 30,
+      "column": 73,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameList.tsx",
+      "line": 45,
+      "column": 40,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameShelf.tsx",
+      "line": 152,
+      "column": 15,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameShelf.tsx",
+      "line": 202,
+      "column": 48,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GameShelf.tsx",
+      "line": 206,
+      "column": 46,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/GamificationWidget.tsx",
+      "line": 50,
+      "column": 15,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/InteractiveBackground.tsx",
+      "line": 162,
+      "column": 23,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 46 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/NotificationModal.tsx",
+      "line": 20,
+      "column": 35,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/NotificationModal.tsx",
+      "line": 28,
+      "column": 13,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/ProfileModal.tsx",
+      "line": 14,
+      "column": 116,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/SearchResultsView.tsx",
+      "line": 17,
+      "column": 17,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/SearchResultsView.tsx",
+      "line": 40,
+      "column": 61,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 182,
+      "column": 40,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 204,
+      "column": 156,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 205,
+      "column": 58,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "components/WishlistAlertsView.tsx",
+      "line": 272,
+      "column": 91,
+      "rule": "sonarjs/no-nested-conditional",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "severity": 2
+    },
+    {
+      "file": "lib/auth.ts",
+      "line": 24,
+      "column": 13,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "lib/prices/panel.ts",
+      "line": 52,
+      "column": 16,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 39 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "lib/search-engine/index.ts",
+      "line": 65,
+      "column": 9,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 32 to the 15 allowed.",
+      "severity": 2
+    },
+    {
+      "file": "scripts/import-pg.js",
+      "line": 5,
+      "column": 16,
+      "rule": "sonarjs/cognitive-complexity",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 31 to the 15 allowed.",
+      "severity": 2
+    }
+  ]
+}

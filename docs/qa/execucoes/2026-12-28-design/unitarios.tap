@@ -1,0 +1,198 @@
+TAP version 13
+# Subtest: o PIX incide sobre o saldo após o cupom, com cada desconto em centavos
+ok 1 - o PIX incide sobre o saldo após o cupom, com cada desconto em centavos
+  ---
+  duration_ms: 4.911
+  type: 'test'
+  ...
+# Subtest: meio centavo de desconto arredonda para cima antes do PIX
+ok 2 - meio centavo de desconto arredonda para cima antes do PIX
+  ---
+  duration_ms: 0.4938
+  type: 'test'
+  ...
+# Subtest: o cartão mantém só o cupom sobre o subtotal de vários jogos
+ok 3 - o cartão mantém só o cupom sobre o subtotal de vários jogos
+  ---
+  duration_ms: 0.4799
+  type: 'test'
+  ...
+# Subtest: itens grátis e carrinho vazio mantêm o total zerado
+ok 4 - itens grátis e carrinho vazio mantêm o total zerado
+  ---
+  duration_ms: 0.4925
+  type: 'test'
+  ...
+# Subtest: cotação zero usa a contingência sem contaminar o cache
+ok 5 - cotação zero usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 71.1596
+  type: 'test'
+  ...
+# Subtest: cotação negativa usa a contingência sem contaminar o cache
+ok 6 - cotação negativa usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 3.2328
+  type: 'test'
+  ...
+# Subtest: cotação infinita usa a contingência sem contaminar o cache
+ok 7 - cotação infinita usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 1.2507
+  type: 'test'
+  ...
+# Subtest: cotação com texto após o número usa a contingência sem contaminar o cache
+ok 8 - cotação com texto após o número usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 1.8117
+  type: 'test'
+  ...
+# Subtest: cotação com vírgula inesperada usa a contingência sem contaminar o cache
+ok 9 - cotação com vírgula inesperada usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 2.7503
+  type: 'test'
+  ...
+# Subtest: cotação em formato de lista usa a contingência sem contaminar o cache
+ok 10 - cotação em formato de lista usa a contingência sem contaminar o cache
+  ---
+  duration_ms: 0.7176
+  type: 'test'
+  ...
+# Subtest: uma cotação válida dura seis horas e expira no limite
+ok 11 - uma cotação válida dura seis horas e expira no limite
+  ---
+  duration_ms: 0.7109
+  type: 'test'
+  ...
+# Subtest: HTTP 503 usa a cotação de contingência e permite nova consulta
+ok 12 - HTTP 503 usa a cotação de contingência e permite nova consulta
+  ---
+  duration_ms: 1.1675
+  type: 'test'
+  ...
+# Subtest: conversão para reais arredonda ao centavo e preserva ofertas grátis
+ok 13 - conversão para reais arredonda ao centavo e preserva ofertas grátis
+  ---
+  duration_ms: 0.9176
+  type: 'test'
+  ...
+# Subtest: apenas o visitante recebe um convite inicial, com horário de chegada
+ok 14 - apenas o visitante recebe um convite inicial, com horário de chegada
+  ---
+  duration_ms: 74.5246
+  type: 'test'
+  ...
+# Subtest: a mesma busca, inclusão ou visita não dá pontos duas vezes por dia
+ok 15 - a mesma busca, inclusão ou visita não dá pontos duas vezes por dia
+  ---
+  duration_ms: 0.7187
+  type: 'test'
+  ...
+# Subtest: as missões têm limite diário e o saldo permanece no dia seguinte
+ok 16 - as missões têm limite diário e o saldo permanece no dia seguinte
+  ---
+  duration_ms: 0.598
+  type: 'test'
+  ...
+# Subtest: subir de nível gera um aviso único e o bônus exige cumprir a meta
+ok 17 - subir de nível gera um aviso único e o bônus exige cumprir a meta
+  ---
+  duration_ms: 1.5283
+  type: 'test'
+  ...
+# Subtest: um alerta já descartado não reaparece na próxima consulta
+ok 18 - um alerta já descartado não reaparece na próxima consulta
+  ---
+  duration_ms: 0.5875
+  type: 'test'
+  ...
+# Subtest: o painel atualiza vários AppIDs em uma chamada e substitui os valores fixos
+ok 19 - o painel atualiza vários AppIDs em uma chamada e substitui os valores fixos
+  ---
+  duration_ms: 20.6308
+  type: 'test'
+  ...
+# Subtest: resposta parcial não aceita moeda incorreta nem inventa desconto
+ok 20 - resposta parcial não aceita moeda incorreta nem inventa desconto
+  ---
+  duration_ms: 3.9216
+  type: 'test'
+  ...
+# Subtest: cache válido evita rede e a próxima coleta reflete a mudança em centavos
+ok 21 - cache válido evita rede e a próxima coleta reflete a mudança em centavos
+  ---
+  duration_ms: 3.6042
+  type: 'test'
+  ...
+# Subtest: a busca pelo nome atualiza o mesmo jogo sem duplicar nem calcular outras lojas
+ok 22 - a busca pelo nome atualiza o mesmo jogo sem duplicar nem calcular outras lojas
+  ---
+  duration_ms: 2.8593
+  type: 'test'
+  ...
+# Subtest: uma oferta válida já basta para atualizar os detalhes
+ok 23 - uma oferta válida já basta para atualizar os detalhes
+  ---
+  duration_ms: 7.7674
+  type: 'test'
+  ...
+# Subtest: Nuuvem não troca o jogo original por uma sequência mais barata
+ok 24 - Nuuvem não troca o jogo original por uma sequência mais barata
+  ---
+  duration_ms: 13.557
+  type: 'test'
+  ...
+# Subtest: a GOG recebe a consulta de título com país e moeda do Brasil
+ok 25 - a GOG recebe a consulta de título com país e moeda do Brasil
+  ---
+  duration_ms: 1.0958
+  type: 'test'
+  ...
+# Subtest: 429 no lote preserva referências identificadas sem repetir a requisição
+ok 26 - 429 no lote preserva referências identificadas sem repetir a requisição
+  ---
+  duration_ms: 1.1411
+  type: 'test'
+  ...
+# Subtest: falha após expirar preserva preço e hora da última coleta sem inventar histórico
+ok 27 - falha após expirar preserva preço e hora da última coleta sem inventar histórico
+  ---
+  duration_ms: 3.3976
+  type: 'test'
+  ...
+# Subtest: requisições simultâneas de populares compartilham uma única consulta
+ok 28 - requisições simultâneas de populares compartilham uma única consulta
+  ---
+  duration_ms: 1.2579
+  type: 'test'
+  ...
+# Received 2 apps from Steam
+# Subtest: a rotina de preços encerra um lote vazio sem buscar ofertas
+ok 29 - a rotina de preços encerra um lote vazio sem buscar ofertas
+  ---
+  duration_ms: 848.3271
+  type: 'test'
+  ...
+# Received 2 apps from Steam
+# Subtest: o catálogo respeita o limite e não duplica um AppID já importado
+ok 30 - o catálogo respeita o limite e não duplica um AppID já importado
+  ---
+  duration_ms: 20.3246
+  type: 'test'
+  ...
+# Subtest: duas execuções de dez jogos alcançam o 11º título e registram preço em BRL
+ok 31 - duas execuções de dez jogos alcançam o 11º título e registram preço em BRL
+  ---
+  duration_ms: 382.8305
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2857.8842

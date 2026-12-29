@@ -1,0 +1,19 @@
+{
+    "at":  "2026-12-28T18:45:54.1619535Z",
+    "environment":  "QA local",
+    "route":  "GET /api/games/1091500",
+    "status":  200,
+    "name":  "Cyberpunk 2077",
+    "steamAppId":  "1091500",
+    "priceSource":  "live",
+    "stores":  [
+                   {
+                       "name":  "GOG",
+                       "price":  59.95
+                   },
+                   {
+                       "name":  "Steam",
+                       "price":  59.97
+                   }
+               ]
+}

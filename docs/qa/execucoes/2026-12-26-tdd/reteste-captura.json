@@ -1,0 +1,20 @@
+{
+  "cypress": "16.7.0",
+  "browser": "chrome",
+  "browserVersion": "159.0.8154.113",
+  "startedAt": "2026-12-27T16:49:16.580Z",
+  "endedAt": "2026-12-27T16:50:11.850Z",
+  "durationMs": 55270,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "pending": 0,
+  "tests": [
+    {
+      "spec": "cypress/e2e/smoke/dashboard.cy.ts",
+      "title": "Painel de ofertas / CT-003 mostra na tabela os jogos recebidos da API, ordenados por score",
+      "state": "failed",
+      "durationMs": 55205
+    }
+  ]
+}

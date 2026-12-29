@@ -1,4 +1,4 @@
-import { GameItem, FreeGame, Notification, WishlistAlert } from './types';
+import { GameItem, FreeGame, WishlistAlert } from './types';
 
 export const mockGames: GameItem[] = [
   {
@@ -247,33 +247,6 @@ export const mockFreeGames: FreeGame[] = [
     image: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/header.jpg",
     claimUrl: "https://store.steampowered.com/app/730/CounterStrike_2/",
     expiresAt: "2026-12-31T23:59:59Z"
-  }
-];
-
-export const mockNotifications: Notification[] = [
-  {
-    id: "n1",
-    title: "Alerta de Preço Atingido!",
-    message: "Cyberpunk 2077 atingiu o menor preço histórico de R$ 99,95 na GOG (50% OFF).",
-    time: "Há 2 horas",
-    read: false,
-    type: "alert"
-  },
-  {
-    id: "n2",
-    title: "Jogo Grátis Disponível",
-    message: "Resgate Marvel's Midnight Suns gratuitamente na Epic Games Store esta semana.",
-    time: "Há 5 horas",
-    read: false,
-    type: "promo"
-  },
-  {
-    id: "n3",
-    title: "Queda de Preço Detectada",
-    message: "Red Dead Redemption 2 caiu para R$ 89,90 na Nuuvem (Chave Oficial Rockstar/Steam).",
-    time: "Ontem",
-    read: true,
-    type: "alert"
   }
 ];
 
